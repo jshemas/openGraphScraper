@@ -5,7 +5,7 @@ export interface SuccessResult {
     response: object;
     result: OgObject;
 }
-export interface ErrorResult {
+export interface ErrorResult extends Error {
     error: true;
     html: undefined;
     response: undefined;

@@ -506,6 +506,9 @@ describe('return ogs', function () {
           expect().fail('the request should have been rejected');
         })
         .catch(function (data) {
+          expect(data).to.be.an('error');
+          expect(data.message).to.equal('Invalid URL');
+          expect(data.name).to.equal('OpenGraphScraperError');
           expect(data.error).to.equal(true);
           expect(data.result.success).to.equal(false);
           expect(data.result.requestUrl).to.equal(undefined);
@@ -524,6 +527,9 @@ describe('return ogs', function () {
           expect().fail('the request should have been rejected');
         })
         .catch(function (data) {
+          expect(data).to.be.an('error');
+          expect(data.message).to.equal('Page not found');
+          expect(data.name).to.equal('OpenGraphScraperError');
           expect(data.error).to.equal(true);
           expect(data.result.success).to.equal(false);
           expect(data.result.requestUrl).to.equal('www.testerror.com');

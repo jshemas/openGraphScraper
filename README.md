@@ -37,7 +37,7 @@ ogs(options)
 
 ## Results JSON
 
-Each successful result has `success: true` in the `result` object. Failed requests reject the Promise with an `ErrorResult` that has `error: true` and `result.success: false`.
+Each successful result has `success: true` in the `result` object. Failed requests reject the Promise with an `ErrorResult` that is an `Error` instance and has `error: true` and `result.success: false`.
 
 ### Successful result
 

@@ -1,9 +1,23 @@
 import setOptionsAndReturnOpenGraphResults from './lib/openGraphScraper';
 import type {
   ErrorResult,
+  OgObject,
   OpenGraphScraperOptions,
   SuccessResult,
 } from './lib/types';
+
+class OpenGraphScraperError extends Error implements ErrorResult {
+  readonly error = true;
+  readonly html = undefined;
+  readonly response = undefined;
+  readonly result: OgObject;
+
+  constructor(result: OgObject) {
+    super(result.error);
+    this.name = 'OpenGraphScraperError';
+    this.result = result;
+  }
+}
 
 /**
  * `open-graph-scraper` uses [fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch) for http requests
@@ -39,18 +53,12 @@ async function run(options: OpenGraphScraperOptions): Promise<ErrorResult | Succ
     } else {
       exception = new Error('Unknown error');
     }
-    const returnError:ErrorResult = {
-      error: true,
-      result: {
-        success: false,
-        requestUrl: safeOptions.url,
-        error: exception.message,
-        errorDetails: exception,
-      },
-      response: undefined,
-      html: undefined,
-    };
-    // eslint-disable-next-line @typescript-eslint/only-throw-error
+    const returnError = new OpenGraphScraperError({
+      success: false,
+      requestUrl: safeOptions.url,
+      error: exception.message,
+      errorDetails: exception,
+    });
     throw returnError;
   }
   const returnSuccess: SuccessResult = {
