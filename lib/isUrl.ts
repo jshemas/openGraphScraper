@@ -194,7 +194,7 @@ const default_url_options = {
 
 const wrapped_ipv6 = /^\[([^\]]+)\](?::([0-9]+))?$/;
 
-export default function isURL(url, options) {
+export default function isURL(url, options): boolean {
   assertString(url);
   if (!url || /[\s<>]/.test(url)) {
     return false;
