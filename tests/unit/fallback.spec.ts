@@ -5,6 +5,52 @@ import { load } from 'cheerio';
 import { fallback } from '../../lib/fallback';
 
 describe('fallback', function () {
+  context('onlyGetOpenGraphInfo', function () {
+    it('disables all fallback fields when set to true', function () {
+      const $ = load(`
+        <html lang="en">
+          <head>
+            <title>Fallback title</title>
+            <meta name="description" content="Fallback description">
+            <link rel="canonical" href="https://example.com/canonical">
+          </head>
+          <body>
+            <img src="https://example.com/image.png">
+            <audio src="https://example.com/audio.mp3"></audio>
+          </body>
+        </html>
+      `);
+
+      const ogObject = fallback({}, { onlyGetOpenGraphInfo: true }, $, '');
+
+      expect(ogObject).to.deep.equal({});
+    });
+
+    it('disables only the selected fallback fields when passed an array', function () {
+      const $ = load(`
+        <html lang="en">
+          <head>
+            <title>Fallback title</title>
+            <meta name="description" content="Fallback description">
+          </head>
+          <body>
+            <img src="https://example.com/image.png">
+          </body>
+        </html>
+      `);
+
+      const ogObject = fallback({}, { onlyGetOpenGraphInfo: ['title', 'description'] }, $, '');
+
+      expect(ogObject.ogTitle).to.equal(undefined);
+      expect(ogObject.ogDescription).to.equal(undefined);
+      expect(ogObject.ogLocale).to.equal('en');
+      expect(ogObject.ogImage).to.deep.equal([{
+        url: 'https://example.com/image.png',
+        type: 'png',
+      }]);
+    });
+  });
+
   context('ogTitle', function () {
     it('when there is a og title already found', function () {
       const data = { ogTitle: 'bar' };
@@ -129,6 +175,17 @@ describe('fallback', function () {
   });
 
   context('ogImage', function () {
+    it('limits fallback images to 10', function () {
+      const images = Array.from({ length: 12 }, (_, index) => (
+        `<img src="https://example.com/image-${index}.png">`
+      )).join('');
+      const $ = load(`<html><body>${images}</body></html>`);
+      const ogObject = fallback({}, {}, $, '');
+
+      expect(ogObject.ogImage).to.have.length(10);
+      expect(ogObject.ogImage?.[9].url).to.equal('https://example.com/image-9.png');
+    });
+
     it('when there is a og image already found', function () {
       const data = { ogImage: [{ url: 'bar.png', type: 'png' }] };
       const $ = load('<html></html>');

@@ -61,7 +61,9 @@ export function validateAndFormatURL(url: string, urlValidatorSettings: Validato
  * @return {boolean} whether the URL is blacklisted
  */
 export function isBlacklistedUrl(url: string, blacklist: string[] = []): boolean {
-  return blacklist.some((blacklistedHostname) => url.includes(blacklistedHostname));
+  return blacklist.some((blacklistedHostname) => (
+    blacklistedHostname.length > 0 && url.includes(blacklistedHostname)
+  ));
 }
 
 /**
@@ -73,8 +75,8 @@ export function isBlacklistedUrl(url: string, blacklist: string[] = []): boolean
  */
 export function findImageTypeFromUrl(url: string): string {
   let type: string = url.split('.').pop() ?? '';
-  [type] = type.split('?');
-  return type;
+  [type] = type.split(/[?#]/);
+  return type.toLowerCase();
 }
 
 /**
@@ -145,7 +147,7 @@ export function isCustomMetaTagsValid(customMetaTags: CustomMetaTags[]): boolean
 
   let result = true;
   customMetaTags.forEach((customMetaTag) => {
-    if (typeof customMetaTag === 'object') {
+    if (typeof customMetaTag === 'object' && customMetaTag !== null) {
       if (!('fieldName' in customMetaTag) || typeof customMetaTag.fieldName !== 'string') result = false;
       if (!('multiple' in customMetaTag) || typeof customMetaTag.multiple !== 'boolean') result = false;
       if (!('property' in customMetaTag) || typeof customMetaTag.property !== 'string') result = false;

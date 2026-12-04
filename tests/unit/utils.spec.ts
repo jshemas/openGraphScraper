@@ -198,6 +198,10 @@ describe('utils', function () {
       expect(isBlacklistedUrl('https://example.com/path')).to.eql(false);
       expect(isBlacklistedUrl('https://example.com/path', [])).to.eql(false);
     });
+
+    it('ignores empty blacklist entries', function () {
+      expect(isBlacklistedUrl('https://example.com/path', [''])).to.eql(false);
+    });
   });
 
   describe('findImageTypeFromUrl', function () {
@@ -224,6 +228,10 @@ describe('utils', function () {
     it('empty string', function () {
       const type = findImageTypeFromUrl('');
       expect(type).to.eql('');
+    });
+
+    it('normalizes case and ignores URL fragments', function () {
+      expect(findImageTypeFromUrl('https://example.com/image.PNG#preview')).to.eql('png');
     });
   });
 
@@ -263,6 +271,11 @@ describe('utils', function () {
     it('when domain in url contains a non HTML string (.mov) no extension on path', function () {
       const valid = isThisANonHTMLUrl('www.mov.com/bar');
       expect(valid).to.eql(false);
+    });
+
+    it('handles uppercase extensions', function () {
+      expect(isThisANonHTMLUrl('https://example.com/document.PDF')).to.eql(true);
+      expect(isThisANonHTMLUrl('https://example.com/page.HTML')).to.eql(false);
     });
   });
 
@@ -314,6 +327,12 @@ describe('utils', function () {
     it('when passing a enpty array into isCustomMetaTagsValid', function () {
       const response = isCustomMetaTagsValid([]);
       expect(response).to.eql(true);
+    });
+
+    it('rejects null custom tags without throwing', function () {
+      // @ts-ignore
+      const response = isCustomMetaTagsValid([null]);
+      expect(response).to.eql(false);
     });
 
     it('when passing a custom tag missing property into isCustomMetaTagsValid', function () {
