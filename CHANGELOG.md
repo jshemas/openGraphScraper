@@ -1,5 +1,13 @@
 # Change Log
 
+## 6.14.0
+- Normalizes scraper errors and returns consistent ErrorResult objects compatible with JavaScript Error.
+- Improves metadata parsing, including Open Graph arrays, video secure URLs, locale alternatives, article tags, music tags, and deprecated fields.
+- Hardens JSON-LD handling by parsing unknown values safely and retaining valid objects or arrays.
+- Strengthens TypeScript types and removes unsafe any usage, including generic utility and media types.
+- Refreshes documentation and package metadata for JSON-LD and broader metadata support.
+- Updating dependencies to fix npm vulnerabilities
+
 ## 6.13.0
 
 - Added URL and IP validation to block non-HTTP(S) URLs and private, loopback, link-local, reserved, and mapped IP addresses. See `lib/isPublicAddress.ts`.
