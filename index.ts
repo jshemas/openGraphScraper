@@ -1,4 +1,3 @@
-
 import setOptionsAndReturnOpenGraphResults from './lib/openGraphScraper';
 import type {
   ErrorResult,
@@ -27,12 +26,24 @@ async function run(options: OpenGraphScraperOptions): Promise<ErrorResult | Succ
   try {
     results = await setOptionsAndReturnOpenGraphResults(options);
   } catch (error) {
-    const exception = error as Error;
+    const safeOptions = options ?? {};
+    let exception: Error;
+    if (error instanceof Error) {
+      exception = error;
+    } else if (typeof error === 'string') {
+      exception = new Error(error);
+    } else if (typeof error === 'object' && error !== null
+      && 'message' in error
+      && typeof error.message === 'string') {
+      exception = new Error(error.message);
+    } else {
+      exception = new Error('Unknown error');
+    }
     const returnError:ErrorResult = {
       error: true,
       result: {
         success: false,
-        requestUrl: options.url,
+        requestUrl: safeOptions.url,
         error: exception.message,
         errorDetails: exception,
       },

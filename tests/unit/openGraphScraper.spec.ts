@@ -500,6 +500,40 @@ describe('return ogs', function () {
   });
 
   context('should return the proper error data', function () {
+    it('returns a normalized error when options is undefined', function () {
+      return ogs(undefined as never)
+        .then(function () {
+          expect().fail('the request should have been rejected');
+        })
+        .catch(function (data) {
+          expect(data.error).to.equal(true);
+          expect(data.result.success).to.equal(false);
+          expect(data.result.requestUrl).to.equal(undefined);
+          expect(data.result.error).to.equal('Invalid URL');
+          expect(data.result.errorDetails).to.be.an('error');
+          expect(data.response).to.equal(undefined);
+          expect(data.html).to.equal(undefined);
+        });
+    });
+
+    it('normalizes an object rejection from the underlying request', function () {
+      fetchStub.rejects({ message: 'network failure' });
+
+      return ogs({ url: 'www.testerror.com' })
+        .then(function () {
+          expect().fail('the request should have been rejected');
+        })
+        .catch(function (data) {
+          expect(data.error).to.equal(true);
+          expect(data.result.success).to.equal(false);
+          expect(data.result.requestUrl).to.equal('www.testerror.com');
+          expect(data.result.error).to.equal('Page not found');
+          expect(data.result.errorDetails).to.be.an('error');
+          expect(data.response).to.equal(undefined);
+          expect(data.html).to.equal(undefined);
+        });
+    });
+
     it('when an server error occurres but the request still works - 400', function () {
       mockAgent.get('http://www.testerror.com')
         .intercept({ path: '/' })
