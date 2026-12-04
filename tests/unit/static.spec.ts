@@ -636,6 +636,23 @@ describe('static check meta tags', function () {
       });
   });
 
+  it('jsonLD - ignores non-object JSON values', function () {
+    const metaHTML = `<html><head>
+    <script type="application/ld+json">null</script>
+    <script type="application/ld+json">"text"</script>
+    <script type="application/ld+json">42</script>
+    </head></html>`;
+
+    mockAgent.get('http://www.test.com')
+      .intercept({ path: '/' })
+      .reply(200, metaHTML);
+
+    return ogs({ url: 'www.test.com' })
+      .then(function (data) {
+        expect(data.result.jsonLD).to.be.eql([]);
+      });
+  });
+
   it('jsonLD - with new lines', function () {
     const metaHTML = `<html><head>
     <script type="application/ld+json">{"foo":"

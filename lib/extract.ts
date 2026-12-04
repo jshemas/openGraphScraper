@@ -130,7 +130,10 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           scriptText = scriptText.replace(/(\r\n|\n|\r)/gm, ''); // remove newlines
           scriptText = unescapeScriptText(scriptText);
           try {
-            ogObject.jsonLD.push(JSON.parse(scriptText));
+            const parsedJson: unknown = JSON.parse(scriptText);
+            if (parsedJson !== null && typeof parsedJson === 'object') {
+              ogObject.jsonLD.push(parsedJson);
+            }
           } catch (error: unknown) {
             if (options.jsonLDOptions?.logOnJSONParseError) {
               console.error('Error parsing JSON-LD script tag:', error);
