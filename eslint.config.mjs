@@ -10,7 +10,7 @@ const withFiles = (configs, files) => configs.map((config) => ({ ...config, file
 
 export default [
   {
-    ignores: ['coverage/**', 'dist/**', 'node_modules/**', 'example/**', 'types/**'],
+    ignores: ['coverage/**', 'dist/**', 'node_modules/**', 'example/**', 'types/**', 'lib/isUrl.ts'],
   },
   ...withFiles(
     compat.config({
