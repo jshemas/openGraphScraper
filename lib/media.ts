@@ -224,7 +224,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   // remove old values since everything will live under the main property
   fields.filter((item) => (item.multiple && /(ogImage|ogVideo|twitter|musicSong).*/.exec(item.fieldName)))
     .forEach((item) => {
-      delete ogObject[item.fieldName];
+      Reflect.deleteProperty(ogObject, item.fieldName);
     });
 
   if (ogImages.length) ogObject.ogImage = ogImages;
