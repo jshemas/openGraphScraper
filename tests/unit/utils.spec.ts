@@ -54,7 +54,7 @@ describe('utils', function () {
       expect(validateAndFormatURL('https://example.com', defaultSettings).url).to.eql('https://example.com');
     });
 
-    context('validing URLs', function () {
+    context('validating URLs', function () {
       const defaultUrlValidatorSettings = {
         allow_fragments: true,
         allow_protocol_relative_urls: false,
@@ -155,7 +155,7 @@ describe('utils', function () {
       ], false, 'should be invalid', defaultUrlValidatorSettings);
     });
 
-    context('validing URLs with options.urlValidatorSettings (https is invalid)', function () {
+    context('validating URLs with options.urlValidatorSettings (https is invalid)', function () {
       const noHTTPSUrlValidatorSettings = {
         allow_fragments: true,
         allow_protocol_relative_urls: false,
@@ -324,7 +324,7 @@ describe('utils', function () {
       expect(response).to.eql(true);
     });
 
-    it('when passing a enpty array into isCustomMetaTagsValid', function () {
+    it('when passing an empty array into isCustomMetaTagsValid', function () {
       const response = isCustomMetaTagsValid([]);
       expect(response).to.eql(true);
     });

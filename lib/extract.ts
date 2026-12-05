@@ -12,7 +12,7 @@ type OgImageStructuredField = 'ogImageAlt' | 'ogImageHeight' | 'ogImageType' | '
 /**
  * extract all of the meta tags needed for ogs
  *
- * @param {sting} body - the body of the fetch request
+ * @param {string} body - the body of the fetch request
  * @param {object} options - options for ogs
  * @return {object} object with ogs results
  *

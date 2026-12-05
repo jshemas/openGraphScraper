@@ -237,7 +237,7 @@ describe('return ogs', function () {
         });
     });
 
-    it('when there is more then one image', function () {
+    it('when there is more than one image', function () {
       mockAgent.get('http://www.test.com')
         .intercept({ path: '/' })
         .reply(200, multipleImageHTML);
@@ -540,7 +540,7 @@ describe('return ogs', function () {
         });
     });
 
-    it('when an server error occurres but the request still works - 400', function () {
+    it('when a server error occurs but the request still works - 400', function () {
       mockAgent.get('http://www.testerror.com')
         .intercept({ path: '/' })
         .reply(400);
@@ -867,7 +867,7 @@ describe('return ogs', function () {
         });
     });
 
-    it('when an server error occurres', function () {
+    it('when a server error occurs', function () {
       mockAgent.get('http://www.testerror.com')
         .intercept({ path: '/' })
         .reply(500, {
@@ -889,7 +889,7 @@ describe('return ogs', function () {
         });
     });
 
-    it('when an server error occurres but the request still works - 500', function () {
+    it('when a server error occurs but the request still works - 500', function () {
       mockAgent.get('http://www.testerror.com')
         .intercept({ path: '/' })
         .reply(500);

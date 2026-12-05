@@ -165,7 +165,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ?? ogObject.twitterImageAlt
   ) {
     ogObject.twitterImageSrc = ogObject.twitterImageSrc ?? [];
-    ogObject.twitterImageProperty = ogObject.twitterImageProperty ?? ogObject.twitterImageSrc; // deafult to twitterImageSrc
+    ogObject.twitterImageProperty = ogObject.twitterImageProperty ?? ogObject.twitterImageSrc; // default to twitterImageSrc
     ogObject.twitterImageWidth = ogObject.twitterImageWidth ?? [];
     ogObject.twitterImageHeight = ogObject.twitterImageHeight ?? [];
     ogObject.twitterImageAlt = ogObject.twitterImageAlt ?? [];
@@ -209,7 +209,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   // sets music property/songTrack/songDisc to empty array if one these exists
   if (ogObject.musicSongProperty ?? ogObject.musicSongTrack ?? ogObject.musicSongDisc ?? ogObject.musicSongUrl) {
     ogObject.musicSongUrl = ogObject.musicSongUrl ?? [];
-    ogObject.musicSongProperty = ogObject.musicSongProperty ?? ogObject.musicSongUrl; // deafult to musicSongUrl
+    ogObject.musicSongProperty = ogObject.musicSongProperty ?? ogObject.musicSongUrl; // default to musicSongUrl
     ogObject.musicSongTrack = ogObject.musicSongTrack ?? [];
     ogObject.musicSongDisc = ogObject.musicSongDisc ?? [];
   }
@@ -233,7 +233,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   if (twitterPlayers.length) ogObject.twitterPlayer = twitterPlayers;
   if (musicSongs.length) ogObject.musicSong = musicSongs;
 
-  // removes any undefs
+  // removes any undefined values
   ogObject = removeNestedUndefinedValues(ogObject);
 
   return ogObject;
