@@ -1,4 +1,4 @@
-import type { CustomMetaTags, OpenGraphScraperOptions, ValidatorSettings } from './types';
+import type { OpenGraphScraperOptions, ValidatorSettings } from './types';
 export declare const defaultUrlValidatorSettings: {
     allow_fragments: boolean;
     allow_protocol_relative_urls: boolean;
@@ -90,7 +90,7 @@ export declare function optionSetup(ogsOptions: OpenGraphScraperOptions): {
  * @return {boolean} boolean value if type is value
  *
  */
-export declare function isCustomMetaTagsValid(customMetaTags: CustomMetaTags[]): boolean;
+export declare function isCustomMetaTagsValid(customMetaTags: unknown): boolean;
 /**
  * Unescape script text.
  *

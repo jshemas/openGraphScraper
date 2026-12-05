@@ -1,6 +1,5 @@
 import isUrl from './isUrl';
 import type {
-  CustomMetaTags,
   OpenGraphScraperOptions,
   ValidatorSettings,
 } from './types';
@@ -142,11 +141,11 @@ export function optionSetup(ogsOptions: OpenGraphScraperOptions): { options: Ope
  * @return {boolean} boolean value if type is value
  *
  */
-export function isCustomMetaTagsValid(customMetaTags: CustomMetaTags[]): boolean {
+export function isCustomMetaTagsValid(customMetaTags: unknown): boolean {
   if (!Array.isArray(customMetaTags)) return false;
 
   let result = true;
-  customMetaTags.forEach((customMetaTag) => {
+  customMetaTags.forEach((customMetaTag: unknown) => {
     if (typeof customMetaTag === 'object' && customMetaTag !== null) {
       if (!('fieldName' in customMetaTag) || typeof customMetaTag.fieldName !== 'string') result = false;
       if (!('multiple' in customMetaTag) || typeof customMetaTag.multiple !== 'boolean') result = false;

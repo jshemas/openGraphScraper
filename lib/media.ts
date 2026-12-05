@@ -121,7 +121,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageAlt,
   )
     .map(mediaMapper)
-    .filter((value:ImageObject) => value.url !== undefined && value.url !== '')
+    .filter((value:ImageObject) => value.url !== '')
     .filter((value:ImageObject, index:number) => index < 10)
     .sort(mediaSorter);
 
@@ -152,7 +152,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogVideoType,
   )
     .map(mediaMapper)
-    .filter((value:VideoObject) => value.url !== undefined && value.url !== '')
+    .filter((value:VideoObject) => value.url !== '')
     .filter((value:VideoObject, index:number) => index < 10)
     .sort(mediaSorter);
 
@@ -179,7 +179,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterImageAlt,
   )
     .map(mediaMapperTwitterImage)
-    .filter((value:TwitterImageObject) => value.url !== undefined && value.url !== '')
+    .filter((value:TwitterImageObject) => value.url !== '')
     .filter((value:TwitterImageObject, index:number) => index < 10)
     .sort(mediaSorter);
 
@@ -202,7 +202,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterPlayerHeight,
     ogObject.twitterPlayerStream,
   ).map(mediaMapperTwitterPlayer)
-    .filter((value:TwitterPlayerObject) => value.url !== undefined && value.url !== '')
+    .filter((value:TwitterPlayerObject) => value.url !== '')
     .filter((value:TwitterPlayerObject, index:number) => index < 10)
     .sort(mediaSorter);
 
@@ -217,7 +217,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   // format music songs and limit to 10
   const musicSongs: MusicSongObject[] = zip(ogObject.musicSongProperty, ogObject.musicSongTrack, ogObject.musicSongDisc)
     .map(mediaMapperMusicSong)
-    .filter((value:MusicSongObject) => value.url !== undefined && value.url !== '')
+    .filter((value:MusicSongObject) => value.url !== '')
     .filter((value:MusicSongObject, index:number) => index < 10)
     .sort(mediaSorterMusicSong);
 

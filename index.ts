@@ -23,7 +23,7 @@ class OpenGraphScraperError extends Error implements ErrorResult {
  * `open-graph-scraper` uses [fetch](https://developer.mozilla.org/en-US/docs/Web/API/fetch) for http requests
  * for scraping Open Graph and Twitter Card info off a website.
  *
- * @param {object} options - The options used by Open Graph Scraper
+ * @param {object} [options] - The options used by Open Graph Scraper
  * @param {boolean|string[]} [options.onlyGetOpenGraphInfo] - Only fetch open graph info and don't fall back on
  * anything else.
  * @param {object} [options.customMetaTags] - Here you can define custom meta tags you want to scrape.
@@ -35,12 +35,12 @@ class OpenGraphScraperError extends Error implements ErrorResult {
  * @param {string} options.url - URL of the site. (Required)
  * @returns {Promise} Promise Object with the Open Graph results
  */
-async function run(options: OpenGraphScraperOptions): Promise<ErrorResult | SuccessResult> {
+async function run(options?: OpenGraphScraperOptions): Promise<ErrorResult | SuccessResult> {
+  const safeOptions = options ?? {};
   let results;
   try {
-    results = await setOptionsAndReturnOpenGraphResults(options);
+    results = await setOptionsAndReturnOpenGraphResults(safeOptions);
   } catch (error) {
-    const safeOptions = options ?? {};
     let exception: Error;
     if (error instanceof Error) {
       exception = error;

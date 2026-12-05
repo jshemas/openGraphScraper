@@ -26,12 +26,18 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
 
   // find all of the open graph info in the meta tags
   $('meta').each((index, meta) => {
-    if (!meta.attribs || (!meta.attribs.property && !meta.attribs.name)) return;
+    if (!meta.attribs.property && !meta.attribs.name) return;
     const property = meta.attribs.property || meta.attribs.name;
-    const content = meta.attribs.content || meta.attribs.value;
-    if (content === undefined) return;
+    const contentAttribute = Object.prototype.hasOwnProperty.call(meta.attribs, 'content')
+      ? meta.attribs.content
+      : undefined;
+    const valueAttribute = Object.prototype.hasOwnProperty.call(meta.attribs, 'value')
+      ? meta.attribs.value
+      : undefined;
+    const content = contentAttribute ?? valueAttribute;
+    if (content === undefined || content === '') return;
     metaFields.forEach((item) => {
-      if (property.toLowerCase() === item?.property.toLowerCase()) {
+      if (property.toLowerCase() === item.property.toLowerCase()) {
         if (item.fieldName === 'ogImageProperty' || item.fieldName === 'ogImageURL') {
           const previousRootValues = lastOgImageRootField === 'ogImageProperty'
             ? ogObject.ogImageProperty
@@ -98,7 +104,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
     if (options.customMetaTags) {
       options.customMetaTags.forEach((item) => {
         ogObject.customMetaTags ??= {};
-        if (property.toLowerCase() === item?.property.toLowerCase()) {
+        if (property.toLowerCase() === item.property.toLowerCase()) {
           if (!item.multiple) {
             ogObject.customMetaTags[item.fieldName] = content;
           } else if (!ogObject.customMetaTags[item.fieldName]) {

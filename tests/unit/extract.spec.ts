@@ -23,6 +23,18 @@ describe('extract meta tags', function () {
     expect(result.ogDescription).to.equal(undefined);
   });
 
+  it('ignores empty meta values', function () {
+    const result = extractMetaTags(`
+      <html><head>
+        <meta property="og:url" content="">
+        <meta name="author" content="">
+      </head></html>
+    `, { onlyGetOpenGraphInfo: true });
+
+    expect(result).to.not.have.property('ogUrl');
+    expect(result).to.not.have.property('author');
+  });
+
   it('extracts single and multiple custom meta tags', function () {
     const result = extractMetaTags(`
       <html><head>

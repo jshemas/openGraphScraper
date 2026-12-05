@@ -1,6 +1,6 @@
 import { lookup as dnsLookup } from 'node:dns';
 import {
-  Agent, fetch, Headers, type RequestInit,
+  Agent, fetch, Headers, type RequestInit, type Response as UndiciResponse,
 } from 'undici';
 import { decode } from 'iconv-lite';
 import { load, type CheerioAPI } from 'cheerio';
@@ -54,10 +54,6 @@ function createRequestDispatcher() {
           }
 
           const address = matchingAddresses[0];
-          if (!address) {
-            callback(Object.assign(new Error('No public IP addresses found for host'), { code: 'ENOTFOUND' }), '', 0);
-            return;
-          }
           callback(null, address.address, address.family);
         });
       },
@@ -68,7 +64,11 @@ function createRequestDispatcher() {
 
 async function fetchWithPublicDestinationGuard(url: string, options: RequestInit, blacklist: string[] = []) {
   const redirectMode = options.redirect ?? 'follow';
-  async function fetchRedirect(currentUrl: string, redirects: number, requestOptions: RequestInit): Promise<Response> {
+  async function fetchRedirect(
+    currentUrl: string,
+    redirects: number,
+    requestOptions: RequestInit,
+  ): Promise<UndiciResponse> {
     if (isBlacklistedUrl(currentUrl, blacklist)) {
       throw new Error('Host name has been black listed');
     }
@@ -161,7 +161,7 @@ function getCharset(body: string, buffer: ArrayBuffer, $: CheerioAPI) {
  */
 export default async function requestAndResultsFormatter(options: OpenGraphScraperOptions) {
   let body;
-  let response;
+  let response: UndiciResponse;
   const requestDispatcher = createRequestDispatcher();
   try {
 
@@ -191,11 +191,11 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
       body = decode(Buffer.from(bodyArrayBuffer), charset);
     }
 
-    const contentType = response?.headers?.get('content-type')?.toLowerCase();
+    const contentType = response.headers.get('content-type')?.toLowerCase();
     if (contentType && !contentType.includes('text/')) {
       throw new Error('Page must return a header content-type with text/');
     }
-    if (response?.status && (response.status.toString().startsWith('4') || response.status.toString().startsWith('5'))) {
+    if (response.status && (response.status.toString().startsWith('4') || response.status.toString().startsWith('5'))) {
       switch (response.status) {
         case 400:
           throw new Error('400 Bad Request');
@@ -224,7 +224,7 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
       }
     }
 
-    if (body === undefined || body === '') {
+    if (body === '') {
       throw new Error('Page not found');
     }
   } catch (error) {
