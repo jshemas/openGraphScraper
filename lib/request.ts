@@ -170,11 +170,16 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
     let url = options.url ?? '';
     if (!isLatin1.test(url)) url = encodeURI(url);
 
+    const headers = new Headers({ Origin: url, Accept: 'text/html' });
+    new Headers(options.fetchOptions?.headers).forEach((value, name) => {
+      headers.set(name, value);
+    });
+
     response = await fetchWithPublicDestinationGuard(url, {
       signal: AbortSignal.timeout((options.timeout ?? 10) * 1000),
       ...options.fetchOptions,
       dispatcher: requestDispatcher.dispatcher,
-      headers: { Origin: url, Accept: 'text/html', ...options.fetchOptions?.headers },
+      headers,
     }, options.blacklist);
 
     const bodyArrayBuffer = await response.arrayBuffer();

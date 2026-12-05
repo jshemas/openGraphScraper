@@ -34,6 +34,25 @@ describe('request and results formatter', function () {
     expect(options?.signal).to.be.an.instanceOf(AbortSignal);
   });
 
+  it('supports tuple-array fetch headers', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('<html><body>ok</body></html>', {
+      headers: { 'content-type': 'text/html' },
+    }));
+
+    await requestAndResultsFormatter({
+      url: 'http://1.1.1.1',
+      fetchOptions: {
+        headers: [['x-custom-header', 'retained']],
+      },
+    });
+
+    const [, options] = fetchStub.firstCall.args;
+    const headers = new Headers(options?.headers);
+    expect(headers.get('Origin')).to.equal('http://1.1.1.1');
+    expect(headers.get('Accept')).to.equal('text/html');
+    expect(headers.get('x-custom-header')).to.equal('retained');
+  });
+
   it('encodes non-Latin URLs before fetching', async function () {
     const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('<html></html>', {
       headers: { 'content-type': 'text/html' },
