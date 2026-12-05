@@ -1,7 +1,7 @@
 {
   "name": "open-graph-scraper",
   "description": "A Node.js library for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages",
-  "version": "6.13.0",
+  "version": "6.14.0",
   "license": "MIT",
   "main": "./dist/cjs/index.js",
   "types": "./types/index.d.ts",
