@@ -225,9 +225,8 @@ describe('basic', function () {
     });
   });
 
-  // vimeo.com is now blocking OGS even when using the "User Agent" header
-  it.skip('vimeo.com should return open graph data', function () {
-    return ogsRequire({ url: 'https://vimeo.com/232889838' }).then(function ({ error, result, response }) {
+  it('vimeo.com should return open graph data', function () {
+    return ogsRequire({ url: 'https://jshemas.github.io/openGraphScraperPages/vimeo.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
       expect(error).to.be.eql(false);
@@ -260,33 +259,27 @@ describe('basic', function () {
       expect(result.ogImage).to.be.eql([{
         height: '720',
         type: 'image/webp',
-        url: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp',
+        url: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp&region=us',
         width: '1280',
       }]);
-      // TODO: url keeps changing, this test case should move to static test suite
-      // expect(result.ogVideo).to.be.eql([{
-      //   url: 'https://player.vimeo.com/video/232889838',
-      //   width: '1280',
-      //   height: '720',
-      //   type: 'text/html',
-      // }]);
       expect(result.twitterImage).to.be.eql([{
-        url: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp',
+        url: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp&region=us',
       }]);
-      // TODO: url keeps changing, this test case should move to static test suite
-      // expect(result.twitterPlayer).to.be.eql([{
-      //   url: 'https://player.vimeo.com/video/232889838',
-      //   width: '1280',
-      //   height: '720',
-      // }]);
-      expect(result.requestUrl).to.be.eql('https://vimeo.com/232889838');
+      expect(result.twitterPlayer).to.be.eql([{
+        url: 'https://player.vimeo.com/video/232889838?h=a53cfb14db',
+        width: '1280',
+        height: '720',
+      }]);
+      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/vimeo.html');
       expect(result.fbAppId).to.be.eql('19884028963');
+      expect(result.ogDate).to.be.eql('2017-09-07T20:55:39+00:00');
       expect(result.charset).to.be.eql('utf-8');
       expect(result.success).to.be.eql(true);
       expect(result).to.have.all.keys(
         'favicon',
         'fbAppId',
         'jsonLD',
+        'ogDate',
         'alAndroidAppName',
         'alAndroidPackage',
         'alAndroidUrl',
