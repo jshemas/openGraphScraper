@@ -15,7 +15,7 @@ function createRequestDispatcher() {
   const dispatcher = new Agent({
     connect: {
       lookup(hostname, options, callback) {
-        dnsLookup(hostname, { all: true, verbatim: true }, (error, addresses) => {
+        dnsLookup(hostname, { all: true, order: 'verbatim' }, (error, addresses) => {
           if (error) {
             callback(error, '', 0);
             return;

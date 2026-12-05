@@ -88,7 +88,7 @@ export async function assertPublicUrl(input: string) {
     return;
   }
 
-  const addresses = await lookup(hostname, { all: true, verbatim: true });
+  const addresses = await lookup(hostname, { all: true, order: 'verbatim' });
   if (addresses.length === 0 || addresses.some(({ address }) => !isPublicAddress(address))) {
     throw new Error('Requests to hosts resolving to non-public IP addresses are not allowed');
   }

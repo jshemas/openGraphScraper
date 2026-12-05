@@ -9,7 +9,7 @@ Note: `open-graph-scraper` doesn't support browser usage at this time but you ca
 
 ## Installation
 
-Open Graph Scraper requires Node.js 20 or newer.
+Open Graph Scraper requires Node.js 22 or newer.
 
 ```bash
 npm install open-graph-scraper --save

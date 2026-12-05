@@ -1,6 +1,7 @@
 # Change Log
 
 ## 6.14.0
+- Updating to Undici version 8 and dropping support for Node 20 since it's passed its end of life.
 - Normalizes scraper errors and returns consistent ErrorResult objects compatible with JavaScript Error.
 - Improves metadata parsing, including Open Graph arrays, video secure URLs, locale alternatives, article tags, music tags, and deprecated fields.
 - Hardens JSON-LD handling by parsing unknown values safely and retaining valid objects or arrays.
