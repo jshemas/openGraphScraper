@@ -628,7 +628,7 @@ describe('static', function () {
         expect(result.ogUrl).to.be.eql('https://www.crn.com/news/cloud/netapp-buying-spot-to-tie-public-cloud-compute-storage-optimization');
         expect(result.articlePublishedTime).to.be.eql('June 03, 2020, 06:46 PM EDT');
         expect(result.ogSiteName).to.be.eql('CRN');
-        expect(result.ogDate).to.be.eql('PT0H0M188.565S'); // TODO: look into this
+        expect(result.ogDate).to.be.eql('PT0H0M188.565S');
         expect(result.ogType).to.be.eql('article');
         expect(result.ogTitle).to.be.eql('NetApp Buying Spot To Tie Public Cloud Compute, Storage Optimization');
         expect(result.ogImage).to.be.eql([{
