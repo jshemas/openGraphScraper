@@ -625,28 +625,6 @@ describe('encoding', function () {
     });
   });
 
-  // this test is skipped because it doesn't work in CI/CD environment, but works locally.
-  it.skip('abehiroshi - ShiftJIS', function () {
-    return ogs({ url: 'http://abehiroshi.la.coocan.jp/' })
-      .then(function (data) {
-        const { error, result, response } = data;
-        console.log('error:', error);
-        console.log('result:', result);
-        expect(error).to.be.eql(false);
-        expect(result.ogTitle).to.be.eql('阿部寛のホームページ');
-        expect(result.charset).to.be.eql('Shift_JIS');
-        expect(result.requestUrl).to.be.eql('http://abehiroshi.la.coocan.jp/');
-        expect(result.success).to.be.eql(true);
-        expect(result).to.have.all.keys(
-          'charset',
-          'ogTitle',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.be.an('Response');
-      });
-  });
-
   it('velog - ByteString issues with URL', function () {
     this.timeout(30000);
     return ogs({ url: 'https://velog.io/@skynet/직사각형의-넓이는-왜-가로세로일까', timeout: 30 })
