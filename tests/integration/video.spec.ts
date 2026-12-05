@@ -2,11 +2,9 @@ import { expect } from 'chai';
 
 import ogs from '../../index';
 
-// TODO: youtube is blocking requests from github, will need to find a way around this
-describe.skip('video', function () {
+describe('video', function () {
   it('Test Youtube Video - Should Return correct Open Graph Info', function () {
-    const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36';
-    return ogs({ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', fetchOptions: { headers: { 'user-agent': userAgent } } }).then(function ({ error, result, response }) {
+    return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/youtube.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
       expect(error).to.be.eql(false);
@@ -32,7 +30,7 @@ describe.skip('video', function () {
       expect(result.twitterAppNameiPad).to.be.eql('YouTube');
       expect(result.twitterAppIdiPad).to.be.eql('544007664');
       expect(result.twitterUrl).to.be.eql('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-      expect(result.ogDate).to.be.eql('2009-10-24T23:57:33-07:00');
+      expect(result.ogDate).to.be.eql('2009-10-24');
       expect(result.twitterAppUrliPhone).to.be.eql('vnd.youtube://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=applinks');
       expect(result.twitterAppUrliPad).to.be.eql('vnd.youtube://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=applinks');
       expect(result.twitterAppNameGooglePlay).to.be.eql('YouTube');
@@ -59,8 +57,7 @@ describe.skip('video', function () {
         height: '720',
       }]);
       expect(result.ogVideoTag).to.be.eql('never gonna give you up karaoke');
-      expect(result.ogVideoSecureURL).to.be.eql('https://www.youtube.com/embed/dQw4w9WgXcQ');
-      expect(result.requestUrl).to.be.eql('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/youtube.html');
       expect(result.charset).to.be.eql('UTF-8');
       expect(result.success).to.be.eql(true);
       expect(result.fbAppId).to.be.eql('87741124305');
@@ -87,7 +84,6 @@ describe.skip('video', function () {
         'ogUrl',
         'ogVideo',
         'ogVideoTag',
-        'ogVideoSecureURL',
         'requestUrl',
         'success',
         'charset',
@@ -113,8 +109,7 @@ describe.skip('video', function () {
   });
 
   it('Test Youtube Video with bad escape sequence - Should Return correct Open Graph Info', function () {
-    const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36';
-    return ogs({ url: 'https://www.youtube.com/watch?v=nFbKMg4E3JM', fetchOptions: { headers: { 'user-agent': userAgent } } }).then(function ({ error, result, response }) {
+    return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/youtube_2.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
       expect(error).to.be.eql(false);
@@ -167,8 +162,7 @@ describe.skip('video', function () {
         height: '720',
       }]);
       expect(result.ogVideoTag).to.be.eql('vedantu');
-      expect(result.ogVideoSecureURL).to.be.eql('https://www.youtube.com/embed/nFbKMg4E3JM');
-      expect(result.requestUrl).to.be.eql('https://www.youtube.com/watch?v=nFbKMg4E3JM');
+      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/youtube_2.html');
       expect(result.charset).to.be.eql('UTF-8');
       expect(result.success).to.be.eql(true);
       expect(result.fbAppId).to.be.eql('87741124305');
@@ -195,7 +189,6 @@ describe.skip('video', function () {
         'ogUrl',
         'ogVideo',
         'ogVideoTag',
-        'ogVideoSecureURL',
         'requestUrl',
         'success',
         'charset',
