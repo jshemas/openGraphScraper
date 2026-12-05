@@ -10,6 +10,121 @@ describe('request and results formatter', function () {
     sandbox.restore();
   });
 
+  it('sets default headers and timeout while preserving fetch options', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('<html><body>ok</body></html>', {
+      headers: { 'content-type': 'text/html' },
+    }));
+
+    await requestAndResultsFormatter({
+      url: 'http://1.1.1.1',
+      timeout: 3,
+      fetchOptions: {
+        method: 'POST',
+        headers: { 'x-custom-header': 'retained' },
+      },
+    });
+
+    expect(fetchStub.calledOnce).to.equal(true);
+    const [, options] = fetchStub.firstCall.args;
+    const headers = new Headers(options?.headers);
+    expect(options?.method).to.equal('POST');
+    expect(headers.get('Origin')).to.equal('http://1.1.1.1');
+    expect(headers.get('Accept')).to.equal('text/html');
+    expect(headers.get('x-custom-header')).to.equal('retained');
+    expect(options?.signal).to.be.an.instanceOf(AbortSignal);
+  });
+
+  it('supports tuple-array fetch headers', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('<html><body>ok</body></html>', {
+      headers: { 'content-type': 'text/html' },
+    }));
+
+    await requestAndResultsFormatter({
+      url: 'http://1.1.1.1',
+      fetchOptions: {
+        headers: [['x-custom-header', 'retained']],
+      },
+    });
+
+    const [, options] = fetchStub.firstCall.args;
+    const headers = new Headers(options?.headers);
+    expect(headers.get('Origin')).to.equal('http://1.1.1.1');
+    expect(headers.get('Accept')).to.equal('text/html');
+    expect(headers.get('x-custom-header')).to.equal('retained');
+  });
+
+  it('encodes non-Latin URLs before fetching', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('<html></html>', {
+      headers: { 'content-type': 'text/html' },
+    }));
+
+    await requestAndResultsFormatter({ url: 'http://example.com/тест' });
+
+    expect(fetchStub.firstCall.args[0]).to.equal('http://example.com/%D1%82%D0%B5%D1%81%D1%82');
+  });
+
+  it('rejects responses without a text content type', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('image bytes', {
+      status: 200,
+      headers: { 'content-type': 'image/png' },
+    }));
+
+    let error: Error | undefined;
+    try {
+      await requestAndResultsFormatter({ url: 'http://1.1.1.1' });
+    } catch (caught) {
+      error = caught as Error;
+    }
+
+    expect(error?.message).to.equal('Page must return a header content-type with text/');
+  });
+
+  it('rejects empty response bodies as Page not found', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('', {
+      status: 200,
+      headers: { 'content-type': 'text/html' },
+    }));
+
+    let error: Error | undefined;
+    try {
+      await requestAndResultsFormatter({ url: 'http://1.1.1.1' });
+    } catch (caught) {
+      error = caught as Error;
+    }
+
+    expect(error?.message).to.equal('Page not found');
+  });
+
+  it('maps generic HTTP 4xx and 5xx responses to server errors', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('error', {
+      status: 418,
+      headers: { 'content-type': 'text/html' },
+    }));
+
+    let error: Error | undefined;
+    try {
+      await requestAndResultsFormatter({ url: 'http://1.1.1.1' });
+    } catch (caught) {
+      error = caught as Error;
+    }
+
+    expect(error?.message).to.equal('Server has returned a 400/500 error code');
+  });
+
+  it('unwraps fetch failures with a cause', async function () {
+    const cause = Object.assign(new Error('connection reset'), { code: 'ECONNRESET' });
+    sandbox.stub(undici, 'fetch').rejects(Object.assign(new Error('fetch failed'), { cause }));
+
+    let error: Error | undefined;
+    try {
+      await requestAndResultsFormatter({ url: 'http://1.1.1.1' });
+    } catch (caught) {
+      error = caught as Error;
+    }
+
+    expect(error).to.equal(cause);
+  });
+
   it('returns a redirect response when redirect mode is manual', async function () {
     const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('redirect body', {
       status: 302,

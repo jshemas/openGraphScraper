@@ -12,6 +12,7 @@
     "lib": ["es2023"],
     "module": "node16",
     "moduleResolution": "node16",
+    "rootDir": ".",
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",

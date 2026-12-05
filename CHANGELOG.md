@@ -1,5 +1,14 @@
 # Change Log
 
+## 6.14.0
+- Updating to Undici version 8 and dropping support for Node 20 since it's passed its end of life.
+- Normalizes scraper errors and returns consistent ErrorResult objects compatible with JavaScript Error.
+- Improves metadata parsing, including Open Graph arrays, video secure URLs, locale alternatives, article tags, music tags, and deprecated fields.
+- Hardens JSON-LD handling by parsing unknown values safely and retaining valid objects or arrays.
+- Strengthens TypeScript types and removes unsafe any usage, including generic utility and media types.
+- Refreshes documentation and package metadata for JSON-LD and broader metadata support.
+- Updating dependencies to fix npm vulnerabilities
+
 ## 6.13.0
 
 - Added URL and IP validation to block non-HTTP(S) URLs and private, loopback, link-local, reserved, and mapped IP addresses. See `lib/isPublicAddress.ts`.
@@ -16,7 +25,7 @@
 ## 6.11.0
 
 - Updating `type` to support the new `jsonLDOptions`
-- Dropping `node18` support since it's passed it's end of life
+- Dropping `node18` support since it has passed its end of life
 - Updating to the latest `undici` version 7
 - Updating dependencies to fix npm vulnerabilities
 
@@ -89,7 +98,7 @@
 ## 6.6.0
 
 - Updating the `tsc` build process to better support both `ESM` and `commonJS`
-- Fixed issue where some meta tags would always come back as array even thought there was only ever one meta tag.
+- Fixed issue where some meta tags would always come back as arrays even though there was only ever one meta tag.
 - Removed the `dist` folder from version control
 - Start running node22 in the CI pipeline
 - General typescript clean up
@@ -103,7 +112,7 @@
 
 ## 6.5.1
 
-- jsonLD is now a array of objects since there can be more then one jsonLD tag pre page
+- jsonLD is now an array of objects since there can be more than one jsonLD tag per page
 - Updating dependencies to fix npm vulnerabilities
 
 ## 6.5.0
@@ -153,7 +162,7 @@
 ## 6.2.0
 
 - Modified the `url` property in `OpenGraphScraperOptions` to be an optional property since you don't need this when using just `html`
-- `Type` can optional in `ImageObject` since type is not set it it's invalid
+- `Type` can be optional in `ImageObject` since the type is invalid if it is not set
 - Take all of the `customMetaTags` out of base of `ogObject` and store them into `ogObject.customMetaTags`
 - The internal meta properties can be string arrays
 - Updating Dependencies
@@ -180,9 +189,9 @@
 - Adding html to the `SuccessResult` of `OGS`
 - Adding `options.timeout` to set the fetch request timeout. (default is 10 seconds)
 - Remove `null` values from ogImages/ogVideos/twitterImages/twitterPlayers/musicSongs
-- Removing `options.allMedia`, you can just grab the first value of the array for the pervious behavior
-- Removing `options.ogImageFallback`, you can set `options.onlyGetOpenGraphInfo` to `true` for the pervious behavior
-- ogImages/ogVideos/twitterImages/twitterPlayers/musicSongs will always be an array now, you can just grab the first value of the array for the pervious behavior
+- Removing `options.allMedia`, you can just grab the first value of the array for the previous behavior
+- Removing `options.ogImageFallback`, you can set `options.onlyGetOpenGraphInfo` to `true` for the previous behavior
+- ogImages/ogVideos/twitterImages/twitterPlayers/musicSongs will always be an array now, you can just grab the first value of the array for the previous behavior
 - Updating Dependencies
 
 ## 5.2.3
@@ -249,7 +258,7 @@
 - The `retry` option is now a object -> https://github.com/sindresorhus/got/blob/main/documentation/7-retry.md#retry
 - The `timeout` option is now a object -> https://github.com/sindresorhus/got/blob/main/documentation/6-timeout.md#timeout-options
 - Dropping callback support. If you still want to use callbacks, you can use `callbackify` -> https://nodejs.org/api/util.html#util_util_callbackify_original
-- Auth errors will now be passed back to the clint and will no long just be `Page not found` errors.
+- Auth errors will now be passed back to the client and will no longer just be `Page not found` errors.
 - Dropping support for node12 since `got` no longer supports it.
 - Removing `options.encoding`.
 - Updating Dependencies
@@ -279,7 +288,7 @@
 
 ## 4.9.0
 
-- Dropping support for Node10 since it has reach it's end of life
+- Dropping support for Node10 since it has reached its end of life
 - Setting response.rawBody to the parsed body since response.body is a buffer
 - Updating Dependencies
 
@@ -390,7 +399,7 @@
 
 ## 3.6.0
 
-- Replaced jschardet with charde.
+- Replaced jschardet with chardet.
 
 ## 3.5.1
 
@@ -410,7 +419,7 @@
 
 ## 3.2.0
 
-- Website that don't have Open Graph images will now return an array of all of the images on the site
+- Websites that don't have Open Graph images will now return an array of all of the images on the site
 
 ## 3.1.5
 

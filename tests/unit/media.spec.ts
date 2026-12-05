@@ -3,6 +3,38 @@ import { expect } from 'chai';
 import { mediaSetup } from '../../lib/media';
 
 describe('media', function () {
+  it('limits each formatted media collection to 10 entries', function () {
+    const urls = Array.from({ length: 12 }, (_, index) => `https://test.com/image-${index}.png`);
+
+    const ogMedia = mediaSetup({
+      ogImageProperty: urls,
+      ogVideoProperty: urls,
+      twitterImageProperty: urls,
+      twitterPlayerProperty: urls,
+      musicSongProperty: urls,
+    });
+
+    expect(ogMedia.ogImage).to.have.length(10);
+    expect(ogMedia.ogVideo).to.have.length(10);
+    expect(ogMedia.twitterImage).to.have.length(10);
+    expect(ogMedia.twitterPlayer).to.have.length(10);
+    expect(ogMedia.musicSong).to.have.length(10);
+  });
+
+  it('filters empty URLs without shifting adjacent structured fields', function () {
+    const ogMedia = mediaSetup({
+      ogImageProperty: ['', 'https://test.com/second.png'],
+      ogImageWidth: ['999', '200'],
+      ogImageHeight: ['999', '100'],
+    });
+
+    expect(ogMedia.ogImage).to.deep.equal([{
+      url: 'https://test.com/second.png',
+      width: '200',
+      height: '100',
+    }]);
+  });
+
   it('has images and twitter images', function () {
     const ogMedia = mediaSetup({
       ogImageProperty: ['http://test.com/logo.png'],
@@ -90,6 +122,32 @@ describe('media', function () {
       height: '300',
       type: 'image/png',
     }]);
+  });
+
+  it('prefers secure video URLs and removes raw media fields', function () {
+    const ogMedia = mediaSetup({
+      ogVideoSecureURL: ['https://test.com/video.mp4'],
+      ogVideoProperty: ['http://test.com/video.mp4'],
+      ogVideoWidth: ['640'],
+      ogVideoHeight: ['360'],
+      twitterImageSrc: ['https://test.com/twitter.png'],
+      musicSongUrl: ['https://test.com/song.mp3'],
+    });
+
+    expect(ogMedia.ogVideo).to.deep.equal([{
+      url: 'https://test.com/video.mp4',
+      width: '640',
+      height: '360',
+    }]);
+    expect(ogMedia.twitterImage).to.deep.equal([{
+      url: 'https://test.com/twitter.png',
+    }]);
+    expect(ogMedia.musicSong).to.deep.equal([{
+      url: 'https://test.com/song.mp3',
+    }]);
+    expect(ogMedia).not.to.have.property('ogVideoSecureURL');
+    expect(ogMedia).not.to.have.property('twitterImageSrc');
+    expect(ogMedia).not.to.have.property('musicSongUrl');
   });
 
   it('has image with ogImageURL/ogImageProperty', function () {
@@ -381,7 +439,7 @@ describe('media', function () {
     }]);
   });
 
-  it('has more then 10 images', function () {
+  it('has more than 10 images', function () {
     const ogMedia = mediaSetup({
       ogImageProperty: ['http://test.com/logo1.png', 'http://test.com/logo2.png', 'http://test.com/logo3.png', 'http://test.com/logo4.png', 'http://test.com/logo5.png', 'http://test.com/logo6.png', 'http://test.com/logo7.png', 'http://test.com/logo8.png', 'http://test.com/logo9.png', 'http://test.com/logo10.png', 'http://test.com/logo11.png'],
       ogImageType: ['image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png'],

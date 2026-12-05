@@ -1,9 +1,9 @@
 import { lookup as dnsLookup } from 'node:dns';
 import {
-  Agent, fetch, Headers, type RequestInit,
+  Agent, fetch, Headers, type RequestInit, type Response as UndiciResponse,
 } from 'undici';
 import { decode } from 'iconv-lite';
-import { CheerioAPI, load } from 'cheerio';
+import { load, type CheerioAPI } from 'cheerio';
 import chardet from 'chardet';
 import type { OpenGraphScraperOptions } from './types';
 import { assertPublicUrl, isPublicAddress } from './isPublicAddress';
@@ -15,7 +15,7 @@ function createRequestDispatcher() {
   const dispatcher = new Agent({
     connect: {
       lookup(hostname, options, callback) {
-        dnsLookup(hostname, { all: true, verbatim: true }, (error, addresses) => {
+        dnsLookup(hostname, { all: true, order: 'verbatim' }, (error, addresses) => {
           if (error) {
             callback(error, '', 0);
             return;
@@ -54,10 +54,6 @@ function createRequestDispatcher() {
           }
 
           const address = matchingAddresses[0];
-          if (!address) {
-            callback(Object.assign(new Error('No public IP addresses found for host'), { code: 'ENOTFOUND' }), '', 0);
-            return;
-          }
           callback(null, address.address, address.family);
         });
       },
@@ -68,7 +64,11 @@ function createRequestDispatcher() {
 
 async function fetchWithPublicDestinationGuard(url: string, options: RequestInit, blacklist: string[] = []) {
   const redirectMode = options.redirect ?? 'follow';
-  async function fetchRedirect(currentUrl: string, redirects: number, requestOptions: RequestInit): Promise<Response> {
+  async function fetchRedirect(
+    currentUrl: string,
+    redirects: number,
+    requestOptions: RequestInit,
+  ): Promise<UndiciResponse> {
     if (isBlacklistedUrl(currentUrl, blacklist)) {
       throw new Error('Host name has been black listed');
     }
@@ -161,20 +161,25 @@ function getCharset(body: string, buffer: ArrayBuffer, $: CheerioAPI) {
  */
 export default async function requestAndResultsFormatter(options: OpenGraphScraperOptions) {
   let body;
-  let response;
+  let response: UndiciResponse;
   const requestDispatcher = createRequestDispatcher();
   try {
-    // eslint-disable-next-line no-control-regex
+
     const isLatin1 = /^[\u0000-\u00ff]{0,}$/;
 
     let url = options.url ?? '';
     if (!isLatin1.test(url)) url = encodeURI(url);
 
+    const headers = new Headers({ Origin: url, Accept: 'text/html' });
+    new Headers(options.fetchOptions?.headers).forEach((value, name) => {
+      headers.set(name, value);
+    });
+
     response = await fetchWithPublicDestinationGuard(url, {
       signal: AbortSignal.timeout((options.timeout ?? 10) * 1000),
       ...options.fetchOptions,
       dispatcher: requestDispatcher.dispatcher,
-      headers: { Origin: url, Accept: 'text/html', ...options.fetchOptions?.headers },
+      headers,
     }, options.blacklist);
 
     const bodyArrayBuffer = await response.arrayBuffer();
@@ -186,11 +191,11 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
       body = decode(Buffer.from(bodyArrayBuffer), charset);
     }
 
-    const contentType = response?.headers?.get('content-type')?.toLowerCase();
+    const contentType = response.headers.get('content-type')?.toLowerCase();
     if (contentType && !contentType.includes('text/')) {
       throw new Error('Page must return a header content-type with text/');
     }
-    if (response?.status && (response.status.toString().startsWith('4') || response.status.toString().startsWith('5'))) {
+    if (response.status && (response.status.toString().startsWith('4') || response.status.toString().startsWith('5'))) {
       switch (response.status) {
         case 400:
           throw new Error('400 Bad Request');
@@ -219,7 +224,7 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
       }
     }
 
-    if (body === undefined || body === '') {
+    if (body === '') {
       throw new Error('Page not found');
     }
   } catch (error) {

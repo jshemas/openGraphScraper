@@ -17,7 +17,7 @@ import {
 
 const validateUrl = (urls, valid, message, urlValidatorSettings) => {
   for (let index = 0; index < urls.length; index += 1) {
-    // eslint-disable-next-line no-loop-func
+
     it(`${urls[index]} ${message}`, function () {
       const formattedUrl = validateAndFormatURL(urls[index], urlValidatorSettings);
       if (valid) {
@@ -54,7 +54,7 @@ describe('utils', function () {
       expect(validateAndFormatURL('https://example.com', defaultSettings).url).to.eql('https://example.com');
     });
 
-    context('validing URLs', function () {
+    context('validating URLs', function () {
       const defaultUrlValidatorSettings = {
         allow_fragments: true,
         allow_protocol_relative_urls: false,
@@ -155,7 +155,7 @@ describe('utils', function () {
       ], false, 'should be invalid', defaultUrlValidatorSettings);
     });
 
-    context('validing URLs with options.urlValidatorSettings (https is invalid)', function () {
+    context('validating URLs with options.urlValidatorSettings (https is invalid)', function () {
       const noHTTPSUrlValidatorSettings = {
         allow_fragments: true,
         allow_protocol_relative_urls: false,
@@ -198,6 +198,10 @@ describe('utils', function () {
       expect(isBlacklistedUrl('https://example.com/path')).to.eql(false);
       expect(isBlacklistedUrl('https://example.com/path', [])).to.eql(false);
     });
+
+    it('ignores empty blacklist entries', function () {
+      expect(isBlacklistedUrl('https://example.com/path', [''])).to.eql(false);
+    });
   });
 
   describe('findImageTypeFromUrl', function () {
@@ -224,6 +228,10 @@ describe('utils', function () {
     it('empty string', function () {
       const type = findImageTypeFromUrl('');
       expect(type).to.eql('');
+    });
+
+    it('normalizes case and ignores URL fragments', function () {
+      expect(findImageTypeFromUrl('https://example.com/image.PNG#preview')).to.eql('png');
     });
   });
 
@@ -263,6 +271,11 @@ describe('utils', function () {
     it('when domain in url contains a non HTML string (.mov) no extension on path', function () {
       const valid = isThisANonHTMLUrl('www.mov.com/bar');
       expect(valid).to.eql(false);
+    });
+
+    it('handles uppercase extensions', function () {
+      expect(isThisANonHTMLUrl('https://example.com/document.PDF')).to.eql(true);
+      expect(isThisANonHTMLUrl('https://example.com/page.HTML')).to.eql(false);
     });
   });
 
@@ -311,9 +324,15 @@ describe('utils', function () {
       expect(response).to.eql(true);
     });
 
-    it('when passing a enpty array into isCustomMetaTagsValid', function () {
+    it('when passing an empty array into isCustomMetaTagsValid', function () {
       const response = isCustomMetaTagsValid([]);
       expect(response).to.eql(true);
+    });
+
+    it('rejects null custom tags without throwing', function () {
+      // @ts-ignore
+      const response = isCustomMetaTagsValid([null]);
+      expect(response).to.eql(false);
     });
 
     it('when passing a custom tag missing property into isCustomMetaTagsValid', function () {

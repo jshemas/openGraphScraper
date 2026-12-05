@@ -2,6 +2,28 @@ import { expect } from 'chai';
 import { assertPublicUrl, isPublicAddress } from '../../lib/isPublicAddress';
 
 describe('public address validation', function () {
+  it('allows addresses at public range boundaries', function () {
+    [
+      '100.63.255.255',
+      '100.128.0.0',
+      '172.15.255.255',
+      '172.32.0.0',
+      '192.167.255.255',
+      '192.169.0.0',
+      '2606:4700:4700::1111',
+    ].forEach((address) => expect(isPublicAddress(address), address).to.equal(true));
+  });
+
+  it('blocks malformed IPv4 suffixes and malformed compressed IPv6 addresses', function () {
+    [
+      '::ffff:256.1.1.1',
+      '::ffff:999.1.1.1',
+      '2001::db8::1',
+      '1:2:3:4:5:6:7',
+      '1:2:3:4:5:6:7:8:9',
+    ].forEach((address) => expect(isPublicAddress(address), address).to.equal(false));
+  });
+
   it('allows public IPv4 and IPv6 addresses', function () {
     expect(isPublicAddress('8.8.8.8')).to.equal(true);
     expect(isPublicAddress('2001:4860:4860::8888')).to.equal(true);
@@ -60,6 +82,18 @@ describe('public address validation', function () {
 
     expect(protocolError).to.equal('Only HTTP and HTTPS URLs are allowed');
     expect(addressError).to.contain('non-public IP addresses');
+  });
+
+  it('allows public IP literals without performing DNS lookup', async function () {
+    await assertPublicUrl('http://8.8.8.8/');
+    await assertPublicUrl('https://[2606:4700:4700::1111]/');
+  });
+
+  it('rejects malformed URLs', async function () {
+    const error = await assertPublicUrl('not a URL')
+      .then(() => undefined, (caught: Error) => caught);
+
+    expect(error).to.be.an.instanceOf(TypeError);
   });
 
   it('rejects hostnames that resolve to a non-public IP', async function () {

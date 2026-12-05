@@ -237,7 +237,7 @@ describe('return ogs', function () {
         });
     });
 
-    it('when there is more then one image', function () {
+    it('when there is more than one image', function () {
       mockAgent.get('http://www.test.com')
         .intercept({ path: '/' })
         .reply(200, multipleImageHTML);
@@ -384,6 +384,7 @@ describe('return ogs', function () {
           .reply(200, basicHTML);
         sandbox.stub(chardet, 'detect').returns(false);
       });
+
       it('using promises', function () {
         return ogs({ url: 'www.test.com' })
           .then(function (data) {
@@ -499,7 +500,47 @@ describe('return ogs', function () {
   });
 
   context('should return the proper error data', function () {
-    it('when an server error occurres but the request still works - 400', function () {
+    it('returns a normalized error when options is undefined', function () {
+      return ogs(undefined as never)
+        .then(function () {
+          expect().fail('the request should have been rejected');
+        })
+        .catch(function (data) {
+          expect(data).to.be.an('error');
+          expect(data.message).to.equal('Invalid URL');
+          expect(data.name).to.equal('OpenGraphScraperError');
+          expect(data.error).to.equal(true);
+          expect(data.result.success).to.equal(false);
+          expect(data.result.requestUrl).to.equal(undefined);
+          expect(data.result.error).to.equal('Invalid URL');
+          expect(data.result.errorDetails).to.be.an('error');
+          expect(data.response).to.equal(undefined);
+          expect(data.html).to.equal(undefined);
+        });
+    });
+
+    it('normalizes an object rejection from the underlying request', function () {
+      fetchStub.rejects({ message: 'network failure' });
+
+      return ogs({ url: 'www.testerror.com' })
+        .then(function () {
+          expect().fail('the request should have been rejected');
+        })
+        .catch(function (data) {
+          expect(data).to.be.an('error');
+          expect(data.message).to.equal('Page not found');
+          expect(data.name).to.equal('OpenGraphScraperError');
+          expect(data.error).to.equal(true);
+          expect(data.result.success).to.equal(false);
+          expect(data.result.requestUrl).to.equal('www.testerror.com');
+          expect(data.result.error).to.equal('Page not found');
+          expect(data.result.errorDetails).to.be.an('error');
+          expect(data.response).to.equal(undefined);
+          expect(data.html).to.equal(undefined);
+        });
+    });
+
+    it('when a server error occurs but the request still works - 400', function () {
       mockAgent.get('http://www.testerror.com')
         .intercept({ path: '/' })
         .reply(400);
@@ -826,7 +867,7 @@ describe('return ogs', function () {
         });
     });
 
-    it('when an server error occurres', function () {
+    it('when a server error occurs', function () {
       mockAgent.get('http://www.testerror.com')
         .intercept({ path: '/' })
         .reply(500, {
@@ -848,7 +889,7 @@ describe('return ogs', function () {
         });
     });
 
-    it('when an server error occurres but the request still works - 500', function () {
+    it('when a server error occurs but the request still works - 500', function () {
       mockAgent.get('http://www.testerror.com')
         .intercept({ path: '/' })
         .reply(500);
