@@ -148,9 +148,8 @@ describe('basic', function () {
     });
   });
 
-  // namecheap is now blocking ogs
-  it.skip('Test Name Cheap Page That Does Not Have content-type=text/html - Should Return correct Open Graph Info', function () {
-    return ogsRequire({ url: 'https://www.namecheap.com/' }).then(function ({ error, result, response }) {
+  it('Test Name Cheap Page That Does Not Have content-type=text/html - Should Return correct Open Graph Info', function () {
+    return ogsRequire({ url: 'https://jshemas.github.io/openGraphScraperPages/namecheap.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
       expect(error).to.be.eql(false);
@@ -160,7 +159,7 @@ describe('basic', function () {
       expect(result.ogUrl).to.be.eql('https://www.namecheap.com/');
       expect(result.ogTitle).to.be.eql('Buy a domain name - Register cheap domain names from $0.99 - Namecheap');
       expect(result.ogImage).to.be.an('array').and.to.not.be.empty;
-      expect(result.requestUrl).to.be.eql('https://www.namecheap.com/');
+      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/namecheap.html');
       expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
       expect(result.charset).to.be.eql('utf-8');
       expect(result.success).to.be.eql(true);
