@@ -104,10 +104,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           } else if (!ogObject.customMetaTags[item.fieldName]) {
             ogObject.customMetaTags[item.fieldName] = [content];
           } else if (Array.isArray(ogObject.customMetaTags[item.fieldName])) {
-            ogObject.customMetaTags[item.fieldName] = [
-              ...ogObject.customMetaTags[item.fieldName],
-              content,
-            ];
+            ogObject.customMetaTags[item.fieldName] = ogObject.customMetaTags[item.fieldName].concat(content);
           }
         }
       });

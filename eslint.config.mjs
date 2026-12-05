@@ -24,7 +24,6 @@ export default [
       plugins: ['import', 'promise'],
       parserOptions: { project: './tsconfig.json' },
       rules: {
-        '@typescript-eslint/no-misused-spread': 'warn',
         '@typescript-eslint/no-unnecessary-condition': 'warn',
         '@typescript-eslint/no-unsafe-class-instance-assignment': 'warn',
         'max-len': ['error', {
