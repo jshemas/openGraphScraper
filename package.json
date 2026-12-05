@@ -5,6 +5,7 @@
   "license": "MIT",
   "main": "./dist/cjs/index.js",
   "types": "./types/index.d.ts",
+  "funding": "https://github.com/sponsors/jshemas",
   "exports": {
     ".": {
       "types": "./types/index.d.ts",

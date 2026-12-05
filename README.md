@@ -219,6 +219,10 @@ ogs({ url: 'https://www.wikipedia.org/', jsonLDOptions: { throwOnJSONParseError:
 
 The `example` folder contains a simple Express app. From that directory, run `npm ci && npm run start` to start it. Once the app is running, open `http://localhost:3000/scraper?url=http://ogp.me/` in a web browser to test it. A `Dockerfile` is also included if you want to run the example app in a Docker container.
 
+## Support
+
+If open-graph-scraper helps your project, please consider [sponsoring its maintenance](https://github.com/sponsors/jshemas). Sponsorship supports dependency updates, bug fixes, compatibility testing, documentation, and improvements to the library.
+
 ## License
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
