@@ -4,15 +4,19 @@ import type { ErrorResult, OpenGraphScraperOptions, SuccessResult } from './lib/
  * for scraping Open Graph and Twitter Card info off a website.
  *
  * @param {object} [options] - The options used by Open Graph Scraper
- * @param {boolean|string[]} [options.onlyGetOpenGraphInfo] - Only fetch open graph info and don't fall back on
- * anything else.
- * @param {object} [options.customMetaTags] - Here you can define custom meta tags you want to scrape.
- * @param {object} [options.fetchOptions] - Sets the options used by fetch for the http requests
+ * @param {boolean|string[]} [options.onlyGetOpenGraphInfo] - Only fetch Open Graph info and don't use fallbacks.
+ * Use true to disable all fallbacks, or an array containing image, title, description, locale, logo, url,
+ * favicon, audioUrl, or date to disable fallbacks for specific properties.
+ * @param {object[]} [options.customMetaTags] - Custom meta tags to scrape. Each tag requires fieldName,
+ * multiple, and property properties.
+ * @param {object} [options.fetchOptions] - Options used by fetch for the HTTP requests.
  * @param {object} [options.urlValidatorSettings] - Sets the options used by validator.js for testing the URL
  * @param {string[]} [options.blacklist] - Pass in site values to block, including redirect destinations.
  * @param {string} [options.html] - You can pass in an HTML string to run ogs on it. (use without options.url)
  * @param {number} [options.timeout] - Number of seconds before the fetch request ends. (default is 10 seconds)
- * @param {string} options.url - URL of the site. (Required)
+ * @param {object} [options.jsonLDOptions] - Controls JSON-LD parsing with throwOnJSONParseError and
+ * logOnJSONParseError.
+ * @param {string} [options.url] - URL of the site. (Required unless options.html is provided)
  * @returns {Promise} Promise Object with the Open Graph results
  */
 declare function run(options?: OpenGraphScraperOptions): Promise<ErrorResult | SuccessResult>;

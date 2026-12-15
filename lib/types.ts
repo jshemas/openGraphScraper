@@ -20,14 +20,15 @@ export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'description' | 'loca
 /**
  * The options used by Open Graph Scraper
  *
- * @typeParam {string} url - URL of the site. (Required)
+ * @typeParam {string} [url] - URL of the site. (Required unless html is provided)
  * @typeParam {string} [html] - You can pass in an HTML string to run ogs on it. (use without options.url)
  * @typeParam {string[]} [blacklist] - Pass in site values to block, including redirect destinations.
- * @typeParam {boolean | OnlyGetOpenGraphInfoItem[]} [onlyGetOpenGraphInfo] - Only fetch open graph info and don't fall back on anything else.
- * @typeParam {CustomMetaTags} [customMetaTags] - Here you can define custom meta tags you want to scrape.
- * @typeParam {Request} [fetchOptions] - The options passed into fetch.
+ * @typeParam {boolean | OnlyGetOpenGraphInfoItem[]} [onlyGetOpenGraphInfo] - Only fetch Open Graph info and don't use fallbacks.
+ * @typeParam {CustomMetaTags[]} [customMetaTags] - Custom meta tags to scrape.
+ * @typeParam {RequestInit} [fetchOptions] - The options passed into fetch.
  * @typeParam {number} [timeout] - Number of seconds before the fetch request ends. (default is 10 seconds)
  * @typeParam {ValidatorSettings} [urlValidatorSettings] - Sets the options used by validator.js for testing the URL
+ * @typeParam {JSONLDOptions} [jsonLDOptions] - Controls JSON-LD parsing errors.
  */
 export interface OpenGraphScraperOptions {
   blacklist?: string[];
