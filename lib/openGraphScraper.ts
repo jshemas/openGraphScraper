@@ -7,6 +7,7 @@ import {
   isThisANonHTMLUrl,
   optionSetup,
   validateAndFormatURL,
+  validateHtmlInput,
 } from './utils';
 import type { OpenGraphScraperOptions } from './types';
 
@@ -25,6 +26,9 @@ export default async function setOptionsAndReturnOpenGraphResults(ogsOptions: Op
   if (!isCustomMetaTagsValid(options.customMetaTags ?? [])) throw new Error('Invalid Custom Meta Tags');
 
   if (options.html) {
+    const htmlValidation = validateHtmlInput(options.html);
+    if (htmlValidation) throw new Error(htmlValidation);
+
     const ogObject = extractMetaTags(options.html, options);
     ogObject.success = true;
     return { ogObject, response: { body: options.html }, html: options.html };
