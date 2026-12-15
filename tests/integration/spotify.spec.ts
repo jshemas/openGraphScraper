@@ -146,7 +146,6 @@ describe('spotify', function () {
         'favicon',
         'fbAppId',
         'jsonLD',
-        'ogDate',
         'alAndroidAppName',
         'alAndroidPackage',
         'alAndroidUrl',
