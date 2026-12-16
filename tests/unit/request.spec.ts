@@ -168,7 +168,7 @@ describe('request and results formatter', function () {
     fetchStub.onSecondCall().resolves(new Response('<html><body>ok</body></html>'));
 
     await requestAndResultsFormatter({
-      url: 'http://1.1.1.1',
+      url: 'http://1.1.1.1/private?token=secret#fragment',
       fetchOptions: {
         method: 'POST',
         body: 'request body',
@@ -185,7 +185,9 @@ describe('request and results formatter', function () {
     });
 
     expect(fetchStub.calledTwice).to.equal(true);
+    const firstOptions = fetchStub.firstCall.args[1];
     const secondOptions = fetchStub.secondCall.args[1];
+    expect(new Headers(firstOptions?.headers).get('origin')).to.equal('http://1.1.1.1');
     const headers = new Headers(secondOptions?.headers);
     expect(secondOptions?.method).to.equal('GET');
     expect(secondOptions?.body).to.equal(undefined);
@@ -196,6 +198,7 @@ describe('request and results formatter', function () {
       'host',
       'proxy-authorization',
       'content-type',
+      'origin',
     ].forEach((header) => expect(headers.has(header), header).to.equal(false));
     expect(headers.get('x-custom-header')).to.equal('retained');
   });
