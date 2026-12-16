@@ -97,6 +97,7 @@ async function fetchWithPublicDestinationGuard(url: string, options: RequestInit
       headers.delete('cookie');
       headers.delete('cookie2');
       headers.delete('host');
+      headers.delete('origin');
       headers.delete('proxy-authorization');
     }
 
@@ -170,7 +171,7 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
     let url = options.url ?? '';
     if (!isLatin1.test(url)) url = encodeURI(url);
 
-    const headers = new Headers({ Origin: url, Accept: 'text/html' });
+    const headers = new Headers({ Origin: new URL(url).origin, Accept: 'text/html' });
     new Headers(options.fetchOptions?.headers).forEach((value, name) => {
       headers.set(name, value);
     });

@@ -117,3 +117,11 @@ export declare function isCustomMetaTagsValid(customMetaTags: unknown): boolean;
  * @returns {string} unescaped script text
  */
 export declare function unescapeScriptText(scriptText: string): string;
+export declare const MAX_HTML_LENGTH: number;
+/**
+ * Reject HTML that is too large or has characteristics of binary data.
+ *
+ * @param html - HTML input to validate
+ * @returns validation error, or undefined when the input looks safe
+ */
+export declare function validateHtmlInput(html: string): string | undefined;

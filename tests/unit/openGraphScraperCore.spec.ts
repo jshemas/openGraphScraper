@@ -168,4 +168,34 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       expect(error?.message).to.equal('Page not found');
     });
   }
+
+  it('rejects binary PDF input before parsing', async function () {
+    const pdfBuffer = Buffer.alloc(100 * 1024);
+    pdfBuffer.write('%PDF-1.4\n', 0);
+    for (let index = 10; index < pdfBuffer.length; index += 1) {
+      pdfBuffer[index] = Math.floor(Math.random() * 256);
+    }
+
+    let error: Error | undefined;
+    try {
+      await setOptionsAndReturnOpenGraphResults({ html: pdfBuffer.toString('utf8') });
+    } catch (data) {
+      error = data as Error;
+    }
+
+    expect(error?.message).to.equal('HTML input appears to be binary data.');
+  });
+
+  it('rejects HTML input larger than the size limit', async function () {
+    const html = ' '.repeat(10 * 1024 * 1024 + 1);
+
+    let error: Error | undefined;
+    try {
+      await setOptionsAndReturnOpenGraphResults({ html: html });
+    } catch (data) {
+      error = data as Error;
+    }
+
+    expect(error?.message).to.equal('HTML input exceeds the 10485760-character limit.');
+  });
 });
