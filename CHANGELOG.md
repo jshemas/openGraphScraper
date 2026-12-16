@@ -1,5 +1,10 @@
 # Change Log
 
+## 6.14.1
+- Updating JSDoc to be in sync with code.
+- Reject oversized or binary HTML before Cheerio parsing to prevent event-loop blocking also block HTML exceeding the 10 MiB limit.
+- Fix Origin header leakage on cross-origin redirects.
+
 ## 6.14.0
 - Updating to Undici version 8 and dropping support for Node 20 since it's passed its end of life.
 - Normalizes scraper errors and returns consistent ErrorResult objects compatible with JavaScript Error.
