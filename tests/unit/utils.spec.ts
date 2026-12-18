@@ -190,6 +190,15 @@ describe('utils', function () {
       expect(isBlacklistedUrl('https://example.com/path', ['example.com'])).to.eql(true);
     });
 
+    it('matches hostnames regardless of case', function () {
+      expect(isBlacklistedUrl('https://EXAMPLE.COM/path', ['example.com'])).to.eql(true);
+    });
+
+    it('normalizes Unicode hostnames before matching', function () {
+      expect(isBlacklistedUrl('http://%E2%84%AFxample.com/', ['example.com'])).to.eql(true);
+      expect(isBlacklistedUrl('http://example.com/', ['\u212Fxample.com'])).to.eql(true);
+    });
+
     it('returns false when no blacklist value matches', function () {
       expect(isBlacklistedUrl('https://example.com/path', ['other.com'])).to.eql(false);
     });
