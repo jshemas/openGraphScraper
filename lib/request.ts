@@ -7,9 +7,50 @@ import { load, type CheerioAPI } from 'cheerio';
 import chardet from 'chardet';
 import type { OpenGraphScraperOptions } from './types';
 import { assertPublicUrl, isPublicAddress } from './isPublicAddress';
-import { isBlacklistedUrl } from './utils';
+import { isBlacklistedUrl, MAX_HTML_LENGTH } from './utils';
 
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
+
+async function readResponseBody(response: UndiciResponse, maxSize: number): Promise<ArrayBuffer> {
+  const contentLength = Number(response.headers.get('content-length'));
+  if (contentLength > maxSize) {
+    await response.body?.cancel();
+    throw new Error(`Page response exceeds the ${String(maxSize)}-byte limit.`);
+  }
+
+  const reader = response.body?.getReader() as ReadableStreamDefaultReader<Uint8Array> | undefined;
+  if (!reader) return new ArrayBuffer(0);
+
+  const chunks: Uint8Array[] = [];
+  let totalSize = 0;
+  try {
+    let isReading = true;
+    while (isReading) {
+      const result = await reader.read();
+      if (result.done) {
+        isReading = false;
+        continue;
+      }
+      const { value } = result;
+      totalSize += value.byteLength;
+      if (totalSize > maxSize) {
+        await reader.cancel();
+        throw new Error(`Page response exceeds the ${String(maxSize)}-byte limit.`);
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(totalSize);
+  let offset = 0;
+  chunks.forEach((chunk) => {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  });
+  return body.buffer;
+}
 
 function createRequestDispatcher() {
   const dispatcher = new Agent({
@@ -183,7 +224,13 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
       headers,
     }, options.blacklist);
 
-    const bodyArrayBuffer = await response.arrayBuffer();
+    const contentType = response.headers.get('content-type')?.toLowerCase();
+    if (contentType && !contentType.includes('text/')) {
+      await response.body?.cancel();
+      throw new Error('Page must return a header content-type with text/');
+    }
+
+    const bodyArrayBuffer = await readResponseBody(response, MAX_HTML_LENGTH);
     const bodyText = Buffer.from(bodyArrayBuffer).toString('utf-8');
     const charset = getCharset(bodyText, bodyArrayBuffer, load(bodyText)) ?? 'utf-8';
     if (charset.toLowerCase() === 'utf-8') {
@@ -192,10 +239,6 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
       body = decode(Buffer.from(bodyArrayBuffer), charset);
     }
 
-    const contentType = response.headers.get('content-type')?.toLowerCase();
-    if (contentType && !contentType.includes('text/')) {
-      throw new Error('Page must return a header content-type with text/');
-    }
     if (response.status && (response.status.toString().startsWith('4') || response.status.toString().startsWith('5'))) {
       switch (response.status) {
         case 400:

@@ -98,6 +98,8 @@ Each successful result has `success: true` in the `result` object. Failed reques
 
 Note: `open-graph-scraper` uses the [Fetch API](https://nodejs.org/docs/latest/api/globals.html#fetch) for requests and most of [Fetch's options](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options) should work as `open-graph-scraper`'s `fetchOptions` options.
 
+Fetched response bodies are limited to 10 MiB, and responses with a non-text content type are rejected before the body is read.
+
 For SSRF protection, requests are limited to HTTP(S) destinations whose resolved IP addresses are public. Redirect destinations are checked before they are requested. Redirect handling cannot be overridden, and custom Undici dispatchers supplied in `fetchOptions` or configured globally are ignored because they could bypass these protections.
 
 ## Types and Import Example
