@@ -71,6 +71,10 @@
     "url": "git+ssh://git@github.com/jshemas/openGraphScraper.git",
     "web": "http://github.com/jshemas/openGraphScraper"
   },
+  "homepage": "https://github.com/jshemas/openGraphScraper",
+  "bugs": {
+    "url": "https://github.com/jshemas/openGraphScraper/issues"
+  },
   "keywords": [
     "app-links",
     "dublin-core",
