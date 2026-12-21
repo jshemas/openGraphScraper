@@ -1,7 +1,6 @@
 # openGraphScraper
 
 [![Node.js CI](https://github.com/jshemas/openGraphScraper/actions/workflows/node.js.yml/badge.svg?branch=master)](https://github.com/jshemas/openGraphScraper/actions/workflows/node.js.yml)
-[![Known Vulnerabilities](https://snyk.io/test/github/jshemas/openGraphScraper/badge.svg)](https://snyk.io/test/github/jshemas/openGraphScraper)
 
 A simple Node.js module with TypeScript declarations for scraping Open Graph, Twitter Card, and other metadata from a site.
 

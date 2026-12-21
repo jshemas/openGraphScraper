@@ -24,8 +24,7 @@
     "eslint": "eslint . --ext .js,.ts",
     "mocha:int": "mocha --require ts-node/register/transpile-only --recursive \"./tests/integration/**/*.spec.ts\" --timeout 10000",
     "mocha:unit": "nyc --reporter=html --reporter=text --exclude=tests/ mocha --require ts-node/register/transpile-only --recursive \"./tests/unit/**/*.spec.ts\"",
-    "prepare": "npm run snyk-protect && npm run build",
-    "snyk-protect": "snyk-protect",
+    "prepare": "npm run build",
     "test": "npm run mocha:unit && npm run mocha:int"
   },
   "engines": {
@@ -50,7 +49,6 @@
   ],
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
-    "@snyk/protect": "^1.1310.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.8",
     "@typescript-eslint/eslint-plugin": "^8.76.0",
@@ -102,6 +100,5 @@
     "twitter",
     "web scraping",
     "website preview"
-  ],
-  "snyk": true
+  ]
 }
