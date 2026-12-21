@@ -187,12 +187,12 @@ describe('basic', function () {
       expect(result.twitterSite).to.be.eql('@github');
       expect(result.twitterCard).to.be.eql('summary_large_image');
       expect(result.twitterTitle).to.be.eql('openGraphScraper/README.md at master · jshemas/openGraphScraper');
-      expect(result.twitterDescription).to.be.eql('Node.js scraper service for Open Graph Info and More! - jshemas/openGraphScraper');
+      expect(result.twitterDescription).to.be.eql('A Node.js library for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages - jshemas/openGraphScraper');
       expect(result.ogSiteName).to.be.eql('GitHub');
       expect(result.ogType).to.be.eql('object');
       expect(result.ogTitle).to.be.eql('openGraphScraper/README.md at master · jshemas/openGraphScraper');
       expect(result.ogUrl).to.be.eql('https://github.com/jshemas/openGraphScraper/blob/master/README.md');
-      expect(result.ogDescription).to.be.eql('Node.js scraper service for Open Graph Info and More! - jshemas/openGraphScraper');
+      expect(result.ogDescription).to.be.eql('A Node.js library for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages - jshemas/openGraphScraper');
       expect(result.ogImage?.length).to.be.eql(1);
       expect(result.twitterImage?.length).to.be.eql(1);
       expect(result.ogLocale).to.be.eql('en');
