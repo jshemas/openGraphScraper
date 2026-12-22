@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 import undici = require('undici');
 import requestAndResultsFormatter from '../../lib/request';
+import { MAX_HTML_LENGTH } from '../../lib/utils';
 
 const sandbox = sinon.createSandbox();
 
@@ -64,10 +65,19 @@ describe('request and results formatter', function () {
   });
 
   it('rejects responses without a text content type', async function () {
-    sandbox.stub(undici, 'fetch').resolves(new Response('image bytes', {
+    let bodyCancelled = false;
+    const response = new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('image bytes'));
+      },
+      cancel() {
+        bodyCancelled = true;
+      },
+    }), {
       status: 200,
       headers: { 'content-type': 'image/png' },
-    }));
+    });
+    sandbox.stub(undici, 'fetch').resolves(response);
 
     let error: Error | undefined;
     try {
@@ -77,6 +87,23 @@ describe('request and results formatter', function () {
     }
 
     expect(error?.message).to.equal('Page must return a header content-type with text/');
+    expect(bodyCancelled).to.equal(true);
+  });
+
+  it('rejects response bodies larger than the configured maximum', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response(new Uint8Array(MAX_HTML_LENGTH + 1), {
+      status: 200,
+      headers: { 'content-type': 'text/html' },
+    }));
+
+    let error: Error | undefined;
+    try {
+      await requestAndResultsFormatter({ url: 'http://1.1.1.1' });
+    } catch (caught) {
+      error = caught as Error;
+    }
+
+    expect(error?.message).to.equal(`Page response exceeds the ${String(MAX_HTML_LENGTH)}-byte limit.`);
   });
 
   it('rejects empty response bodies as Page not found', async function () {

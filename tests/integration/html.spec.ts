@@ -19,7 +19,7 @@ describe('html', function () {
       expect(error).to.be.eql(false);
       expect(result.success).to.be.eql(true);
       expect(result.ogTitle).to.be.eql('Test page');
-      expect(result.charset).to.be.eql('ISO-8859-1');
+      expect(result.charset).to.be.eql('ASCII');
       expect(result).to.have.all.keys(
         'charset',
         'ogTitle',

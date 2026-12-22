@@ -1,7 +1,6 @@
 # openGraphScraper
 
 [![Node.js CI](https://github.com/jshemas/openGraphScraper/actions/workflows/node.js.yml/badge.svg?branch=master)](https://github.com/jshemas/openGraphScraper/actions/workflows/node.js.yml)
-[![Known Vulnerabilities](https://snyk.io/test/github/jshemas/openGraphScraper/badge.svg)](https://snyk.io/test/github/jshemas/openGraphScraper)
 
 A simple Node.js module with TypeScript declarations for scraping Open Graph, Twitter Card, and other metadata from a site.
 
@@ -90,13 +89,15 @@ Each successful result has `success: true` in the `result` object. Failed reques
 | html                 | You can pass in an HTML string to scrape. `html` and `url` are mutually exclusive.                                                        |                                                                                     | Required unless `url` is used |
 | fetchOptions         | Options that are used by the Fetch API                                                                                                    | {}                                                                                  |          |
 | timeout              | Request timeout for Fetch (Default is 10 seconds)                                                                                         | 10                                                                                  |          |
-| blacklist            | Pass in site values to block, including redirect destinations.                                                                            | []                                                                                  |          |
+| blacklist            | Pass in hostnames to block, including redirect destinations. Hostnames are normalized for case and internationalized domain names.       | []                                                                                  |          |
 | onlyGetOpenGraphInfo | Only fetch Open Graph info and don't use fallbacks. Use `true` to disable all fallbacks, or an array to disable fallbacks for specific properties: `image`, `title`, `description`, `locale`, `logo`, `url`, `favicon`, `audioUrl`, or `date`. | false                                                                               |          |
 | customMetaTags       | Here you can define custom meta tags you want to scrape.                                                                                  | []                                                                                  |          |
 | urlValidatorSettings | Overrides URL validation settings such as allowed protocols, host/TLD requirements, port requirements, fragments, query components, underscores, trailing dots, and length limits. | HTTP(S) protocols; host and TLD required; protocol not required; fragments and query components allowed |          |
 | jsonLDOptions        | Controls JSON-LD parse errors with `throwOnJSONParseError` and `logOnJSONParseError`.                                                     | `{ throwOnJSONParseError: false, logOnJSONParseError: false }`                        |          |
 
 Note: `open-graph-scraper` uses the [Fetch API](https://nodejs.org/docs/latest/api/globals.html#fetch) for requests and most of [Fetch's options](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options) should work as `open-graph-scraper`'s `fetchOptions` options.
+
+Fetched response bodies are limited to 10 MiB, and responses with a non-text content type are rejected before the body is read.
 
 For SSRF protection, requests are limited to HTTP(S) destinations whose resolved IP addresses are public. Redirect destinations are checked before they are requested. Redirect handling cannot be overridden, and custom Undici dispatchers supplied in `fetchOptions` or configured globally are ignored because they could bypass these protections.
 

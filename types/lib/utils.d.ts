@@ -34,10 +34,10 @@ export declare function validateAndFormatURL(url: string, urlValidatorSettings: 
     url: string | null;
 };
 /**
- * Checks whether a URL contains a blacklisted value.
+ * Checks whether a URL's hostname matches a blacklisted value.
  *
  * @param {string} url - url to be checked
- * @param {string[]} blacklist - values that should be blocked
+ * @param {string[]} blacklist - hostnames that should be blocked
  * @return {boolean} whether the URL is blacklisted
  */
 export declare function isBlacklistedUrl(url: string, blacklist?: string[]): boolean;

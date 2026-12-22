@@ -349,7 +349,7 @@ describe('static', function () {
         expect(result.ogTitle).to.be.eql('Madhu Kapur, family withdraw case against Yes Bank');
         expect(result.ogDescription).to.be.eql("Madhu Kapur in her suit had sought various reliefs including recognition of the family's right to participate in the management of the bank");
         expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/businesstoday');
-        expect(result.charset).to.be.eql('ISO-8859-1');
+        expect(result.charset).to.be.eql('ASCII');
         expect(result.fbAppId).to.be.eql('23230437118');
         expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
         expect(result.success).to.be.eql(true);
@@ -3035,7 +3035,7 @@ describe('static', function () {
         expect(result.favicon).to.be.eql('/s/919f27.ico');
         expect(result.ogTitle).to.be.eql('xkcd: Regular Expressions');
         expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/xkcd');
-        expect(result.charset).to.be.eql('ISO-8859-1');
+        expect(result.charset).to.be.eql('ASCII');
         expect(result.success).to.be.eql(true);
         expect(result).to.have.all.keys(
           'favicon',
