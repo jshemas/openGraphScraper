@@ -1,5 +1,10 @@
 # Change Log
 
+## 6.14.2
+- Normalize hostnames before blacklist checks.
+- Reject non-text responses before reading and limit streamed responses to 10 MiB to prevent excessive memory use.
+- Updating dependencies to fix npm vulnerabilities
+
 ## 6.14.1
 - Updating JSDoc to be in sync with code.
 - Reject oversized or binary HTML before Cheerio parsing to prevent event-loop blocking also block HTML exceeding the 10 MiB limit.
