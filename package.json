@@ -36,7 +36,7 @@
     "url": "https://github.com/jshemas"
   },
   "dependencies": {
-    "chardet": "^2.2.0",
+    "chardet": "^2.2.1",
     "cheerio": "^1.2.0",
     "iconv-lite": "^0.7.3",
     "undici": "^8.14.1"
@@ -51,8 +51,8 @@
     "@eslint/eslintrc": "^3.3.7",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.8",
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
-    "@typescript-eslint/parser": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "chai": "^6.3.0",
     "eslint": "^9.39.5",
     "eslint-plugin-import": "^2.31.0",
