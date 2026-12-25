@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import ogs from '../../index';
 
@@ -8,35 +9,35 @@ describe('spotify', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/spotifyAlbum' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.alAndroidAppName).to.be.eql('Spotify');
-      expect(result.alAndroidPackage).to.be.eql('com.spotify.music');
-      expect(result.alAndroidUrl).to.be.eql('spotify://album/5EBGCvO6upi3GNknMVe9x9');
-      expect(result.alIosAppName).to.be.eql('Spotify');
-      expect(result.alIosAppStoreId).to.be.eql('324684580');
-      expect(result.alIosUrl).to.be.eql('spotify://album/5EBGCvO6upi3GNknMVe9x9');
-      expect(result.ogTitle).to.be.eql('Listen to ye - Album by Kanye West | Spotify');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
+      assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
+      assert.deepStrictEqual((result.alAndroidUrl), 'spotify://album/5EBGCvO6upi3GNknMVe9x9');
+      assert.deepStrictEqual((result.alIosAppName), 'Spotify');
+      assert.deepStrictEqual((result.alIosAppStoreId), '324684580');
+      assert.deepStrictEqual((result.alIosUrl), 'spotify://album/5EBGCvO6upi3GNknMVe9x9');
+      assert.deepStrictEqual((result.ogTitle), 'Listen to ye - Album by Kanye West | Spotify');
       // expect(result.ogDescription).to.be.eql('Album · Kanye West · 2018 · 7 songs');
       // expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon.0c211e2e.png');
       // expect(result.ogUrl).to.be.eql('https://open.spotify.com/album/5EBGCvO6upi3GNknMVe9x9');
-      expect(result.ogType).to.be.eql('music.album');
-      expect(result.musicMusician).to.be.eql(['https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x']);
-      expect(result.musicReleaseDate).to.be.eql('2018-06-01');
-      expect(result.twitterTitle).to.be.eql('Listen to ye - Album by Kanye West | Spotify');
-      expect(result.twitterSite).to.be.eql('@spotify');
+      assert.deepStrictEqual((result.ogType), 'music.album');
+      assert.deepStrictEqual((result.musicMusician), ['https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x']);
+      assert.deepStrictEqual((result.musicReleaseDate), '2018-06-01');
+      assert.deepStrictEqual((result.twitterTitle), 'Listen to ye - Album by Kanye West | Spotify');
+      assert.deepStrictEqual((result.twitterSite), '@spotify');
       // expect(result.twitterDescription).to.be.eql('Album · Kanye West · 2018 · 7 songs');
-      expect(result.twitterCard).to.be.eql('summary');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.ogSiteName).to.be.eql('Spotify');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((result.twitterCard), 'summary');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.ogSiteName), 'Spotify');
+      assert.deepStrictEqual((result.ogImage), [{
         height: '640',
         url: 'https://i.scdn.co/image/ab67616d0000b27397508a4b756763370510bd44',
         width: '640',
       }]);
-      expect(result.twitterImage).to.be.eql([{
+      assert.deepStrictEqual((result.twitterImage), [{
         url: 'https://i.scdn.co/image/ab67616d0000b27397508a4b756763370510bd44',
       }]);
-      expect(result.musicSong).to.be.eql([{
+      assert.deepStrictEqual((result.musicSong), [{
         url: 'https://open.spotify.com/track/6EuE9M1viu9gkdFSafia9o',
         track: '1',
         disc: '1',
@@ -70,41 +71,44 @@ describe('spotify', function () {
         track: '7',
         url: 'https://open.spotify.com/track/2VYb3Fb5iK5Y8HGZ8oEEkp',
       }]);
-      expect(result.requestUrl).to.be.eql('https://open.spotify.com/album/5EBGCvO6upi3GNknMVe9x9');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.fbAppId).to.be.eql('174829003346');
-      expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'fbAppId',
-        'jsonLD',
-        'alAndroidAppName',
-        'alAndroidPackage',
-        'alAndroidUrl',
-        'alIosAppName',
-        'alIosAppStoreId',
-        'alIosUrl',
-        'musicMusician',
-        'musicReleaseDate',
-        'musicSong',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogSiteName',
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'charset',
-        'twitterCard',
-        'twitterDescription',
-        'twitterImage',
-        'twitterSite',
-        'twitterTitle',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://open.spotify.com/album/5EBGCvO6upi3GNknMVe9x9');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.fbAppId), '174829003346');
+      assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'fbAppId',
+          'jsonLD',
+          'alAndroidAppName',
+          'alAndroidPackage',
+          'alAndroidUrl',
+          'alIosAppName',
+          'alIosAppStoreId',
+          'alIosUrl',
+          'musicMusician',
+          'musicReleaseDate',
+          'musicSong',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogSiteName',
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'charset',
+          'twitterCard',
+          'twitterDescription',
+          'twitterImage',
+          'twitterSite',
+          'twitterTitle',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -113,64 +117,67 @@ describe('spotify', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/spotifyArtist' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.alAndroidAppName).to.be.eql('Spotify');
-      expect(result.alAndroidPackage).to.be.eql('com.spotify.music');
-      expect(result.alAndroidUrl).to.be.eql('spotify://artist/5K4W6rqBFWDnAN6FQUkS6x');
-      expect(result.alIosAppName).to.be.eql('Spotify');
-      expect(result.alIosAppStoreId).to.be.eql('324684580');
-      expect(result.alIosUrl).to.be.eql('spotify://artist/5K4W6rqBFWDnAN6FQUkS6x');
-      expect(result.ogTitle).to.be.eql('Kanye West');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
+      assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
+      assert.deepStrictEqual((result.alAndroidUrl), 'spotify://artist/5K4W6rqBFWDnAN6FQUkS6x');
+      assert.deepStrictEqual((result.alIosAppName), 'Spotify');
+      assert.deepStrictEqual((result.alIosAppStoreId), '324684580');
+      assert.deepStrictEqual((result.alIosUrl), 'spotify://artist/5K4W6rqBFWDnAN6FQUkS6x');
+      assert.deepStrictEqual((result.ogTitle), 'Kanye West');
       // expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon.0c211e2e.png');
-      expect(result.ogDescription).to.be.an('string').and.to.not.be.empty;
-      expect(result.ogUrl).to.be.eql('https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x');
-      expect(result.ogType).to.be.eql('website');
-      expect(result.twitterTitle).to.be.eql('Kanye West');
-      expect(result.twitterSite).to.be.eql('@spotify');
-      expect(result.twitterDescription).to.be.an('string').and.to.not.be.empty;
-      expect(result.twitterCard).to.be.eql('summary');
-      expect(result.ogSiteName).to.be.eql('Spotify');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.ogImage).to.be.eql([{
+      assert.ok(typeof ((result.ogDescription)) === 'string' && Object.keys((result.ogDescription)).length > 0);
+      assert.deepStrictEqual((result.ogUrl), 'https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x');
+      assert.deepStrictEqual((result.ogType), 'website');
+      assert.deepStrictEqual((result.twitterTitle), 'Kanye West');
+      assert.deepStrictEqual((result.twitterSite), '@spotify');
+      assert.ok(typeof ((result.twitterDescription)) === 'string' && Object.keys((result.twitterDescription)).length > 0);
+      assert.deepStrictEqual((result.twitterCard), 'summary');
+      assert.deepStrictEqual((result.ogSiteName), 'Spotify');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.ogImage), [{
         height: '640',
         url: 'https://i.scdn.co/image/ab6761610000e5eb6e835a500e791bf9c27a422a',
         width: '640',
       }]);
-      expect(result.twitterImage).to.be.eql([{
+      assert.deepStrictEqual((result.twitterImage), [{
         url: 'https://i.scdn.co/image/ab6761610000e5eb6e835a500e791bf9c27a422a',
       }]);
-      expect(result.requestUrl).to.be.eql('https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.fbAppId).to.be.eql('174829003346');
-      expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'fbAppId',
-        'jsonLD',
-        'alAndroidAppName',
-        'alAndroidPackage',
-        'alAndroidUrl',
-        'alIosAppName',
-        'alIosAppStoreId',
-        'alIosUrl',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogSiteName',
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'charset',
-        'twitterCard',
-        'twitterDescription',
-        'twitterImage',
-        'twitterSite',
-        'twitterTitle',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.fbAppId), '174829003346');
+      assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'fbAppId',
+          'jsonLD',
+          'alAndroidAppName',
+          'alAndroidPackage',
+          'alAndroidUrl',
+          'alIosAppName',
+          'alIosAppStoreId',
+          'alIosUrl',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogSiteName',
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'charset',
+          'twitterCard',
+          'twitterDescription',
+          'twitterImage',
+          'twitterSite',
+          'twitterTitle',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -179,78 +186,81 @@ describe('spotify', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/spotifyTrack' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.alAndroidAppName).to.be.eql('Spotify');
-      expect(result.alAndroidPackage).to.be.eql('com.spotify.music');
-      expect(result.alAndroidUrl).to.be.eql('spotify://track/3p6fkbeZDIVqapfdgQe6fm');
-      expect(result.alIosAppName).to.be.eql('Spotify');
-      expect(result.alIosAppStoreId).to.be.eql('324684580');
-      expect(result.alIosUrl).to.be.eql('spotify://track/3p6fkbeZDIVqapfdgQe6fm');
-      expect(result.ogTitle).to.be.eql('Famous');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
+      assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
+      assert.deepStrictEqual((result.alAndroidUrl), 'spotify://track/3p6fkbeZDIVqapfdgQe6fm');
+      assert.deepStrictEqual((result.alIosAppName), 'Spotify');
+      assert.deepStrictEqual((result.alIosAppStoreId), '324684580');
+      assert.deepStrictEqual((result.alIosUrl), 'spotify://track/3p6fkbeZDIVqapfdgQe6fm');
+      assert.deepStrictEqual((result.ogTitle), 'Famous');
       // expect(result.ogDescription).to.be.eql('Song · Kanye West · 2016');
-      expect(result.ogUrl).to.be.eql('https://open.spotify.com/track/3p6fkbeZDIVqapfdgQe6fm');
+      assert.deepStrictEqual((result.ogUrl), 'https://open.spotify.com/track/3p6fkbeZDIVqapfdgQe6fm');
       // expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon32.a19b4f5b.png');
-      expect(result.ogType).to.be.eql('music.song');
-      expect(result.musicDuration).to.be.eql('196');
-      expect(result.musicAlbum).to.be.eql('https://open.spotify.com/album/4xM1pUHZp9HsuKNxyOQDR0');
-      expect(result.musicAlbumTrack).to.be.eql('4');
-      expect(result.musicMusician).to.be.eql(['https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x']);
-      expect(result.musicReleaseDate).to.be.eql('2016-06-10');
-      expect(result.ogAudio).to.be.an('string').and.to.not.be.empty;
-      expect(result.ogAudioType).to.be.eql('audio/mpeg');
-      expect(result.twitterTitle).to.be.eql('Famous');
-      expect(result.twitterSite).to.be.eql('@spotify');
+      assert.deepStrictEqual((result.ogType), 'music.song');
+      assert.deepStrictEqual((result.musicDuration), '196');
+      assert.deepStrictEqual((result.musicAlbum), 'https://open.spotify.com/album/4xM1pUHZp9HsuKNxyOQDR0');
+      assert.deepStrictEqual((result.musicAlbumTrack), '4');
+      assert.deepStrictEqual((result.musicMusician), ['https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x']);
+      assert.deepStrictEqual((result.musicReleaseDate), '2016-06-10');
+      assert.ok(typeof ((result.ogAudio)) === 'string' && Object.keys((result.ogAudio)).length > 0);
+      assert.deepStrictEqual((result.ogAudioType), 'audio/mpeg');
+      assert.deepStrictEqual((result.twitterTitle), 'Famous');
+      assert.deepStrictEqual((result.twitterSite), '@spotify');
       // expect(result.twitterDescription).to.be.eql('Song · Kanye West · 2016');
-      expect(result.twitterCard).to.be.eql('summary');
-      expect(result.ogSiteName).to.be.eql('Spotify');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((result.twitterCard), 'summary');
+      assert.deepStrictEqual((result.ogSiteName), 'Spotify');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.ogImage), [{
         height: '640',
         url: 'https://i.scdn.co/image/ab67616d0000b2730939dadf614e70aeffc6710c',
         width: '640',
       }]);
-      expect(result.twitterImage).to.be.eql([{
+      assert.deepStrictEqual((result.twitterImage), [{
         url: 'https://i.scdn.co/image/ab67616d0000b2730939dadf614e70aeffc6710c',
       }]);
-      expect(result.requestUrl).to.be.eql('https://open.spotify.com/track/3p6fkbeZDIVqapfdgQe6fm');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.fbAppId).to.be.eql('174829003346');
-      expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'fbAppId',
-        'jsonLD',
-        'alAndroidAppName',
-        'alAndroidPackage',
-        'alAndroidUrl',
-        'alIosAppName',
-        'alIosAppStoreId',
-        'alIosUrl',
-        'musicAlbum',
-        'musicAlbumTrack',
-        'musicDuration',
-        'musicMusician',
-        'musicReleaseDate',
-        'ogAudio',
-        'ogAudioType',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogSiteName',
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'charset',
-        'twitterCard',
-        'twitterDescription',
-        'twitterImage',
-        'twitterSite',
-        'twitterTitle',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://open.spotify.com/track/3p6fkbeZDIVqapfdgQe6fm');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.fbAppId), '174829003346');
+      assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'fbAppId',
+          'jsonLD',
+          'alAndroidAppName',
+          'alAndroidPackage',
+          'alAndroidUrl',
+          'alIosAppName',
+          'alIosAppStoreId',
+          'alIosUrl',
+          'musicAlbum',
+          'musicAlbumTrack',
+          'musicDuration',
+          'musicMusician',
+          'musicReleaseDate',
+          'ogAudio',
+          'ogAudioType',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogSiteName',
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'charset',
+          'twitterCard',
+          'twitterDescription',
+          'twitterImage',
+          'twitterSite',
+          'twitterTitle',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -258,39 +268,39 @@ describe('spotify', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/spotifyPlayList' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.alAndroidAppName).to.be.eql('Spotify');
-      expect(result.alAndroidPackage).to.be.eql('com.spotify.music');
-      expect(result.alAndroidUrl).to.be.eql('spotify://playlist/4BSIiLTu7qzDZLDdkHaty9');
-      expect(result.alIosAppName).to.be.eql('Spotify');
-      expect(result.alIosAppStoreId).to.be.eql('324684580');
-      expect(result.alIosUrl).to.be.eql('spotify://playlist/4BSIiLTu7qzDZLDdkHaty9');
-      expect(result.ogTitle).to.be.eql('Calm Hip Hop Mindset');
-      expect(result.ogDescription).to.be.an('string').and.to.not.be.empty;
-      expect(result.ogUrl).to.be.eql('https://open.spotify.com/playlist/4BSIiLTu7qzDZLDdkHaty9');
-      expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon32.a19b4f5b.png');
-      expect(result.ogType).to.be.eql('music.playlist');
-      expect(result.musicCreator).to.be.eql('https://open.spotify.com/user/mjaschmidt');
-      expect(result.twitterTitle).to.be.eql('Calm Hip Hop Mindset');
-      expect(result.twitterAppIdiPhone).to.be.eql('324684580');
-      expect(result.twitterAppIdGooglePlay).to.be.eql('com.spotify.music');
-      expect(result.twitterSite).to.be.eql('@spotify');
-      expect(result.twitterDescription).to.be.an('string').and.to.not.be.empty;
-      expect(result.twitterCard).to.be.eql('audio');
-      expect(result.ogSiteName).to.be.eql('Spotify');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
+      assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
+      assert.deepStrictEqual((result.alAndroidUrl), 'spotify://playlist/4BSIiLTu7qzDZLDdkHaty9');
+      assert.deepStrictEqual((result.alIosAppName), 'Spotify');
+      assert.deepStrictEqual((result.alIosAppStoreId), '324684580');
+      assert.deepStrictEqual((result.alIosUrl), 'spotify://playlist/4BSIiLTu7qzDZLDdkHaty9');
+      assert.deepStrictEqual((result.ogTitle), 'Calm Hip Hop Mindset');
+      assert.ok(typeof ((result.ogDescription)) === 'string' && Object.keys((result.ogDescription)).length > 0);
+      assert.deepStrictEqual((result.ogUrl), 'https://open.spotify.com/playlist/4BSIiLTu7qzDZLDdkHaty9');
+      assert.deepStrictEqual((result.favicon), 'https://open.scdn.co/cdn/images/favicon32.a19b4f5b.png');
+      assert.deepStrictEqual((result.ogType), 'music.playlist');
+      assert.deepStrictEqual((result.musicCreator), 'https://open.spotify.com/user/mjaschmidt');
+      assert.deepStrictEqual((result.twitterTitle), 'Calm Hip Hop Mindset');
+      assert.deepStrictEqual((result.twitterAppIdiPhone), '324684580');
+      assert.deepStrictEqual((result.twitterAppIdGooglePlay), 'com.spotify.music');
+      assert.deepStrictEqual((result.twitterSite), '@spotify');
+      assert.ok(typeof ((result.twitterDescription)) === 'string' && Object.keys((result.twitterDescription)).length > 0);
+      assert.deepStrictEqual((result.twitterCard), 'audio');
+      assert.deepStrictEqual((result.ogSiteName), 'Spotify');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.ogImage), [{
         url: 'https://i.scdn.co/image/ab67706c0000bebb5a535b3001ccf567ddef2927',
       }]);
-      expect(result.twitterImage).to.be.eql([{
+      assert.deepStrictEqual((result.twitterImage), [{
         url: 'https://i.scdn.co/image/ab67706c0000bebb5a535b3001ccf567ddef2927',
       }]);
-      expect(result.twitterPlayer).to.be.eql([{
+      assert.deepStrictEqual((result.twitterPlayer), [{
         url: 'https://open.spotify.com/embed/playlist/4BSIiLTu7qzDZLDdkHaty9?utm_campaign=twitter-player&utm_source=open&utm_medium=twitter',
         width: '504',
         height: '584',
       }]);
-      expect(result.musicSong).to.be.eql([{
+      assert.deepStrictEqual((result.musicSong), [{
         url: 'https://open.spotify.com/track/2LTlO3NuNVN70lp2ZbVswF',
         track: '1',
       }, {
@@ -329,43 +339,46 @@ describe('spotify', function () {
         track: '10',
         url: 'https://open.spotify.com/track/15YteXcgC1tRTDrKKclPOp',
       }]);
-      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/spotifyPlayList');
-      expect(result.charset).to.be.eql('UTF-8');
-      expect(result.fbAppId).to.be.eql('174829003346');
-      expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'fbAppId',
-        'jsonLD',
-        'alAndroidAppName',
-        'alAndroidPackage',
-        'alAndroidUrl',
-        'alIosAppName',
-        'alIosAppStoreId',
-        'alIosUrl',
-        'musicCreator',
-        'musicSong',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogSiteName',
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'charset',
-        'twitterAppIdGooglePlay',
-        'twitterAppIdiPhone',
-        'twitterCard',
-        'twitterDescription',
-        'twitterImage',
-        'twitterPlayer',
-        'twitterSite',
-        'twitterTitle',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/spotifyPlayList');
+      assert.deepStrictEqual((result.charset), 'UTF-8');
+      assert.deepStrictEqual((result.fbAppId), '174829003346');
+      assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'fbAppId',
+          'jsonLD',
+          'alAndroidAppName',
+          'alAndroidPackage',
+          'alAndroidUrl',
+          'alIosAppName',
+          'alIosAppStoreId',
+          'alIosUrl',
+          'musicCreator',
+          'musicSong',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogSiteName',
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'charset',
+          'twitterAppIdGooglePlay',
+          'twitterAppIdiPhone',
+          'twitterCard',
+          'twitterDescription',
+          'twitterImage',
+          'twitterPlayer',
+          'twitterSite',
+          'twitterTitle',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 });

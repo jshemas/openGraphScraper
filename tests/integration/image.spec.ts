@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import ogs from '../../index';
 
@@ -7,59 +8,62 @@ describe('image', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/flickr' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.alIosAppName).to.be.eql('Flickr');
-      expect(result.alIosAppStoreId).to.be.eql('328407587');
-      expect(result.alIosUrl).to.be.eql('flickr://flickr.com/photos/travelgraph/18791678505');
-      expect(result.ogSiteName).to.be.eql('Flickr');
-      expect(result.twitterAppNameiPhone).to.be.eql('Flickr');
-      expect(result.twitterAppIdiPhone).to.be.eql('328407587');
-      expect(result.twitterSite).to.be.eql('@flickr');
-      expect(result.ogTitle).to.be.eql('Heimgarten');
-      expect(result.ogDescription).to.be.eql('____________________ Press "L" to view on black Press "F" to favor Share, if you like :)    You can leave a comment, if you like :)    Not to use or publish without permission! © Christoph Wagner Photographie');
-      expect(result.ogType).to.be.eql('article');
-      expect(result.ogUrl).to.be.eql('https://www.flickr.com/photos/travelgraph/18791678505/');
-      expect(result.favicon).to.be.eql('https://s.yimg.com/pw/favicon.ico');
-      expect(result.ogLocale).to.be.eql('en-us');
-      expect(result.twitterCard).to.be.eql('photo');
-      expect(result.twitterDescription).to.be.eql('____________________ Press "L" to view on black Press "F" to favor Share, if you like :)    You can leave a comment, if you like :)    Not to use or publish without permission! © Christoph Wagner Photographie');
-      expect(result.twitterAppUrliPhone).to.be.eql('flickr://flickr.com/photos/travelgraph/18791678505/');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.alIosAppName), 'Flickr');
+      assert.deepStrictEqual((result.alIosAppStoreId), '328407587');
+      assert.deepStrictEqual((result.alIosUrl), 'flickr://flickr.com/photos/travelgraph/18791678505');
+      assert.deepStrictEqual((result.ogSiteName), 'Flickr');
+      assert.deepStrictEqual((result.twitterAppNameiPhone), 'Flickr');
+      assert.deepStrictEqual((result.twitterAppIdiPhone), '328407587');
+      assert.deepStrictEqual((result.twitterSite), '@flickr');
+      assert.deepStrictEqual((result.ogTitle), 'Heimgarten');
+      assert.deepStrictEqual((result.ogDescription), '____________________ Press "L" to view on black Press "F" to favor Share, if you like :)    You can leave a comment, if you like :)    Not to use or publish without permission! © Christoph Wagner Photographie');
+      assert.deepStrictEqual((result.ogType), 'article');
+      assert.deepStrictEqual((result.ogUrl), 'https://www.flickr.com/photos/travelgraph/18791678505/');
+      assert.deepStrictEqual((result.favicon), 'https://s.yimg.com/pw/favicon.ico');
+      assert.deepStrictEqual((result.ogLocale), 'en-us');
+      assert.deepStrictEqual((result.twitterCard), 'photo');
+      assert.deepStrictEqual((result.twitterDescription), '____________________ Press "L" to view on black Press "F" to favor Share, if you like :)    You can leave a comment, if you like :)    Not to use or publish without permission! © Christoph Wagner Photographie');
+      assert.deepStrictEqual((result.twitterAppUrliPhone), 'flickr://flickr.com/photos/travelgraph/18791678505/');
+      assert.deepStrictEqual((result.ogImage), [{
         url: 'https://c1.staticflickr.com/1/499/18791678505_5886fefcf7_b.jpg',
         width: '1024',
         height: '375',
         type: 'jpg',
       }]);
-      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/flickr');
-      expect(result.charset).to.be.eql('UTF-8');
-      expect(result.fbAppId).to.be.eql('137206539707334');
-      expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'jsonLD',
-        'fbAppId',
-        'alIosAppName',
-        'alIosAppStoreId',
-        'alIosUrl',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogSiteName',
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'charset',
-        'twitterAppIdiPhone',
-        'twitterAppNameiPhone',
-        'twitterAppUrliPhone',
-        'twitterCard',
-        'twitterDescription',
-        'twitterSite',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/flickr');
+      assert.deepStrictEqual((result.charset), 'UTF-8');
+      assert.deepStrictEqual((result.fbAppId), '137206539707334');
+      assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'jsonLD',
+          'fbAppId',
+          'alIosAppName',
+          'alIosAppStoreId',
+          'alIosUrl',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogSiteName',
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'charset',
+          'twitterAppIdiPhone',
+          'twitterAppNameiPhone',
+          'twitterAppUrliPhone',
+          'twitterCard',
+          'twitterDescription',
+          'twitterSite',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -67,16 +71,16 @@ describe('image', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/twitter.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.success).to.be.eql(true);
-      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/twitter.html');
-      expect(result.ogTitle).to.be.eql('Twitter. It\'s what\'s happening.');
-      expect(result.ogDescription).to.be.eql('From breaking news and entertainment to sports and politics, get the full story with all the live commentary.');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.ogUrl).to.be.eql('https://web.archive.org/web/20170608000236/https://twitter.com/i/hello');
-      expect(result.favicon).to.be.eql('//web.archive.org/web/20170608000236im_/https://abs.twimg.com/favicons/favicon.ico');
-      expect(result.ogImage).to.be.eql([
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/twitter.html');
+      assert.deepStrictEqual((result.ogTitle), 'Twitter. It\'s what\'s happening.');
+      assert.deepStrictEqual((result.ogDescription), 'From breaking news and entertainment to sports and politics, get the full story with all the live commentary.');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.ogUrl), 'https://web.archive.org/web/20170608000236/https://twitter.com/i/hello');
+      assert.deepStrictEqual((result.favicon), '//web.archive.org/web/20170608000236im_/https://abs.twimg.com/favicons/favicon.ico');
+      assert.deepStrictEqual((result.ogImage), [
         {
           url: 'https://web.archive.org/web/20170608000236im_/https://pbs.twimg.com/media/C_-sImTVYAEEJM5.jpg',
           type: 'jpg',
@@ -118,18 +122,21 @@ describe('image', function () {
           type: 'jpg',
         },
       ]);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'ogDescription',
-        'ogImage',
-        'ogTitle',
-        'ogLocale',
-        'requestUrl',
-        'ogUrl',
-        'success',
-        'charset',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'ogDescription',
+          'ogImage',
+          'ogTitle',
+          'ogLocale',
+          'requestUrl',
+          'ogUrl',
+          'success',
+          'charset',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 });

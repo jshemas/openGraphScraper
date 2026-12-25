@@ -1,65 +1,50 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import fields from '../../lib/fields';
 
 describe('meta field definitions', function () {
   it('contains valid, unique property definitions', function () {
-    expect(fields.length).to.be.greaterThan(100);
+    assert.ok((fields.length) > 100);
 
     const properties = new Set<string>();
     fields.forEach((field) => {
-      expect(field.property).to.be.a('string').and.not.empty;
-      expect(field.property).to.equal(field.property.trim());
-      expect(field.fieldName).to.be.a('string').and.not.empty;
-      expect(field.multiple).to.be.a('boolean');
-      expect(properties.has(field.property), `duplicate property: ${field.property}`).to.equal(false);
+      assert.ok(typeof ((field.property)) === 'string' && Object.keys((field.property)).length > 0);
+      assert.strictEqual((field.property), field.property.trim());
+      assert.ok(typeof ((field.fieldName)) === 'string' && Object.keys((field.fieldName)).length > 0);
+      assert.ok(typeof ((field.multiple)) === 'boolean');
+      assert.strictEqual((properties.has(field.property)), false);
       properties.add(field.property);
     });
   });
 
   it('maps representative scalar fields to their result names', function () {
-    expect(fields).to.deep.include({
-      multiple: false,
-      property: 'og:title',
-      fieldName: 'ogTitle',
-    });
-    expect(fields).to.deep.include({
-      multiple: false,
-      property: 'twitter:card',
-      fieldName: 'twitterCard',
-    });
-    expect(fields).to.deep.include({
-      multiple: false,
-      property: 'article:author',
-      fieldName: 'articleAuthor',
-    });
-    expect(fields).to.deep.include({
-      multiple: false,
-      property: 'al:ios:url',
-      fieldName: 'alIosUrl',
-    });
-    expect(fields).to.deep.include({
-      multiple: false,
-      property: 'fb:app_id',
-      fieldName: 'fbAppId',
-    });
+    assert.ok(fields.find((field) => field.property === 'og:title'
+      && field.fieldName === 'ogTitle'
+      && field.multiple === false));
+    assert.ok(fields.find((field) => field.property === 'twitter:card'
+      && field.fieldName === 'twitterCard'
+      && field.multiple === false));
+    assert.ok(fields.find((field) => field.property === 'article:author'
+      && field.fieldName === 'articleAuthor'
+      && field.multiple === false));
+    assert.ok(fields.find((field) => field.property === 'al:ios:url'
+      && field.fieldName === 'alIosUrl'
+      && field.multiple === false));
+    assert.ok(fields.find((field) => field.property === 'fb:app_id'
+      && field.fieldName === 'fbAppId'
+      && field.multiple === false));
   });
 
   it('marks array-backed fields as multiple', function () {
-    expect(fields).to.deep.include({
-      multiple: true,
-      property: 'og:image',
-      fieldName: 'ogImageProperty',
-    });
-    expect(fields).to.deep.include({
-      multiple: true,
-      property: 'og:locale:alternate',
-      fieldName: 'ogLocaleAlternate',
-    });
-    expect(fields).to.deep.include({
-      multiple: true,
-      property: 'music:song:url',
-      fieldName: 'musicSongUrl',
-    });
+    assert.ok(fields.find((field) => field.property === 'og:image'
+      && field.fieldName === 'ogImageProperty'
+      && field.multiple === true));
+    assert.ok(fields.find((field) => field.property === 'og:locale:alternate'
+      && field.fieldName === 'ogLocaleAlternate'
+      && field.multiple === true));
+    assert.ok(fields.find((field) => field.property === 'music:song:url'
+      && field.fieldName === 'musicSongUrl'
+      && field.multiple === true));
   });
 });

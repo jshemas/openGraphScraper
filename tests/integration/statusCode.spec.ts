@@ -1,52 +1,59 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import ogs from '../../index';
 
 describe('statusCode', function () {
-  context('when the site returns', function () {
+  describe('when the site returns', function () {
     it('403', function () {
       return ogs({ url: 'https://ab-as-httpstatus-app1.azurewebsites.net/403' })
         .then(function () {
-          expect().fail('this should not happen');
+          assert.fail('this should not happen');
         })
         .catch(function ({ error, result, response }) {
           console.log('error:', error);
           console.log('result:', result);
-          expect(error).to.be.eql(true);
-          expect(result.success).to.be.eql(false);
-          expect(result.requestUrl).to.be.eql('https://ab-as-httpstatus-app1.azurewebsites.net/403');
-          expect(result.error).to.eql('403 Forbidden');
-          expect(result.errorDetails.toString()).to.eql('Error: 403 Forbidden');
-          expect(result).to.have.all.keys(
-            'error',
-            'errorDetails',
-            'requestUrl',
-            'success',
-          );
-          expect(response).to.eql(undefined);
+          assert.deepStrictEqual((error), true);
+          assert.deepStrictEqual((result.success), false);
+          assert.deepStrictEqual((result.requestUrl), 'https://ab-as-httpstatus-app1.azurewebsites.net/403');
+          assert.deepStrictEqual((result.error), '403 Forbidden');
+          assert.deepStrictEqual((result.errorDetails.toString()), 'Error: 403 Forbidden');
+          assert.deepStrictEqual(
+            Object.keys((result)).sort(),
+            [
+              'error',
+              'errorDetails',
+              'requestUrl',
+              'success',
+            ].sort(),
+          );;
+          assert.deepStrictEqual((response), undefined);
         });
     });
 
     it('500', function () {
       return ogs({ url: 'https://ab-as-httpstatus-app1.azurewebsites.net/500' })
         .then(function () {
-          expect().fail('this should not happen');
+          assert.fail('this should not happen');
         })
         .catch(function ({ error, result, response }) {
           console.log('error:', error);
           console.log('result:', result);
-          expect(error).to.be.eql(true);
-          expect(result.success).to.be.eql(false);
-          expect(result.requestUrl).to.be.eql('https://ab-as-httpstatus-app1.azurewebsites.net/500');
-          expect(result.error).to.eql('500 Internal Server Error');
-          expect(result.errorDetails.toString()).to.eql('Error: 500 Internal Server Error');
-          expect(result).to.have.all.keys(
-            'error',
-            'errorDetails',
-            'requestUrl',
-            'success',
-          );
-          expect(response).to.eql(undefined);
+          assert.deepStrictEqual((error), true);
+          assert.deepStrictEqual((result.success), false);
+          assert.deepStrictEqual((result.requestUrl), 'https://ab-as-httpstatus-app1.azurewebsites.net/500');
+          assert.deepStrictEqual((result.error), '500 Internal Server Error');
+          assert.deepStrictEqual((result.errorDetails.toString()), 'Error: 500 Internal Server Error');
+          assert.deepStrictEqual(
+            Object.keys((result)).sort(),
+            [
+              'error',
+              'errorDetails',
+              'requestUrl',
+              'success',
+            ].sort(),
+          );;
+          assert.deepStrictEqual((response), undefined);
         });
     });
   });

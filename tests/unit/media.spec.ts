@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import { mediaSetup } from '../../lib/media';
 
@@ -14,11 +15,11 @@ describe('media', function () {
       musicSongProperty: urls,
     });
 
-    expect(ogMedia.ogImage).to.have.length(10);
-    expect(ogMedia.ogVideo).to.have.length(10);
-    expect(ogMedia.twitterImage).to.have.length(10);
-    expect(ogMedia.twitterPlayer).to.have.length(10);
-    expect(ogMedia.musicSong).to.have.length(10);
+    assert.strictEqual((ogMedia.ogImage).length, 10);
+    assert.strictEqual((ogMedia.ogVideo).length, 10);
+    assert.strictEqual((ogMedia.twitterImage).length, 10);
+    assert.strictEqual((ogMedia.twitterPlayer).length, 10);
+    assert.strictEqual((ogMedia.musicSong).length, 10);
   });
 
   it('filters empty URLs without shifting adjacent structured fields', function () {
@@ -28,7 +29,7 @@ describe('media', function () {
       ogImageHeight: ['999', '100'],
     });
 
-    expect(ogMedia.ogImage).to.deep.equal([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'https://test.com/second.png',
       width: '200',
       height: '100',
@@ -47,14 +48,14 @@ describe('media', function () {
       twitterImageHeight: ['300'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
       type: 'image/png',
     }]);
 
-    expect(ogMedia.twitterImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
@@ -70,7 +71,7 @@ describe('media', function () {
       twitterImageHeight: ['300'],
     });
 
-    expect(ogMedia.twitterImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'http://test.com/logoTwo.png',
       width: '300',
       height: '300',
@@ -84,11 +85,11 @@ describe('media', function () {
       twitterImageProperty: ['http://test.com/logo.png'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'http://test.com/logo.png',
     }]);
 
-    expect(ogMedia.twitterImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'http://test.com/logo.png',
     }]);
   });
@@ -103,7 +104,7 @@ describe('media', function () {
       twitterImageHeight: ['300'],
     });
 
-    expect(ogMedia).to.eql({});
+    assert.deepStrictEqual((ogMedia), {});
   });
 
   it('has image with ogImageSecureURL/ogImageURL/ogImageProperty', function () {
@@ -116,7 +117,7 @@ describe('media', function () {
       ogImageHeight: ['300'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'https://test.com/logo.png',
       width: '300',
       height: '300',
@@ -134,20 +135,20 @@ describe('media', function () {
       musicSongUrl: ['https://test.com/song.mp3'],
     });
 
-    expect(ogMedia.ogVideo).to.deep.equal([{
+    assert.deepStrictEqual((ogMedia.ogVideo), [{
       url: 'https://test.com/video.mp4',
       width: '640',
       height: '360',
     }]);
-    expect(ogMedia.twitterImage).to.deep.equal([{
+    assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'https://test.com/twitter.png',
     }]);
-    expect(ogMedia.musicSong).to.deep.equal([{
+    assert.deepStrictEqual((ogMedia.musicSong), [{
       url: 'https://test.com/song.mp3',
     }]);
-    expect(ogMedia).not.to.have.property('ogVideoSecureURL');
-    expect(ogMedia).not.to.have.property('twitterImageSrc');
-    expect(ogMedia).not.to.have.property('musicSongUrl');
+    assert.strictEqual(Object.hasOwn((ogMedia), 'ogVideoSecureURL'), false);
+    assert.strictEqual(Object.hasOwn((ogMedia), 'twitterImageSrc'), false);
+    assert.strictEqual(Object.hasOwn((ogMedia), 'musicSongUrl'), false);
   });
 
   it('has image with ogImageURL/ogImageProperty', function () {
@@ -159,7 +160,7 @@ describe('media', function () {
       ogImageHeight: ['300'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
@@ -175,7 +176,7 @@ describe('media', function () {
       ogImageHeight: ['300'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'http://test.com/logoTwo.png',
       width: '300',
       height: '300',
@@ -195,7 +196,7 @@ describe('media', function () {
       twitterImageHeight: ['300'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'http://test.com/logo_one.png',
       width: '300',
       height: '300',
@@ -208,7 +209,7 @@ describe('media', function () {
       type: 'image/png',
     }]);
 
-    expect(ogMedia.twitterImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'http://test.com/logo_one.png',
       width: '300',
       height: '300',
@@ -234,7 +235,7 @@ describe('media', function () {
       twitterImageHeight: ['300', '600'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'http://test.com/logo_two.gif',
       type: 'image/gif',
       width: '600',
@@ -246,7 +247,7 @@ describe('media', function () {
       height: '300',
     }]);
 
-    expect(ogMedia.twitterImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'http://test.com/logo_two.gif',
       alt: 'image/gif',
       width: '300',
@@ -267,10 +268,10 @@ describe('media', function () {
       ogDescription: 'stuff',
     });
 
-    expect(ogMedia.ogImage).to.eql(undefined);
-    expect(ogMedia.twitterImage).to.eql(undefined);
-    expect(ogMedia.ogVideo).to.eql(undefined);
-    expect(ogMedia.twitterPlayer).to.eql(undefined);
+    assert.deepStrictEqual((ogMedia.ogImage), undefined);
+    assert.deepStrictEqual((ogMedia.twitterImage), undefined);
+    assert.deepStrictEqual((ogMedia.ogVideo), undefined);
+    assert.deepStrictEqual((ogMedia.twitterPlayer), undefined);
   });
 
   it('has video and twitter video', function () {
@@ -285,14 +286,14 @@ describe('media', function () {
       twitterPlayerHeight: ['300'],
     });
 
-    expect(ogMedia.ogVideo).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogVideo), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
       type: 'image/png',
     }]);
 
-    expect(ogMedia.twitterPlayer).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterPlayer), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
@@ -306,11 +307,11 @@ describe('media', function () {
       twitterPlayerProperty: ['http://test.com/logo.png'],
     });
 
-    expect(ogMedia.ogVideo).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogVideo), [{
       url: 'http://test.com/logo.png',
     }]);
 
-    expect(ogMedia.twitterPlayer).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterPlayer), [{
       url: 'http://test.com/logo.png',
     }]);
   });
@@ -325,7 +326,7 @@ describe('media', function () {
       twitterPlayerHeight: ['300'],
     });
 
-    expect(ogMedia).to.eql({});
+    assert.deepStrictEqual((ogMedia), {});
   });
 
   it('has music:song', function () {
@@ -335,7 +336,7 @@ describe('media', function () {
       musicSongDisc: ['1'],
     });
 
-    expect(ogMedia.musicSong).to.eql([{
+    assert.deepStrictEqual((ogMedia.musicSong), [{
       url: 'http://test.com/songurl',
       track: '1',
       disc: '1',
@@ -349,7 +350,7 @@ describe('media', function () {
       musicSongDisc: ['1'],
     });
 
-    expect(ogMedia.musicSong).to.eql([{
+    assert.deepStrictEqual((ogMedia.musicSong), [{
       url: 'http://test.com/songurlTwo',
       track: '1',
       disc: '1',
@@ -361,7 +362,7 @@ describe('media', function () {
       musicSongProperty: ['http://test.com/songurl'],
     });
 
-    expect(ogMedia.musicSong).to.eql([{
+    assert.deepStrictEqual((ogMedia.musicSong), [{
       url: 'http://test.com/songurl',
     }]);
   });
@@ -373,7 +374,7 @@ describe('media', function () {
       musicSongDisc: ['1', '2', '1', ''],
     });
 
-    expect(ogMedia.musicSong).to.eql([{
+    assert.deepStrictEqual((ogMedia.musicSong), [{
       url: 'http://test.com/songurl',
       track: '1',
       disc: '1',
@@ -410,28 +411,28 @@ describe('media', function () {
       twitterPlayerHeight: ['300'],
     });
 
-    expect(ogMedia.ogImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogImage), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
       type: 'image/png',
     }]);
 
-    expect(ogMedia.twitterImage).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
       alt: 'image/png',
     }]);
 
-    expect(ogMedia.ogVideo).to.eql([{
+    assert.deepStrictEqual((ogMedia.ogVideo), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
       type: 'image/png',
     }]);
 
-    expect(ogMedia.twitterPlayer).to.eql([{
+    assert.deepStrictEqual((ogMedia.twitterPlayer), [{
       url: 'http://test.com/logo.png',
       width: '300',
       height: '300',
@@ -447,7 +448,7 @@ describe('media', function () {
       ogImageHeight: ['300', '300', '300', '300', '300', '300', '300', '300', '300', '300', '300'],
     });
 
-    expect(ogMedia.ogImage).to.eql([
+    assert.deepStrictEqual((ogMedia.ogImage), [
       {
         url: 'http://test.com/logo1.png',
         width: '300',

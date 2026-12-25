@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import util from 'util';
 
 import ogs from '../../index';
@@ -20,34 +21,37 @@ describe('basic', function () {
     return ogsRequire({ url: 'https://ogp.me/' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogTitle).to.be.eql('Open Graph protocol');
-      expect(result.ogType).to.be.eql('website');
-      expect(result.ogUrl).to.be.eql('https://ogp.me/');
-      expect(result.ogDescription).to.be.eql('The Open Graph protocol enables any web page to become a rich object in a social graph.');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.ogTitle), 'Open Graph protocol');
+      assert.deepStrictEqual((result.ogType), 'website');
+      assert.deepStrictEqual((result.ogUrl), 'https://ogp.me/');
+      assert.deepStrictEqual((result.ogDescription), 'The Open Graph protocol enables any web page to become a rich object in a social graph.');
+      assert.deepStrictEqual((result.ogImage), [{
         url: 'https://ogp.me/logo.png',
         width: '300',
         height: '300',
         type: 'image/png',
         alt: 'The Open Graph logo',
       }]);
-      expect(result.requestUrl).to.be.eql('https://ogp.me/');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.fbAppId).to.be.eql('115190258555800');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'ogDescription',
-        'ogImage',
-        'requestUrl',
-        'charset',
-        'fbAppId',
-        'success',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://ogp.me/');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.fbAppId), '115190258555800');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'ogDescription',
+          'ogImage',
+          'requestUrl',
+          'charset',
+          'fbAppId',
+          'success',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -55,34 +59,37 @@ describe('basic', function () {
     const { error, result, response } = await ogsRequire({ url: 'https://ogp.me/' });
     console.log('error:', error);
     console.log('result:', result);
-    expect(error).to.be.eql(false);
-    expect(result.ogTitle).to.be.eql('Open Graph protocol');
-    expect(result.ogType).to.be.eql('website');
-    expect(result.ogUrl).to.be.eql('https://ogp.me/');
-    expect(result.ogDescription).to.be.eql('The Open Graph protocol enables any web page to become a rich object in a social graph.');
-    expect(result.ogImage).to.be.eql([{
+    assert.deepStrictEqual((error), false);
+    assert.deepStrictEqual((result.ogTitle), 'Open Graph protocol');
+    assert.deepStrictEqual((result.ogType), 'website');
+    assert.deepStrictEqual((result.ogUrl), 'https://ogp.me/');
+    assert.deepStrictEqual((result.ogDescription), 'The Open Graph protocol enables any web page to become a rich object in a social graph.');
+    assert.deepStrictEqual((result.ogImage), [{
       url: 'https://ogp.me/logo.png',
       width: '300',
       height: '300',
       type: 'image/png',
       alt: 'The Open Graph logo',
     }]);
-    expect(result.requestUrl).to.be.eql('https://ogp.me/');
-    expect(result.charset).to.be.eql('utf-8');
-    expect(result.fbAppId).to.be.eql('115190258555800');
-    expect(result.success).to.be.eql(true);
-    expect(result).to.have.all.keys(
-      'ogTitle',
-      'ogType',
-      'ogUrl',
-      'fbAppId',
-      'ogDescription',
-      'ogImage',
-      'requestUrl',
-      'charset',
-      'success',
-    );
-    expect(response).to.be.an('Response');
+    assert.deepStrictEqual((result.requestUrl), 'https://ogp.me/');
+    assert.deepStrictEqual((result.charset), 'utf-8');
+    assert.deepStrictEqual((result.fbAppId), '115190258555800');
+    assert.deepStrictEqual((result.success), true);
+    assert.deepStrictEqual(
+      Object.keys((result)).sort(),
+      [
+        'ogTitle',
+        'ogType',
+        'ogUrl',
+        'fbAppId',
+        'ogDescription',
+        'ogImage',
+        'requestUrl',
+        'charset',
+        'success',
+      ].sort(),
+    );;
+    assert.ok(((response)) instanceof Response);
   });
 
   it('using callbackify should return valid data', function () {
@@ -92,24 +99,37 @@ describe('basic', function () {
     }, function (error, response) {
       console.log('error:', response.error);
       console.log('result:', response.result);
-      expect(response.error).to.be.eql(false);
-      expect(response.result.ogTitle).to.be.eql('Open Graph protocol');
-      expect(response.result.ogType).to.be.eql('website');
-      expect(response.result.ogUrl).to.be.eql('https://ogp.me/');
-      expect(response.result.ogDescription).to.be.eql('The Open Graph protocol enables any web page to become a rich object in a social graph.');
-      expect(response.result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((response.error), false);
+      assert.deepStrictEqual((response.result.ogTitle), 'Open Graph protocol');
+      assert.deepStrictEqual((response.result.ogType), 'website');
+      assert.deepStrictEqual((response.result.ogUrl), 'https://ogp.me/');
+      assert.deepStrictEqual((response.result.ogDescription), 'The Open Graph protocol enables any web page to become a rich object in a social graph.');
+      assert.deepStrictEqual((response.result.ogImage), [{
         url: 'https://ogp.me/logo.png',
         width: '300',
         height: '300',
         type: 'image/png',
         alt: 'The Open Graph logo',
       }]);
-      expect(response.result.requestUrl).to.be.eql('https://ogp.me/');
-      expect(response.result.charset).to.be.eql('utf-8');
-      expect(response.result.fbAppId).to.be.eql('115190258555800');
-      expect(response.result.success).to.be.eql(true);
-      expect(response.result).to.have.all.keys('ogTitle', 'ogType', 'ogUrl', 'ogDescription', 'ogImage', 'requestUrl', 'charset', 'fbAppId', 'success');
-      expect(response.response).to.be.an('Response');
+      assert.deepStrictEqual((response.result.requestUrl), 'https://ogp.me/');
+      assert.deepStrictEqual((response.result.charset), 'utf-8');
+      assert.deepStrictEqual((response.result.fbAppId), '115190258555800');
+      assert.deepStrictEqual((response.result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((response.result)).sort(),
+        [
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'ogDescription',
+          'ogImage',
+          'requestUrl',
+          'charset',
+          'fbAppId',
+          'success',
+        ].sort(),
+      );;
+      assert.ok(((response.response)) instanceof Response);
     });
   });
 
@@ -117,34 +137,37 @@ describe('basic', function () {
     return ogs({ url: 'https://ogp.me/' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogTitle).to.be.eql('Open Graph protocol');
-      expect(result.ogType).to.be.eql('website');
-      expect(result.ogUrl).to.be.eql('https://ogp.me/');
-      expect(result.ogDescription).to.be.eql('The Open Graph protocol enables any web page to become a rich object in a social graph.');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.ogTitle), 'Open Graph protocol');
+      assert.deepStrictEqual((result.ogType), 'website');
+      assert.deepStrictEqual((result.ogUrl), 'https://ogp.me/');
+      assert.deepStrictEqual((result.ogDescription), 'The Open Graph protocol enables any web page to become a rich object in a social graph.');
+      assert.deepStrictEqual((result.ogImage), [{
         alt: 'The Open Graph logo',
         url: 'https://ogp.me/logo.png',
         width: '300',
         height: '300',
         type: 'image/png',
       }]);
-      expect(result.requestUrl).to.be.eql('https://ogp.me/');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.fbAppId).to.be.eql('115190258555800');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'ogTitle',
-        'fbAppId',
-        'ogType',
-        'ogUrl',
-        'ogDescription',
-        'ogImage',
-        'requestUrl',
-        'charset',
-        'success',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://ogp.me/');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.fbAppId), '115190258555800');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'ogTitle',
+          'fbAppId',
+          'ogType',
+          'ogUrl',
+          'ogDescription',
+          'ogImage',
+          'requestUrl',
+          'charset',
+          'success',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -152,30 +175,33 @@ describe('basic', function () {
     return ogsRequire({ url: 'https://jshemas.github.io/openGraphScraperPages/namecheap.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogDescription).to.be.an('string').and.to.not.be.empty;
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.favicon).to.be.eql('https://www.namecheap.com/assets/img/nc-icon/favicon.ico');
-      expect(result.ogUrl).to.be.eql('https://www.namecheap.com/');
-      expect(result.ogTitle).to.be.eql('Buy a domain name - Register cheap domain names from $0.99 - Namecheap');
-      expect(result.ogImage).to.be.an('array').and.to.not.be.empty;
-      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/namecheap.html');
-      expect(result.jsonLD).to.be.an('array').and.to.not.be.empty;
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'jsonLD',
-        'favicon',
-        'ogTitle',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogUrl',
-        'requestUrl',
-        'charset',
-        'success',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((error), false);
+      assert.ok(typeof ((result.ogDescription)) === 'string' && Object.keys((result.ogDescription)).length > 0);
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.favicon), 'https://www.namecheap.com/assets/img/nc-icon/favicon.ico');
+      assert.deepStrictEqual((result.ogUrl), 'https://www.namecheap.com/');
+      assert.deepStrictEqual((result.ogTitle), 'Buy a domain name - Register cheap domain names from $0.99 - Namecheap');
+      assert.ok(Array.isArray((result.ogImage)) && Object.keys((result.ogImage)).length > 0);
+      assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/namecheap.html');
+      assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'jsonLD',
+          'favicon',
+          'ogTitle',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogUrl',
+          'requestUrl',
+          'charset',
+          'success',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -183,44 +209,47 @@ describe('basic', function () {
     return ogsRequire({ url: 'https://github.com/jshemas/openGraphScraper/blob/master/README.md' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.twitterSite).to.be.eql('@github');
-      expect(result.twitterCard).to.be.eql('summary_large_image');
-      expect(result.twitterTitle).to.be.eql('openGraphScraper/README.md at master · jshemas/openGraphScraper');
-      expect(result.twitterDescription).to.be.eql('A Node.js library for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages - jshemas/openGraphScraper');
-      expect(result.ogSiteName).to.be.eql('GitHub');
-      expect(result.ogType).to.be.eql('object');
-      expect(result.ogTitle).to.be.eql('openGraphScraper/README.md at master · jshemas/openGraphScraper');
-      expect(result.ogUrl).to.be.eql('https://github.com/jshemas/openGraphScraper/blob/master/README.md');
-      expect(result.ogDescription).to.be.eql('A Node.js library for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages - jshemas/openGraphScraper');
-      expect(result.ogImage?.length).to.be.eql(1);
-      expect(result.twitterImage?.length).to.be.eql(1);
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.favicon).to.be.eql('https://github.githubassets.com/favicons/favicon.svg');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.requestUrl).to.be.eql('https://github.com/jshemas/openGraphScraper/blob/master/README.md');
-      expect(result.fbAppId).to.be.eql('1401488693436528');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'charset',
-        'favicon',
-        'fbAppId',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogSiteName',
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'twitterCard',
-        'twitterDescription',
-        'twitterImage',
-        'twitterSite',
-        'twitterTitle',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.twitterSite), '@github');
+      assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
+      assert.deepStrictEqual((result.twitterTitle), 'openGraphScraper/README.md at master · jshemas/openGraphScraper');
+      assert.deepStrictEqual((result.twitterDescription), 'A Node.js library for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages - jshemas/openGraphScraper');
+      assert.deepStrictEqual((result.ogSiteName), 'GitHub');
+      assert.deepStrictEqual((result.ogType), 'object');
+      assert.deepStrictEqual((result.ogTitle), 'openGraphScraper/README.md at master · jshemas/openGraphScraper');
+      assert.deepStrictEqual((result.ogUrl), 'https://github.com/jshemas/openGraphScraper/blob/master/README.md');
+      assert.deepStrictEqual((result.ogDescription), 'A Node.js library for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages - jshemas/openGraphScraper');
+      assert.deepStrictEqual((result.ogImage?.length), 1);
+      assert.deepStrictEqual((result.twitterImage?.length), 1);
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.favicon), 'https://github.githubassets.com/favicons/favicon.svg');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.requestUrl), 'https://github.com/jshemas/openGraphScraper/blob/master/README.md');
+      assert.deepStrictEqual((result.fbAppId), '1401488693436528');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'charset',
+          'favicon',
+          'fbAppId',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogSiteName',
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'twitterCard',
+          'twitterDescription',
+          'twitterImage',
+          'twitterSite',
+          'twitterTitle',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -228,91 +257,94 @@ describe('basic', function () {
     return ogsRequire({ url: 'https://jshemas.github.io/openGraphScraperPages/vimeo.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.alAndroidAppName).to.be.eql('Vimeo');
-      expect(result.alAndroidPackage).to.be.eql('com.vimeo.android.videoapp');
-      expect(result.alAndroidUrl).to.be.eql('vimeo://app.vimeo.com/videos/232889838');
-      expect(result.alIosAppName).to.be.eql('Vimeo');
-      expect(result.alIosAppStoreId).to.be.eql('425194759');
-      expect(result.alIosUrl).to.be.eql('vimeo://app.vimeo.com/videos/232889838');
-      expect(result.alWebShouldFallback).to.be.eql('true');
-      expect(result.ogSiteName).to.be.eql('Vimeo');
-      expect(result.ogUrl).to.be.eql('https://vimeo.com/232889838');
-      expect(result.ogType).to.be.eql('video.other');
-      expect(result.ogTitle).to.be.eql('Heroin');
-      expect(result.ogDescription).to.be.an('string').and.to.not.be.empty;
-      expect(result.twitterCard).to.be.eql('player');
-      expect(result.twitterSite).to.be.eql('@vimeo');
-      expect(result.twitterTitle).to.be.eql('Heroin');
-      expect(result.twitterDescription).to.be.an('string').and.to.not.be.empty;
-      expect(result.twitterAppNameiPhone).to.be.eql('Vimeo');
-      expect(result.twitterAppIdiPhone).to.be.eql('425194759');
-      expect(result.twitterAppUrliPhone).to.be.eql('vimeo://app.vimeo.com/videos/232889838');
-      expect(result.twitterAppNameiPad).to.be.eql('Vimeo');
-      expect(result.twitterAppIdiPad).to.be.eql('425194759');
-      expect(result.twitterAppUrliPad).to.be.eql('vimeo://app.vimeo.com/videos/232889838');
-      expect(result.twitterAppNameGooglePlay).to.be.eql('Vimeo');
-      expect(result.twitterAppIdGooglePlay).to.be.eql('com.vimeo.android.videoapp');
-      expect(result.twitterAppUrlGooglePlay).to.be.eql('vimeo://app.vimeo.com/videos/232889838');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.alAndroidAppName), 'Vimeo');
+      assert.deepStrictEqual((result.alAndroidPackage), 'com.vimeo.android.videoapp');
+      assert.deepStrictEqual((result.alAndroidUrl), 'vimeo://app.vimeo.com/videos/232889838');
+      assert.deepStrictEqual((result.alIosAppName), 'Vimeo');
+      assert.deepStrictEqual((result.alIosAppStoreId), '425194759');
+      assert.deepStrictEqual((result.alIosUrl), 'vimeo://app.vimeo.com/videos/232889838');
+      assert.deepStrictEqual((result.alWebShouldFallback), 'true');
+      assert.deepStrictEqual((result.ogSiteName), 'Vimeo');
+      assert.deepStrictEqual((result.ogUrl), 'https://vimeo.com/232889838');
+      assert.deepStrictEqual((result.ogType), 'video.other');
+      assert.deepStrictEqual((result.ogTitle), 'Heroin');
+      assert.ok(typeof ((result.ogDescription)) === 'string' && Object.keys((result.ogDescription)).length > 0);
+      assert.deepStrictEqual((result.twitterCard), 'player');
+      assert.deepStrictEqual((result.twitterSite), '@vimeo');
+      assert.deepStrictEqual((result.twitterTitle), 'Heroin');
+      assert.ok(typeof ((result.twitterDescription)) === 'string' && Object.keys((result.twitterDescription)).length > 0);
+      assert.deepStrictEqual((result.twitterAppNameiPhone), 'Vimeo');
+      assert.deepStrictEqual((result.twitterAppIdiPhone), '425194759');
+      assert.deepStrictEqual((result.twitterAppUrliPhone), 'vimeo://app.vimeo.com/videos/232889838');
+      assert.deepStrictEqual((result.twitterAppNameiPad), 'Vimeo');
+      assert.deepStrictEqual((result.twitterAppIdiPad), '425194759');
+      assert.deepStrictEqual((result.twitterAppUrliPad), 'vimeo://app.vimeo.com/videos/232889838');
+      assert.deepStrictEqual((result.twitterAppNameGooglePlay), 'Vimeo');
+      assert.deepStrictEqual((result.twitterAppIdGooglePlay), 'com.vimeo.android.videoapp');
+      assert.deepStrictEqual((result.twitterAppUrlGooglePlay), 'vimeo://app.vimeo.com/videos/232889838');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.ogImage), [{
         height: '720',
         type: 'image/webp',
         url: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp&region=us',
         width: '1280',
       }]);
-      expect(result.twitterImage).to.be.eql([{
+      assert.deepStrictEqual((result.twitterImage), [{
         url: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp&region=us',
       }]);
-      expect(result.twitterPlayer).to.be.eql([{
+      assert.deepStrictEqual((result.twitterPlayer), [{
         url: 'https://player.vimeo.com/video/232889838?h=a53cfb14db',
         width: '1280',
         height: '720',
       }]);
-      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/vimeo.html');
-      expect(result.fbAppId).to.be.eql('19884028963');
-      expect(result.ogDate).to.be.eql('2017-09-07T20:55:39+00:00');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'fbAppId',
-        'jsonLD',
-        'ogDate',
-        'alAndroidAppName',
-        'alAndroidPackage',
-        'alAndroidUrl',
-        'alIosAppName',
-        'alIosAppStoreId',
-        'alIosUrl',
-        'alWebShouldFallback',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogSiteName',
-        'ogTitle',
-        'ogType',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'charset',
-        'twitterAppIdGooglePlay',
-        'twitterAppIdiPad',
-        'twitterAppIdiPhone',
-        'twitterAppNameGooglePlay',
-        'twitterAppNameiPad',
-        'twitterAppNameiPhone',
-        'twitterAppUrlGooglePlay',
-        'twitterAppUrliPad',
-        'twitterAppUrliPhone',
-        'twitterCard',
-        'twitterDescription',
-        'twitterImage',
-        'twitterPlayer',
-        'twitterSite',
-        'twitterTitle',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/vimeo.html');
+      assert.deepStrictEqual((result.fbAppId), '19884028963');
+      assert.deepStrictEqual((result.ogDate), '2017-09-07T20:55:39+00:00');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'fbAppId',
+          'jsonLD',
+          'ogDate',
+          'alAndroidAppName',
+          'alAndroidPackage',
+          'alAndroidUrl',
+          'alIosAppName',
+          'alIosAppStoreId',
+          'alIosUrl',
+          'alWebShouldFallback',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogSiteName',
+          'ogTitle',
+          'ogType',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'charset',
+          'twitterAppIdGooglePlay',
+          'twitterAppIdiPad',
+          'twitterAppIdiPhone',
+          'twitterAppNameGooglePlay',
+          'twitterAppNameiPad',
+          'twitterAppNameiPhone',
+          'twitterAppUrlGooglePlay',
+          'twitterAppUrliPad',
+          'twitterAppUrliPhone',
+          'twitterCard',
+          'twitterDescription',
+          'twitterImage',
+          'twitterPlayer',
+          'twitterSite',
+          'twitterTitle',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -320,34 +352,37 @@ describe('basic', function () {
     return ogsRequire({ url: 'https://jshemas.github.io/openGraphScraperPages/mozilla' }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogTitle).to.be.eql('Date.prototype.toLocaleString() - JavaScript | MDN');
-      expect(result.ogLocale).to.be.eql('en-US');
-      expect(result.ogUrl).to.be.eql('https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toLocaleString');
-      expect(result.ogDate).to.be.eql('2022-10-31T06:22:03.000Z');
-      expect(result.favicon).to.be.eql('/favicon-48x48.cbbd161b.png');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.ogImage).to.be.eql([{
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.ogTitle), 'Date.prototype.toLocaleString() - JavaScript | MDN');
+      assert.deepStrictEqual((result.ogLocale), 'en-US');
+      assert.deepStrictEqual((result.ogUrl), 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toLocaleString');
+      assert.deepStrictEqual((result.ogDate), '2022-10-31T06:22:03.000Z');
+      assert.deepStrictEqual((result.favicon), '/favicon-48x48.cbbd161b.png');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.ogImage), [{
         url: 'https://developer.mozilla.org/mdn-social-share.cd6c4a5a.png',
         type: 'png',
       }]);
-      expect(result.twitterCard).to.be.eql('summary_large_image');
-      expect(result.requestUrl).to.be.eql('https://jshemas.github.io/openGraphScraperPages/mozilla');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'favicon',
-        'charset',
-        'ogDate',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogTitle',
-        'ogUrl',
-        'requestUrl',
-        'success',
-        'twitterCard',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
+      assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/mozilla');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'favicon',
+          'charset',
+          'ogDate',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogTitle',
+          'ogUrl',
+          'requestUrl',
+          'success',
+          'twitterCard',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -356,66 +391,72 @@ describe('basic', function () {
       .then(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(false);
-        expect(result.dcCoverage).to.be.eql('2021-04-16');
-        expect(result.dcCreator).to.be.eql('Rep. Connolly, Gerald E. [D-VA-11]');
-        expect(result.dcDate).to.be.eql('12/29/2022');
-        expect(result.dcIdentifier).to.be.eql('https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
-        expect(result.dcLanguage).to.be.eql('eng');
-        expect(result.dcRights).to.be.eql('Text is government work');
-        expect(result.dcSubject).to.be.eql('Economics and Public Finance');
-        expect(result.dcTitle).to.be.eql('Text - H.R.2617 - 117th Congress (2021-2022): Consolidated Appropriations Act, 2023');
-        expect(result.dcType).to.be.eql('webpage');
-        expect(result.ogDescription).to.be.eql('Text for H.R.2617 - 117th Congress (2021-2022): Consolidated Appropriations Act, 2023');
-        expect(result.ogTitle).to.be.eql('Text - H.R.2617 - 117th Congress (2021-2022): Consolidated Appropriations Act, 2023');
-        expect(result.ogType).to.be.eql('website');
-        expect(result.ogUrl).to.be.eql('https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
-        expect(result.ogImage).to.be.eql([
+        assert.deepStrictEqual((error), false);
+        assert.deepStrictEqual((result.dcCoverage), '2021-04-16');
+        assert.deepStrictEqual((result.dcCreator), 'Rep. Connolly, Gerald E. [D-VA-11]');
+        assert.deepStrictEqual((result.dcDate), '12/29/2022');
+        assert.deepStrictEqual((result.dcIdentifier), 'https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
+        assert.deepStrictEqual((result.dcLanguage), 'eng');
+        assert.deepStrictEqual((result.dcRights), 'Text is government work');
+        assert.deepStrictEqual((result.dcSubject), 'Economics and Public Finance');
+        assert.deepStrictEqual((result.dcTitle), 'Text - H.R.2617 - 117th Congress (2021-2022): Consolidated Appropriations Act, 2023');
+        assert.deepStrictEqual((result.dcType), 'webpage');
+        assert.deepStrictEqual((result.ogDescription), 'Text for H.R.2617 - 117th Congress (2021-2022): Consolidated Appropriations Act, 2023');
+        assert.deepStrictEqual((result.ogTitle), 'Text - H.R.2617 - 117th Congress (2021-2022): Consolidated Appropriations Act, 2023');
+        assert.deepStrictEqual((result.ogType), 'website');
+        assert.deepStrictEqual((result.ogUrl), 'https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
+        assert.deepStrictEqual((result.ogImage), [
           {
             url: 'https://www.congress.gov/img/opengraph1200by630.jpg',
             type: 'jpg',
           },
         ]);
-        expect(result.ogLocale).to.be.eql('en');
-        expect(result.charset).to.be.eql('UTF-8');
-        expect(result.requestUrl).to.be.eql('https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
-        expect(result.success).to.be.eql(true);
-        expect(result).to.have.all.keys(
-          'dcCoverage',
-          'dcCreator',
-          'dcDate',
-          'dcIdentifier',
-          'dcLanguage',
-          'dcRights',
-          'dcSubject',
-          'dcTitle',
-          'dcType',
-          'ogDescription',
-          'ogTitle',
-          'ogType',
-          'ogUrl',
-          'ogImage',
-          'ogLocale',
-          'charset',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.be.an('Response');
+        assert.deepStrictEqual((result.ogLocale), 'en');
+        assert.deepStrictEqual((result.charset), 'UTF-8');
+        assert.deepStrictEqual((result.requestUrl), 'https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
+        assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'dcCoverage',
+            'dcCreator',
+            'dcDate',
+            'dcIdentifier',
+            'dcLanguage',
+            'dcRights',
+            'dcSubject',
+            'dcTitle',
+            'dcType',
+            'ogDescription',
+            'ogTitle',
+            'ogType',
+            'ogUrl',
+            'ogImage',
+            'ogLocale',
+            'charset',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.ok(((response)) instanceof Response);
       }).catch(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(true);
-        expect(result.success).to.be.eql(false);
-        expect(result.requestUrl).to.be.eql('https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
-        expect(result.error).to.eql('403 Forbidden');
-        expect(result.errorDetails?.toString()).to.eql('Error: 403 Forbidden');
-        expect(result).to.have.all.keys(
-          'error',
-          'errorDetails',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.eql(undefined);
+        assert.deepStrictEqual((error), true);
+        assert.deepStrictEqual((result.success), false);
+        assert.deepStrictEqual((result.requestUrl), 'https://www.congress.gov/bill/117th-congress/house-bill/2617/text');
+        assert.deepStrictEqual((result.error), '403 Forbidden');
+        assert.deepStrictEqual((result.errorDetails?.toString()), 'Error: 403 Forbidden');
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'error',
+            'errorDetails',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.deepStrictEqual((response), undefined);
       });
   });
 
@@ -433,50 +474,53 @@ describe('basic', function () {
       .then(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(false);
-        expect(result.ogSiteName).to.be.eql('Epic Games Developer');
-        expect(result.ogDescription).to.be.eql('Unreal Engine でのさまざまな種類の Volume アクタのリファレンス');
-        expect(result.ogTitle).to.be.eql('Unreal Engine での Volume アクタ | Unreal Engine 5.4 ドキュメンテーション | Epic Developer Community');
-        expect(result.ogType).to.be.eql('website');
-        expect(result.ogUrl).to.be.eql('https://dev.epicgames.com/documentation/ja-jp/unreal-engine/volume-actors-in-unreal-engine');
-        expect(result.twitterCard).to.be.eql('summary_large_image');
-        expect(result.twitterTitle).to.be.eql('Unreal Engine での Volume アクタ | Unreal Engine 5.4 ドキュメンテーション | Epic Developer Community');
-        expect(result.twitterDescription).to.be.eql('Unreal Engine でのさまざまな種類の Volume アクタのリファレンス');
-        expect(result.twitterSite).to.be.eql('@UnrealEngine');
-        expect(result.ogImage).to.be.eql([
+        assert.deepStrictEqual((error), false);
+        assert.deepStrictEqual((result.ogSiteName), 'Epic Games Developer');
+        assert.deepStrictEqual((result.ogDescription), 'Unreal Engine でのさまざまな種類の Volume アクタのリファレンス');
+        assert.deepStrictEqual((result.ogTitle), 'Unreal Engine での Volume アクタ | Unreal Engine 5.4 ドキュメンテーション | Epic Developer Community');
+        assert.deepStrictEqual((result.ogType), 'website');
+        assert.deepStrictEqual((result.ogUrl), 'https://dev.epicgames.com/documentation/ja-jp/unreal-engine/volume-actors-in-unreal-engine');
+        assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
+        assert.deepStrictEqual((result.twitterTitle), 'Unreal Engine での Volume アクタ | Unreal Engine 5.4 ドキュメンテーション | Epic Developer Community');
+        assert.deepStrictEqual((result.twitterDescription), 'Unreal Engine でのさまざまな種類の Volume アクタのリファレンス');
+        assert.deepStrictEqual((result.twitterSite), '@UnrealEngine');
+        assert.deepStrictEqual((result.ogImage), [
           {
             height: '630',
             url: 'https://dev.epicgames.com/community/api/documentation/image/meta_tag?path=ja-jp/unreal-engine/volume-actors-in-unreal-engine&application_version=5.4',
             width: '1200',
           },
         ]);
-        expect(result.twitterImage).to.be.eql([
+        assert.deepStrictEqual((result.twitterImage), [
           {
             url: 'https://dev.epicgames.com/community/api/documentation/image/meta_tag?path=ja-jp/unreal-engine/volume-actors-in-unreal-engine&application_version=5.4',
           },
         ]);
-        expect(result.favicon).to.be.eql('https://edc-cdn.net/assets/images/favicon-light.png');
-        expect(result.charset).to.be.eql('utf-8');
-        expect(result.requestUrl).to.be.eql('https://dev.epicgames.com/documentation/ja-jp/unreal-engine/volume-actors-in-unreal-engine');
-        expect(result.success).to.be.eql(true);
-        expect(result).to.have.all.keys(
-          'ogSiteName',
-          'ogDescription',
-          'ogTitle',
-          'ogType',
-          'ogUrl',
-          'twitterCard',
-          'twitterTitle',
-          'twitterDescription',
-          'twitterSite',
-          'ogImage',
-          'twitterImage',
-          'favicon',
-          'charset',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.be.an('Response');
+        assert.deepStrictEqual((result.favicon), 'https://edc-cdn.net/assets/images/favicon-light.png');
+        assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.deepStrictEqual((result.requestUrl), 'https://dev.epicgames.com/documentation/ja-jp/unreal-engine/volume-actors-in-unreal-engine');
+        assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'ogSiteName',
+            'ogDescription',
+            'ogTitle',
+            'ogType',
+            'ogUrl',
+            'twitterCard',
+            'twitterTitle',
+            'twitterDescription',
+            'twitterSite',
+            'ogImage',
+            'twitterImage',
+            'favicon',
+            'charset',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.ok(((response)) instanceof Response);
       });
   });
 });

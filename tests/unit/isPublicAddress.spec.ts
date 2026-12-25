@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { assertPublicUrl, isPublicAddress } from '../../lib/isPublicAddress';
 
 describe('public address validation', function () {
@@ -11,7 +12,7 @@ describe('public address validation', function () {
       '192.167.255.255',
       '192.169.0.0',
       '2606:4700:4700::1111',
-    ].forEach((address) => expect(isPublicAddress(address), address).to.equal(true));
+    ].forEach((address) => assert.strictEqual((isPublicAddress(address)), true));
   });
 
   it('blocks malformed IPv4 suffixes and malformed compressed IPv6 addresses', function () {
@@ -21,12 +22,12 @@ describe('public address validation', function () {
       '2001::db8::1',
       '1:2:3:4:5:6:7',
       '1:2:3:4:5:6:7:8:9',
-    ].forEach((address) => expect(isPublicAddress(address), address).to.equal(false));
+    ].forEach((address) => assert.strictEqual((isPublicAddress(address)), false));
   });
 
   it('allows public IPv4 and IPv6 addresses', function () {
-    expect(isPublicAddress('8.8.8.8')).to.equal(true);
-    expect(isPublicAddress('2001:4860:4860::8888')).to.equal(true);
+    assert.strictEqual((isPublicAddress('8.8.8.8')), true);
+    assert.strictEqual((isPublicAddress('2001:4860:4860::8888')), true);
   });
 
   it('blocks private, loopback, link-local, reserved, and mapped IP addresses', function () {
@@ -48,7 +49,7 @@ describe('public address validation', function () {
       '2001:db8::1',
       '2002::1',
       'ff02::1',
-    ].forEach((address) => expect(isPublicAddress(address), address).to.equal(false));
+    ].forEach((address) => assert.strictEqual((isPublicAddress(address)), false));
   });
 
   it('returns false for malformed or non-IP input', function () {
@@ -60,7 +61,7 @@ describe('public address validation', function () {
       ':::',
       '2001:db8:::1',
       '2001:db8:zzzz::1',
-    ].forEach((address) => expect(isPublicAddress(address), address).to.equal(false));
+    ].forEach((address) => assert.strictEqual((isPublicAddress(address)), false));
   });
 
   it('blocks reserved IPv4 and IPv6 ranges not already covered', function () {
@@ -71,7 +72,7 @@ describe('public address validation', function () {
       '203.0.113.1',
       '2001:1::1',
       '3fff:0fff::1',
-    ].forEach((address) => expect(isPublicAddress(address), address).to.equal(false));
+    ].forEach((address) => assert.strictEqual((isPublicAddress(address)), false));
   });
 
   it('rejects non-HTTP protocols and private IP literals', async function () {
@@ -80,8 +81,8 @@ describe('public address validation', function () {
     const addressError = await assertPublicUrl('http://127.0.0.1/')
       .then(() => undefined, (error: Error) => error.message);
 
-    expect(protocolError).to.equal('Only HTTP and HTTPS URLs are allowed');
-    expect(addressError).to.contain('non-public IP addresses');
+    assert.strictEqual((protocolError), 'Only HTTP and HTTPS URLs are allowed');
+    assert.ok((addressError).includes('non-public IP addresses'));
   });
 
   it('allows public IP literals without performing DNS lookup', async function () {
@@ -93,13 +94,13 @@ describe('public address validation', function () {
     const error = await assertPublicUrl('not a URL')
       .then(() => undefined, (caught: Error) => caught);
 
-    expect(error).to.be.an.instanceOf(TypeError);
+    assert.ok((error) instanceof TypeError);
   });
 
   it('rejects hostnames that resolve to a non-public IP', async function () {
     const privateLookupError = await assertPublicUrl('http://localhost/')
       .then(() => undefined, (error: Error) => error.message);
 
-    expect(privateLookupError).to.contain('non-public IP addresses');
+    assert.ok((privateLookupError).includes('non-public IP addresses'));
   });
 });
