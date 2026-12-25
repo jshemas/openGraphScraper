@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 import { load } from 'cheerio';
 
 import ogs from '../../index';
@@ -13,23 +14,26 @@ describe('fetch', function () {
       }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(false);
-        expect(result.ogTitle).to.be.eql('What\'s my user agent?');
-        expect(result.ogDescription).to.be.eql('Detect user-agent, operating system, browser, and device using several libraries, including ua-parser, ua-parser-js, and platform.');
-        expect(result.requestUrl).to.be.eql('https://www.whatsmyua.info/');
-        expect(result.charset).to.be.eql('utf-8');
-        expect(result.success).to.be.eql(true);
-        expect(result).to.have.all.keys(
-          'ogTitle',
-          'ogDescription',
-          'requestUrl',
-          'charset',
-          'success',
-        );
-        expect(response).to.be.an('Response');
+        assert.deepStrictEqual((error), false);
+        assert.deepStrictEqual((result.ogTitle), 'What\'s my user agent?');
+        assert.deepStrictEqual((result.ogDescription), 'Detect user-agent, operating system, browser, and device using several libraries, including ua-parser, ua-parser-js, and platform.');
+        assert.deepStrictEqual((result.requestUrl), 'https://www.whatsmyua.info/');
+        assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'ogTitle',
+            'ogDescription',
+            'requestUrl',
+            'charset',
+            'success',
+          ].sort(),
+        );;
+        assert.ok(((response)) instanceof Response);
         const $ = load(html || '');
         const rawUa = $('li#rawUa').text();
-        expect(rawUa).to.be.eql(`rawUa: ${userAgent}`);
+        assert.deepStrictEqual((rawUa), `rawUa: ${userAgent}`);
       });
   });
 
@@ -37,46 +41,52 @@ describe('fetch', function () {
   it.skip('setting a timeout', function () {
     return ogs({ url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript', timeout: 1 })
       .then(function () {
-        expect().fail('this should not happen');
+        assert.fail('this should not happen');
       })
       .catch(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(true);
-        expect(result.success).to.be.eql(false);
-        expect(result.requestUrl).to.be.eql('https://developer.mozilla.org/en-US/docs/Web/JavaScript');
-        expect(result.error).to.eql('The operation was aborted due to timeout');
-        expect(result.errorDetails.toString()).to.eql('TimeoutError: The operation was aborted due to timeout');
-        expect(result).to.have.all.keys(
-          'error',
-          'errorDetails',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.eql(undefined);
+        assert.deepStrictEqual((error), true);
+        assert.deepStrictEqual((result.success), false);
+        assert.deepStrictEqual((result.requestUrl), 'https://developer.mozilla.org/en-US/docs/Web/JavaScript');
+        assert.deepStrictEqual((result.error), 'The operation was aborted due to timeout');
+        assert.deepStrictEqual((result.errorDetails.toString()), 'TimeoutError: The operation was aborted due to timeout');
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'error',
+            'errorDetails',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.deepStrictEqual((response), undefined);
       });
   });
   // https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout
   it('setting a timeout - using AbortSignal.timeout()', function () {
     return ogs({ url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript', fetchOptions: { signal: AbortSignal.timeout(1) } })
       .then(function () {
-        expect().fail('this should not happen');
+        assert.fail('this should not happen');
       })
       .catch(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(true);
-        expect(result.success).to.be.eql(false);
-        expect(result.requestUrl).to.be.eql('https://developer.mozilla.org/en-US/docs/Web/JavaScript');
-        expect(result.error).to.eql('The operation was aborted due to timeout');
-        expect(result.errorDetails.toString()).to.eql('TimeoutError: The operation was aborted due to timeout');
-        expect(result).to.have.all.keys(
-          'error',
-          'errorDetails',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.eql(undefined);
+        assert.deepStrictEqual((error), true);
+        assert.deepStrictEqual((result.success), false);
+        assert.deepStrictEqual((result.requestUrl), 'https://developer.mozilla.org/en-US/docs/Web/JavaScript');
+        assert.deepStrictEqual((result.error), 'The operation was aborted due to timeout');
+        assert.deepStrictEqual((result.errorDetails.toString()), 'TimeoutError: The operation was aborted due to timeout');
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'error',
+            'errorDetails',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.deepStrictEqual((response), undefined);
       });
   });
   // https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/abort
@@ -85,23 +95,26 @@ describe('fetch', function () {
     setTimeout(() => controller.abort(), 1);
     return ogs({ url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript', fetchOptions: { signal: controller.signal } })
       .then(function () {
-        expect().fail('this should not happen');
+        assert.fail('this should not happen');
       })
       .catch(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(true);
-        expect(result.success).to.be.eql(false);
-        expect(result.requestUrl).to.be.eql('https://developer.mozilla.org/en-US/docs/Web/JavaScript');
-        expect(result.error).to.eql('The operation was aborted due to timeout');
-        expect(result.errorDetails.toString()).to.eql('Error: The operation was aborted due to timeout');
-        expect(result).to.have.all.keys(
-          'error',
-          'errorDetails',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.eql(undefined);
+        assert.deepStrictEqual((error), true);
+        assert.deepStrictEqual((result.success), false);
+        assert.deepStrictEqual((result.requestUrl), 'https://developer.mozilla.org/en-US/docs/Web/JavaScript');
+        assert.deepStrictEqual((result.error), 'The operation was aborted due to timeout');
+        assert.deepStrictEqual((result.errorDetails.toString()), 'Error: The operation was aborted due to timeout');
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'error',
+            'errorDetails',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.deepStrictEqual((response), undefined);
       });
   });
 });

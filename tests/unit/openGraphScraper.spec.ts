@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { beforeEach, describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 
 import chardet from 'chardet';
@@ -72,13 +73,13 @@ function assertRequestFailure(code: string) {
 
   return ogs({ url: 'www.testerror.com' })
     .then(function () {
-      expect('').to.be.eql('this should not happen');
+      assert.deepStrictEqual((''), 'this should not happen');
     })
     .catch(function (data) {
-      expect(data.error).to.be.eql(true);
-      expect(data.result.error).to.eql('Page not found');
-      expect(data.result.errorDetails.toString()).to.eql('Error: Page not found');
-      expect(data.result.success).to.eql(false);
+      assert.deepStrictEqual((data.error), true);
+      assert.deepStrictEqual((data.result.error), 'Page not found');
+      assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Page not found');
+      assert.deepStrictEqual((data.result.success), false);
     });
 }
 
@@ -99,7 +100,7 @@ describe('return ogs', function () {
     setGlobalDispatcher(originalGlobalDispatcher);
   });
 
-  context('should be able to hit site and find OG title info', function () {
+  describe('should be able to hit site and find OG title info', function () {
     it('follows redirects to public IP addresses', function () {
       mockAgent.get('http://1.1.1.1')
         .intercept({ path: '/' })
@@ -110,8 +111,8 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://1.1.1.1' })
         .then(function ({ error, result }) {
-          expect(error).to.equal(false);
-          expect(result.ogTitle).to.equal('test page');
+          assert.strictEqual((error), false);
+          assert.strictEqual((result.ogTitle), 'test page');
         });
     });
 
@@ -122,11 +123,11 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://1.1.1.1' })
         .then(function () {
-          expect().fail('the redirect should have been blocked');
+          assert.fail('the redirect should have been blocked');
         })
         .catch(function ({ error, result }) {
-          expect(error).to.equal(true);
-          expect(result.error).to.contain('non-public IP addresses');
+          assert.strictEqual((error), true);
+          assert.ok((result.error).includes('non-public IP addresses'));
         });
     });
 
@@ -137,11 +138,11 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://1.1.1.1', blacklist: ['8.8.8.8'] })
         .then(function () {
-          expect().fail('the redirect should have been blocked');
+          assert.fail('the redirect should have been blocked');
         })
         .catch(function ({ error, result }) {
-          expect(error).to.equal(true);
-          expect(result.error).to.equal('Host name has been black listed');
+          assert.strictEqual((error), true);
+          assert.strictEqual((result.error), 'Host name has been black listed');
         });
     });
 
@@ -156,11 +157,11 @@ describe('return ogs', function () {
         fetchOptions: { redirect: 'follow', dispatcher: bypassDispatcher },
       })
         .then(function () {
-          expect().fail('the redirect should have been blocked');
+          assert.fail('the redirect should have been blocked');
         })
         .catch(function ({ error, result }) {
-          expect(error).to.equal(true);
-          expect(result.error).to.contain('non-public IP addresses');
+          assert.strictEqual((error), true);
+          assert.ok((result.error).includes('non-public IP addresses'));
         })
         .finally(() => bypassDispatcher.close());
     });
@@ -174,8 +175,8 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.test.com' })
         .then(function ({ result }) {
-          expect(result.success).to.equal(true);
-          expect(requestDispatchers[0]).not.to.equal(bypassDispatcher);
+          assert.strictEqual((result.success), true);
+          assert.notStrictEqual((requestDispatchers[0]), bypassDispatcher);
         })
         .finally(() => bypassDispatcher.close());
     });
@@ -187,21 +188,21 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(basicHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), basicHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
     it('with html', function () {
       return ogs({ html: basicHTML })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.response).to.be.eql({ body: basicHTML });
-          expect(data.html).to.be.eql(basicHTML);
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.response), { body: basicHTML });
+          assert.deepStrictEqual((data.html), basicHTML);
         });
     });
 
@@ -212,11 +213,11 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com', blacklist: ['testtest.com'] })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(basicHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), basicHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -227,13 +228,13 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.charset).to.be.eql('UTF-8');
-          expect(data.result.ogTitle).to.be.eql('тестовая страница');
-          expect(data.result.ogDescription).to.be.eql('привет тестовая страница<');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(encodingHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.charset), 'UTF-8');
+          assert.deepStrictEqual((data.result.ogTitle), 'тестовая страница');
+          assert.deepStrictEqual((data.result.ogDescription), 'привет тестовая страница<');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), encodingHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -244,18 +245,18 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.ogImage).to.be.eql([{
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.ogImage), [{
             url: 'test1.png',
             type: 'png',
           }, {
             url: 'test2.png',
             type: 'png',
           }]);
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(multipleImageHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), multipleImageHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -266,10 +267,10 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com', onlyGetOpenGraphInfo: ['image'] })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogImage).to.be.eql(undefined);
-          expect(data.html).to.be.eql(basicHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogImage), undefined);
+          assert.deepStrictEqual((data.html), basicHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -280,12 +281,12 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.ogDescription).to.be.eql('test description from meta');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(metaDescriptionHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.ogDescription), 'test description from meta');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), metaDescriptionHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -296,12 +297,12 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com', onlyGetOpenGraphInfo: true })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql(undefined);
-          expect(data.result.ogDescription).to.be.eql(undefined);
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(metaDescriptionHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), undefined);
+          assert.deepStrictEqual((data.result.ogDescription), undefined);
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), metaDescriptionHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -320,13 +321,13 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogImage).to.be.eql([{
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogImage), [{
             url: 'test1.png', type: 'png',
           }]);
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(secureUrlHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), secureUrlHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -344,11 +345,11 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.result.ogTitle).to.not.exist;
-          expect(data.html).to.be.eql(missingContentHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.ok((data.result.ogTitle) === null || (data.result.ogTitle) === undefined);
+          assert.deepStrictEqual((data.html), missingContentHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -367,17 +368,17 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogImage).to.be.eql([{
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogImage), [{
             url: 'test1.png', type: 'png',
           }]);
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(secureUrlHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), secureUrlHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
-    context('when charset and chardet are unknown', function () {
+    describe('when charset and chardet are unknown', function () {
       beforeEach(async function () {
         mockAgent.get('http://www.test.com')
           .intercept({ path: '/' })
@@ -388,11 +389,11 @@ describe('return ogs', function () {
       it('using promises', function () {
         return ogs({ url: 'www.test.com' })
           .then(function (data) {
-            expect(data.result.success).to.be.eql(true);
-            expect(data.result.ogTitle).to.be.eql('test page');
-            expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-            expect(data.html).to.be.eql(basicHTML);
-            expect(data.response).to.be.a('response');
+            assert.deepStrictEqual((data.result.success), true);
+            assert.deepStrictEqual((data.result.ogTitle), 'test page');
+            assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+            assert.deepStrictEqual((data.html), basicHTML);
+            assert.ok(((data.response)) instanceof Response);
           });
       });
     });
@@ -415,12 +416,12 @@ describe('return ogs', function () {
         }],
       })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.customMetaTags?.fooTag).to.be.eql('bar');
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(basicHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.customMetaTags?.fooTag), 'bar');
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), basicHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -453,12 +454,12 @@ describe('return ogs', function () {
         }],
       })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.customMetaTags?.fooTag).to.be.eql(['bar', 'foo']);
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(basicMultiplesHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.customMetaTags?.fooTag), ['bar', 'foo']);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), basicMultiplesHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -476,46 +477,46 @@ describe('return ogs', function () {
         }],
       })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.customMetaTags).to.be.undefined;
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(basicHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.strictEqual((data.result.customMetaTags), undefined);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), basicHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
     it('when passing in invalid custom tags', function () {
       return ogs({ html: basicHTML, customMetaTags: [{} as never] })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('Invalid Custom Meta Tags');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Invalid Custom Meta Tags');
-          expect(data.result.success).to.eql(false);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), 'Invalid Custom Meta Tags');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Invalid Custom Meta Tags');
+          assert.deepStrictEqual((data.result.success), false);
         });
     });
   });
 
-  context('should return the proper error data', function () {
+  describe('should return the proper error data', function () {
     it('returns a normalized error when options is undefined', function () {
       return ogs(undefined as never)
         .then(function () {
-          expect().fail('the request should have been rejected');
+          assert.fail('the request should have been rejected');
         })
         .catch(function (data) {
-          expect(data).to.be.an('error');
-          expect(data.message).to.equal('Invalid URL');
-          expect(data.name).to.equal('OpenGraphScraperError');
-          expect(data.error).to.equal(true);
-          expect(data.result.success).to.equal(false);
-          expect(data.result.requestUrl).to.equal(undefined);
-          expect(data.result.error).to.equal('Invalid URL');
-          expect(data.result.errorDetails).to.be.an('error');
-          expect(data.response).to.equal(undefined);
-          expect(data.html).to.equal(undefined);
+          assert.ok(((data)) instanceof Error);
+          assert.strictEqual((data.message), 'Invalid URL');
+          assert.strictEqual((data.name), 'OpenGraphScraperError');
+          assert.strictEqual((data.error), true);
+          assert.strictEqual((data.result.success), false);
+          assert.strictEqual((data.result.requestUrl), undefined);
+          assert.strictEqual((data.result.error), 'Invalid URL');
+          assert.ok(((data.result.errorDetails)) instanceof Error);
+          assert.strictEqual((data.response), undefined);
+          assert.strictEqual((data.html), undefined);
         });
     });
 
@@ -524,19 +525,19 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.testerror.com' })
         .then(function () {
-          expect().fail('the request should have been rejected');
+          assert.fail('the request should have been rejected');
         })
         .catch(function (data) {
-          expect(data).to.be.an('error');
-          expect(data.message).to.equal('Page not found');
-          expect(data.name).to.equal('OpenGraphScraperError');
-          expect(data.error).to.equal(true);
-          expect(data.result.success).to.equal(false);
-          expect(data.result.requestUrl).to.equal('www.testerror.com');
-          expect(data.result.error).to.equal('Page not found');
-          expect(data.result.errorDetails).to.be.an('error');
-          expect(data.response).to.equal(undefined);
-          expect(data.html).to.equal(undefined);
+          assert.ok(((data)) instanceof Error);
+          assert.strictEqual((data.message), 'Page not found');
+          assert.strictEqual((data.name), 'OpenGraphScraperError');
+          assert.strictEqual((data.error), true);
+          assert.strictEqual((data.result.success), false);
+          assert.strictEqual((data.result.requestUrl), 'www.testerror.com');
+          assert.strictEqual((data.result.error), 'Page not found');
+          assert.ok(((data.result.errorDetails)) instanceof Error);
+          assert.strictEqual((data.response), undefined);
+          assert.strictEqual((data.html), undefined);
         });
     });
 
@@ -547,15 +548,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('400 Bad Request');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 400 Bad Request');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '400 Bad Request');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 400 Bad Request');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -569,15 +570,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('401 Unauthorized');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 401 Unauthorized');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '401 Unauthorized');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 401 Unauthorized');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -591,15 +592,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('403 Forbidden');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 403 Forbidden');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '403 Forbidden');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 403 Forbidden');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -613,15 +614,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('404 Not Found');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 404 Not Found');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '404 Not Found');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 404 Not Found');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -643,13 +644,13 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('The operation was aborted due to timeout');
-          expect(data.result.errorDetails.toString()).to.eql('Error: The operation was aborted due to timeout');
-          expect(data.result.success).to.eql(false);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), 'The operation was aborted due to timeout');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: The operation was aborted due to timeout');
+          assert.deepStrictEqual((data.result.success), false);
         });
     });
 
@@ -663,15 +664,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('408 Request Timeout');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 408 Request Timeout');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '408 Request Timeout');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 408 Request Timeout');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -685,15 +686,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('410 Gone');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 410 Gone');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '410 Gone');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 410 Gone');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -707,15 +708,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('429 Too Many Requests');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 429 Too Many Requests');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '429 Too Many Requests');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 429 Too Many Requests');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -729,15 +730,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('Server has returned a 400/500 error code');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Server has returned a 400/500 error code');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), 'Server has returned a 400/500 error code');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Server has returned a 400/500 error code');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -751,15 +752,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('500 Internal Server Error');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 500 Internal Server Error');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '500 Internal Server Error');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 500 Internal Server Error');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -773,15 +774,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('502 Bad Gateway');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 502 Bad Gateway');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '502 Bad Gateway');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 502 Bad Gateway');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -795,15 +796,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('503 Service Unavailable');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 503 Service Unavailable');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '503 Service Unavailable');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 503 Service Unavailable');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -817,15 +818,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('504 Gateway Timeout');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 504 Gateway Timeout');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '504 Gateway Timeout');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 504 Gateway Timeout');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -836,15 +837,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('Page not found');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Page not found');
-          expect(data.result.requestUrl).to.eql('www.test.com');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), 'Page not found');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Page not found');
+          assert.deepStrictEqual((data.result.requestUrl), 'www.test.com');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
 
@@ -855,15 +856,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('Page not found');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Page not found');
-          expect(data.result.requestUrl).to.eql('www.test.com');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), 'Page not found');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Page not found');
+          assert.deepStrictEqual((data.result.requestUrl), 'www.test.com');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
 
@@ -877,15 +878,15 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('500 Internal Server Error');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 500 Internal Server Error');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '500 Internal Server Error');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 500 Internal Server Error');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
@@ -896,30 +897,30 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.testerror.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('500 Internal Server Error');
-          expect(data.result.errorDetails.toString()).to.eql('Error: 500 Internal Server Error');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
-          expect(data.html).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), '500 Internal Server Error');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: 500 Internal Server Error');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
+          assert.deepStrictEqual((data.html), undefined);
         });
     });
 
     it('when trying to hit a non html pages', function () {
       return ogs({ url: 'www.test.com/test.png' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.success).to.be.eql(false);
-          expect(data.result.error).to.eql('Must scrape an HTML page');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Must scrape an HTML page');
-          expect(data.result.requestUrl).to.be.eql('www.test.com/test.png');
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.result.error), 'Must scrape an HTML page');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Must scrape an HTML page');
+          assert.deepStrictEqual((data.result.requestUrl), 'www.test.com/test.png');
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
 
@@ -930,12 +931,12 @@ describe('return ogs', function () {
 
       return ogs({ url: 'http://www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.error).to.be.eql(false);
-          expect(data.result.ogTitle).to.be.eql('test page');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(basicHTML);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.error), false);
+          assert.deepStrictEqual((data.result.ogTitle), 'test page');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), basicHTML);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
 
@@ -945,80 +946,80 @@ describe('return ogs', function () {
         .reply(200, { }, { headers: { 'content-type': 'foo' } });
       return ogs({ url: 'http://www.test.com' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.success).to.be.eql(false);
-          expect(data.result.error).to.eql('Page must return a header content-type with text/');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Page must return a header content-type with text/');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.result.error), 'Page must return a header content-type with text/');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Page must return a header content-type with text/');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
 
     it('when trying to hit a non html pages and has params', function () {
       return ogs({ url: 'www.test.com/test.pdf?123' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.success).to.be.eql(false);
-          expect(data.result.error).to.eql('Must scrape an HTML page');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Must scrape an HTML page');
-          expect(data.result.requestUrl).to.be.eql('www.test.com/test.pdf?123');
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.result.error), 'Must scrape an HTML page');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Must scrape an HTML page');
+          assert.deepStrictEqual((data.result.requestUrl), 'www.test.com/test.pdf?123');
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
 
     it('when trying to hit a blacklist site', function () {
       return ogs({ url: 'www.test.com/test', blacklist: ['test.com'] })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.success).to.be.eql(false);
-          expect(data.result.error).to.eql('Host name has been black listed');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Host name has been black listed');
-          expect(data.result.requestUrl).to.be.eql('www.test.com/test');
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.result.error), 'Host name has been black listed');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Host name has been black listed');
+          assert.deepStrictEqual((data.result.requestUrl), 'www.test.com/test');
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
 
     it('when trying to hit a empty url', function () {
       return ogs({ url: '' })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.success).to.be.eql(false);
-          expect(data.result.error).to.eql('Invalid URL');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Invalid URL');
-          expect(data.result.requestUrl).to.be.eql('');
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.result.error), 'Invalid URL');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Invalid URL');
+          assert.deepStrictEqual((data.result.requestUrl), '');
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
 
     it('when trying to hit a URL and you are passing in a HTML page', function () {
       return ogs({ url: 'www.test.com', html: basicHTML })
         .then(function () {
-          expect('').to.be.eql('this should not happen');
+          assert.deepStrictEqual((''), 'this should not happen');
         })
         .catch(function (data) {
-          expect(data.error).to.be.eql(true);
-          expect(data.result.error).to.eql('Must specify either `url` or `html`, not both');
-          expect(data.result.errorDetails.toString()).to.eql('Error: Must specify either `url` or `html`, not both');
-          expect(data.result.requestUrl).to.eql('www.test.com');
-          expect(data.result.success).to.eql(false);
-          expect(data.response).to.be.eql(undefined);
+          assert.deepStrictEqual((data.error), true);
+          assert.deepStrictEqual((data.result.error), 'Must specify either `url` or `html`, not both');
+          assert.deepStrictEqual((data.result.errorDetails.toString()), 'Error: Must specify either `url` or `html`, not both');
+          assert.deepStrictEqual((data.result.requestUrl), 'www.test.com');
+          assert.deepStrictEqual((data.result.success), false);
+          assert.deepStrictEqual((data.response), undefined);
         });
     });
   });
 
-  context('when the character encoding is not UTF-8', function () {
+  describe('when the character encoding is not UTF-8', function () {
     it('using just a url', function () {
       const html = `
       <html>
@@ -1042,16 +1043,16 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql('OGタイトル');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(html);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), 'OGタイトル');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), html);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
   });
 
-  context('when the character encoding is not UTF-8 - using http-equiv meta tag', function () {
+  describe('when the character encoding is not UTF-8 - using http-equiv meta tag', function () {
     it('using just a url', function () {
       const html = `
       <html>
@@ -1075,11 +1076,11 @@ describe('return ogs', function () {
 
       return ogs({ url: 'www.test.com' })
         .then(function (data) {
-          expect(data.result.success).to.be.eql(true);
-          expect(data.result.ogTitle).to.be.eql('OGタイトル');
-          expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-          expect(data.html).to.be.eql(html);
-          expect(data.response).to.be.a('response');
+          assert.deepStrictEqual((data.result.success), true);
+          assert.deepStrictEqual((data.result.ogTitle), 'OGタイトル');
+          assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+          assert.deepStrictEqual((data.html), html);
+          assert.ok(((data.response)) instanceof Response);
         });
     });
   });

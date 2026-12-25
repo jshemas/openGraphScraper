@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 
 import extractMetaTags from '../../lib/extract';
@@ -19,8 +20,8 @@ describe('extract meta tags', function () {
       </head></html>
     `, { onlyGetOpenGraphInfo: true });
 
-    expect(result.ogTitle).to.equal('Test title');
-    expect(result.ogDescription).to.equal(undefined);
+    assert.strictEqual((result.ogTitle), 'Test title');
+    assert.strictEqual((result.ogDescription), undefined);
   });
 
   it('ignores empty meta values', function () {
@@ -31,8 +32,8 @@ describe('extract meta tags', function () {
       </head></html>
     `, { onlyGetOpenGraphInfo: true });
 
-    expect(result).to.not.have.property('ogUrl');
-    expect(result).to.not.have.property('author');
+    assert.strictEqual(Object.hasOwn((result), 'ogUrl'), false);
+    assert.strictEqual(Object.hasOwn((result), 'author'), false);
   });
 
   it('extracts single and multiple custom meta tags', function () {
@@ -51,7 +52,7 @@ describe('extract meta tags', function () {
       ],
     });
 
-    expect(result.customMetaTags).to.deep.equal({
+    assert.deepStrictEqual((result.customMetaTags), {
       author: 'Grace',
       feature: ['alpha', 'beta'],
     });
@@ -69,7 +70,7 @@ describe('extract meta tags', function () {
       ],
     });
 
-    expect(result.customMetaTags).to.equal(undefined);
+    assert.strictEqual((result.customMetaTags), undefined);
   });
 
   it('associates structured metadata with each image root and aliases', function () {
@@ -88,14 +89,14 @@ describe('extract meta tags', function () {
       </head></html>
     `, { onlyGetOpenGraphInfo: true });
 
-    expect(result.ogImage).to.have.length(2);
-    expect(result.ogImage).to.deep.include({
+    assert.strictEqual((result.ogImage).length, 2);
+    assert.partialDeepStrictEqual((result.ogImage.find((image) => image.url === 'https://example.com/first.jpg')), {
       url: 'https://example.com/first.jpg',
       width: '100',
       height: '50',
       alt: 'First',
     });
-    expect(result.ogImage).to.deep.include({
+    assert.partialDeepStrictEqual((result.ogImage.find((image) => image.url === 'https://example.com/second.jpg')), {
       url: 'https://example.com/second.jpg',
       width: '200',
       height: '100',
@@ -112,7 +113,7 @@ describe('extract meta tags', function () {
       </head></html>
     `, { onlyGetOpenGraphInfo: true });
 
-    expect(result.ogImage).to.equal(undefined);
+    assert.strictEqual((result.ogImage), undefined);
   });
 
   it('skips fallbacks and JSON-LD when onlyGetOpenGraphInfo is true', function () {
@@ -123,8 +124,8 @@ describe('extract meta tags', function () {
       </head></html>
     `, { onlyGetOpenGraphInfo: true });
 
-    expect(result.ogTitle).to.equal(undefined);
-    expect(result.jsonLD).to.equal(undefined);
+    assert.strictEqual((result.ogTitle), undefined);
+    assert.strictEqual((result.jsonLD), undefined);
   });
 
   it('runs fallbacks and JSON-LD for array-only Open Graph options', function () {
@@ -135,8 +136,8 @@ describe('extract meta tags', function () {
       </head></html>
     `, { onlyGetOpenGraphInfo: ['image'] });
 
-    expect(result.ogTitle).to.equal('Fallback title');
-    expect(result.jsonLD).to.deep.equal([{ name: 'Example' }]);
+    assert.strictEqual((result.ogTitle), 'Fallback title');
+    assert.deepStrictEqual((result.jsonLD), [{ name: 'Example' }]);
   });
 
   it('ignores empty, primitive, and null JSON-LD values', function () {
@@ -149,7 +150,7 @@ describe('extract meta tags', function () {
       </html>
     `, {});
 
-    expect(result.jsonLD).to.deep.equal([]);
+    assert.deepStrictEqual((result.jsonLD), []);
   });
 
   it('logs invalid JSON-LD without throwing when configured', function () {
@@ -159,13 +160,13 @@ describe('extract meta tags', function () {
       <html><script type="application/ld+json">{invalid}</script></html>
     `, { jsonLDOptions: { logOnJSONParseError: true } });
 
-    expect(result.jsonLD).to.deep.equal([]);
-    expect(consoleStub.calledOnce).to.equal(true);
+    assert.deepStrictEqual((result.jsonLD), []);
+    assert.strictEqual((consoleStub.calledOnce), true);
   });
 
   it('throws invalid JSON-LD when configured', function () {
-    expect(() => extractMetaTags(`
+    assert.throws((() => extractMetaTags(`
       <html><script type="application/ld+json">{invalid}</script></html>
-    `, { jsonLDOptions: { throwOnJSONParseError: true } })).to.throw(SyntaxError);
+    `, { jsonLDOptions: { throwOnJSONParseError: true } })), SyntaxError);
   });
 });

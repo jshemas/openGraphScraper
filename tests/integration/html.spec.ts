@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import ogs from '../../index';
 
@@ -16,16 +17,19 @@ describe('html', function () {
     return ogs({ html: HTML_STRING }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.success).to.be.eql(true);
-      expect(result.ogTitle).to.be.eql('Test page');
-      expect(result.charset).to.be.eql('ASCII');
-      expect(result).to.have.all.keys(
-        'charset',
-        'ogTitle',
-        'success',
-      );
-      expect(response).to.be.an('object').and.to.not.be.empty;
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.ogTitle), 'Test page');
+      assert.deepStrictEqual((result.charset), 'ASCII');
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'charset',
+          'ogTitle',
+          'success',
+        ].sort(),
+      );;
+      assert.ok(((response)) !== null && typeof ((response)) === 'object' && Object.keys((response)).length > 0);
     });
   });
 
@@ -35,23 +39,26 @@ describe('html', function () {
       html: HTML_STRING,
     })
       .then(function () {
-        expect().fail('this should not happen');
+        assert.fail('this should not happen');
       })
       .catch(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(true);
-        expect(result.success).to.be.eql(false);
-        expect(result.requestUrl).to.be.eql('https://upload.wikimedia.org/wikipedia/commons.jpg');
-        expect(result.error).to.eql('Must specify either `url` or `html`, not both');
-        expect(result.errorDetails.toString()).to.eql('Error: Must specify either `url` or `html`, not both');
-        expect(result).to.have.all.keys(
-          'error',
-          'errorDetails',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.eql(undefined);
+        assert.deepStrictEqual((error), true);
+        assert.deepStrictEqual((result.success), false);
+        assert.deepStrictEqual((result.requestUrl), 'https://upload.wikimedia.org/wikipedia/commons.jpg');
+        assert.deepStrictEqual((result.error), 'Must specify either `url` or `html`, not both');
+        assert.deepStrictEqual((result.errorDetails.toString()), 'Error: Must specify either `url` or `html`, not both');
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'error',
+            'errorDetails',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.deepStrictEqual((response), undefined);
       });
   });
 
@@ -60,23 +67,26 @@ describe('html', function () {
       url: 'https://upload.wikimedia.org/wikipedia/commons.jpg',
     })
       .then(function () {
-        expect().fail('this should not happen');
+        assert.fail('this should not happen');
       })
       .catch(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(true);
-        expect(result.success).to.be.eql(false);
-        expect(result.requestUrl).to.be.eql('https://upload.wikimedia.org/wikipedia/commons.jpg');
-        expect(result.error).to.eql('Must scrape an HTML page');
-        expect(result.errorDetails.toString()).to.eql('Error: Must scrape an HTML page');
-        expect(result).to.have.all.keys(
-          'error',
-          'errorDetails',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.eql(undefined);
+        assert.deepStrictEqual((error), true);
+        assert.deepStrictEqual((result.success), false);
+        assert.deepStrictEqual((result.requestUrl), 'https://upload.wikimedia.org/wikipedia/commons.jpg');
+        assert.deepStrictEqual((result.error), 'Must scrape an HTML page');
+        assert.deepStrictEqual((result.errorDetails.toString()), 'Error: Must scrape an HTML page');
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'error',
+            'errorDetails',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.deepStrictEqual((response), undefined);
       });
   });
 });

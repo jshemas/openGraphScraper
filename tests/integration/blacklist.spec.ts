@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import ogs from '../../index';
 
@@ -9,23 +10,26 @@ describe('blacklist', function () {
       blacklist: ['www.test.com', 'www.wikipedia.org'],
     })
       .then(function () {
-        expect().fail('this should not happen');
+        assert.fail('this should not happen');
       })
       .catch(function ({ error, result, response }) {
         console.log('error:', error);
         console.log('result:', result);
-        expect(error).to.be.eql(true);
-        expect(result.success).to.be.eql(false);
-        expect(result.requestUrl).to.be.eql('https://www.wikipedia.org/');
-        expect(result.error).to.eql('Host name has been black listed');
-        expect(result.errorDetails.toString()).to.eql('Error: Host name has been black listed');
-        expect(result).to.have.all.keys(
-          'error',
-          'errorDetails',
-          'requestUrl',
-          'success',
-        );
-        expect(response).to.eql(undefined);
+        assert.deepStrictEqual((error), true);
+        assert.deepStrictEqual((result.success), false);
+        assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
+        assert.deepStrictEqual((result.error), 'Host name has been black listed');
+        assert.deepStrictEqual((result.errorDetails.toString()), 'Error: Host name has been black listed');
+        assert.deepStrictEqual(
+          Object.keys((result)).sort(),
+          [
+            'error',
+            'errorDetails',
+            'requestUrl',
+            'success',
+          ].sort(),
+        );;
+        assert.deepStrictEqual((response), undefined);
       });
   });
 
@@ -36,26 +40,29 @@ describe('blacklist', function () {
     }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogTitle).to.be.eql('Wikipedia, the free encyclopedia');
-      expect(result.ogDescription).to.be.eql('Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
-      expect(result.favicon).to.be.eql('/static/favicon/wikipedia.ico');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.requestUrl).to.be.eql('https://www.wikipedia.org/');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'charset',
-        'favicon',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogTitle',
-        'ogType',
-        'requestUrl',
-        'success',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.ogTitle), 'Wikipedia, the free encyclopedia');
+      assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
+      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'charset',
+          'favicon',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogTitle',
+          'ogType',
+          'requestUrl',
+          'success',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -66,26 +73,29 @@ describe('blacklist', function () {
     }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogTitle).to.be.eql('Wikipedia, the free encyclopedia');
-      expect(result.ogDescription).to.be.eql('Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.requestUrl).to.be.eql('https://www.wikipedia.org/');
-      expect(result.favicon).to.be.eql('/static/favicon/wikipedia.ico');
-      expect(result.charset).to.be.eql('utf-8');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'charset',
-        'favicon',
-        'ogDescription',
-        'ogImage',
-        'ogLocale',
-        'ogTitle',
-        'ogType',
-        'requestUrl',
-        'success',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.ogTitle), 'Wikipedia, the free encyclopedia');
+      assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
+      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'charset',
+          'favicon',
+          'ogDescription',
+          'ogImage',
+          'ogLocale',
+          'ogTitle',
+          'ogType',
+          'requestUrl',
+          'success',
+        ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 });

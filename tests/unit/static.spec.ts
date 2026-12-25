@@ -1,5 +1,6 @@
 /* eslint-disable max-len */
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { beforeEach, describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 import { encode } from 'iconv-lite';
 
@@ -46,19 +47,19 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogDescription).to.be.eql('the bar of foo');
-        expect(data.result.ogTitle).to.be.eql('foobar');
-        expect(data.result.ogType).to.be.eql('bar');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogDescription), 'the bar of foo');
+        assert.deepStrictEqual((data.result.ogTitle), 'foobar');
+        assert.deepStrictEqual((data.result.ogType), 'bar');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://www.foo.com/bar.jpg',
           type: 'jpg',
         }]);
-        expect(data.result.favicon).to.be.eql('https://bar.com/foo.png');
-        expect(data.result.charset).to.be.eql('utf-8');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.favicon), 'https://bar.com/foo.png');
+        assert.deepStrictEqual((data.result.charset), 'utf-8');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -78,17 +79,17 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogTitle).to.be.eql('The Rock');
-        expect(data.result.ogType).to.be.eql('video.movie');
-        expect(data.result.ogUrl).to.be.eql('https://www.imdb.com/title/tt0117500/');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogTitle), 'The Rock');
+        assert.deepStrictEqual((data.result.ogType), 'video.movie');
+        assert.deepStrictEqual((data.result.ogUrl), 'https://www.imdb.com/title/tt0117500/');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://ia.media-imdb.com/images/rock.jpg',
           type: 'jpg',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -111,17 +112,17 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogAudio).to.be.eql('https://example.com/bond/theme.mp3');
-        expect(data.result.ogDescription).to.be.eql('Sean Connery found fame and fortune as the suave, sophisticated British agent, James Bond.');
-        expect(data.result.ogDeterminer).to.be.eql('the');
-        expect(data.result.ogLocale).to.be.eql('en_GB');
-        expect(data.result.ogLocaleAlternate).to.be.eql(['fr_FR', 'es_ES']);
-        expect(data.result.ogSiteName).to.be.eql('IMDb');
-        expect(data.result.ogVideo).to.be.eql([ { url: 'https://example.com/bond/trailer.swf' } ]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogAudio), 'https://example.com/bond/theme.mp3');
+        assert.deepStrictEqual((data.result.ogDescription), 'Sean Connery found fame and fortune as the suave, sophisticated British agent, James Bond.');
+        assert.deepStrictEqual((data.result.ogDeterminer), 'the');
+        assert.deepStrictEqual((data.result.ogLocale), 'en_GB');
+        assert.deepStrictEqual((data.result.ogLocaleAlternate), ['fr_FR', 'es_ES']);
+        assert.deepStrictEqual((data.result.ogSiteName), 'IMDb');
+        assert.deepStrictEqual((data.result.ogVideo), [ { url: 'https://example.com/bond/trailer.swf' } ]);
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -143,17 +144,17 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.articleAuthor).to.be.eql('foo');
-        expect(data.result.articleExpirationTime).to.be.eql('2000-01-03');
-        expect(data.result.articleModifiedTime).to.be.eql('2000-01-02');
-        expect(data.result.articlePublishedTime).to.be.eql('2000-01-01');
-        expect(data.result.articleSection).to.be.eql('bar');
-        expect(data.result.articleTag).to.be.eql(['foofoo', 'barbar']);
-        expect(data.result.ogType).to.be.eql('article');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.articleAuthor), 'foo');
+        assert.deepStrictEqual((data.result.articleExpirationTime), '2000-01-03');
+        assert.deepStrictEqual((data.result.articleModifiedTime), '2000-01-02');
+        assert.deepStrictEqual((data.result.articlePublishedTime), '2000-01-01');
+        assert.deepStrictEqual((data.result.articleSection), 'bar');
+        assert.deepStrictEqual((data.result.articleTag), ['foofoo', 'barbar']);
+        assert.deepStrictEqual((data.result.ogType), 'article');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -170,13 +171,13 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogAudio).to.be.eql('http://foo.com');
-        expect(data.result.ogAudioSecureURL).to.be.eql('https://foo.com');
-        expect(data.result.ogAudioType).to.be.eql('audio/bar');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogAudio), 'http://foo.com');
+        assert.deepStrictEqual((data.result.ogAudioSecureURL), 'https://foo.com');
+        assert.deepStrictEqual((data.result.ogAudioType), 'audio/bar');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -194,13 +195,13 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogAudio).to.be.eql('http://example.com/sound.mp3');
-        expect(data.result.ogAudioSecureURL).to.be.eql('https://secure.example.com/sound.mp3');
-        expect(data.result.ogAudioType).to.be.eql('audio/mpeg');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogAudio), 'http://example.com/sound.mp3');
+        assert.deepStrictEqual((data.result.ogAudioSecureURL), 'https://secure.example.com/sound.mp3');
+        assert.deepStrictEqual((data.result.ogAudioType), 'audio/mpeg');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -226,25 +227,25 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogTitle).to.be.eql('Under Pressure');
-        expect(data.result.ogType).to.be.eql('music.song');
-        expect(data.result.ogUrl).to.be.eql('http://open.spotify.com/track/2aSFLiDPreOVP6KHiWk4lF');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogTitle), 'Under Pressure');
+        assert.deepStrictEqual((data.result.ogType), 'music.song');
+        assert.deepStrictEqual((data.result.ogUrl), 'http://open.spotify.com/track/2aSFLiDPreOVP6KHiWk4lF');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'http://o.scdn.co/image/e4c7b06c20c17156e46bbe9a71eb0703281cf345',
         }]);
-        expect(data.result.ogSiteName).to.be.eql('Spotify');
-        expect(data.result.fbAppId).to.be.eql('174829003346');
-        expect(data.result.musicMusician).to.be.eql([
+        assert.deepStrictEqual((data.result.ogSiteName), 'Spotify');
+        assert.deepStrictEqual((data.result.fbAppId), '174829003346');
+        assert.deepStrictEqual((data.result.musicMusician), [
           'http://open.spotify.com/artist/1dfeR4HaWDbWqFHLkxsg1d',
           'http://open.spotify.com/artist/0oSGxfWSnnOXhD2fKuz2Gy'
         ]);
-        expect(data.result.musicAlbum).to.be.eql('http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa');
-        expect(data.result.musicAlbumTrack).to.be.eql('2');
-        expect(data.result.musicDuration).to.be.eql('236');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.musicAlbum), 'http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa');
+        assert.deepStrictEqual((data.result.musicAlbumTrack), '2');
+        assert.deepStrictEqual((data.result.musicDuration), '236');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -274,18 +275,18 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogTitle).to.be.eql('Greatest Hits II');
-        expect(data.result.ogType).to.be.eql('music.album');
-        expect(data.result.ogUrl).to.be.eql('http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogTitle), 'Greatest Hits II');
+        assert.deepStrictEqual((data.result.ogType), 'music.album');
+        assert.deepStrictEqual((data.result.ogUrl), 'http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'http://o.scdn.co/image/e4c7b06c20c17156e46bbe9a71eb0703281cf345',
         }]);
-        expect(data.result.ogSiteName).to.be.eql('Spotify');
-        expect(data.result.fbAppId).to.be.eql('174829003346');
-        expect(data.result.musicMusician).to.be.eql(['http://open.spotify.com/artist/1dfeR4HaWDbWqFHLkxsg1d']);
-        expect(data.result.musicSong).to.be.eql([
+        assert.deepStrictEqual((data.result.ogSiteName), 'Spotify');
+        assert.deepStrictEqual((data.result.fbAppId), '174829003346');
+        assert.deepStrictEqual((data.result.musicMusician), ['http://open.spotify.com/artist/1dfeR4HaWDbWqFHLkxsg1d']);
+        assert.deepStrictEqual((data.result.musicSong), [
         {
           "disc": "1",
           "track": "1",
@@ -297,9 +298,9 @@ describe('static check meta tags', function () {
           "url": "http://open.spotify.com/track/2aSFLiDPreOVP6KHiWk4lF"
         }
         ]);
-        expect(data.result.musicReleaseDate).to.be.eql('2011-04-19');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.musicReleaseDate), '2011-04-19');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -328,18 +329,18 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogTitle).to.be.eql('on repeat');
-        expect(data.result.ogType).to.be.eql('metadata');
-        expect(data.result.ogUrl).to.be.eql('http://open.spotify.com/user/austinhaugen/playlist/1a8444uyNXVOpwtFdgakhv');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogTitle), 'on repeat');
+        assert.deepStrictEqual((data.result.ogType), 'metadata');
+        assert.deepStrictEqual((data.result.ogUrl), 'http://open.spotify.com/user/austinhaugen/playlist/1a8444uyNXVOpwtFdgakhv');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'http://o.scdn.co/300/756df3afcb3d14cb362448b68ed2f5506479f313',
         }]);
-        expect(data.result.ogSiteName).to.be.eql('Spotify');
-        expect(data.result.fbAppId).to.be.eql('174829003346');
-        expect(data.result.musicCreator).to.be.eql('http://open.spotify.com/user/austinhaugen');
-        expect(data.result.musicSong).to.be.eql([
+        assert.deepStrictEqual((data.result.ogSiteName), 'Spotify');
+        assert.deepStrictEqual((data.result.fbAppId), '174829003346');
+        assert.deepStrictEqual((data.result.musicCreator), 'http://open.spotify.com/user/austinhaugen');
+        assert.deepStrictEqual((data.result.musicSong), [
         {
           "track": "1",
           "url": "http://open.spotify.com/track/3yM53DMMIioxVy7Pha1hD0"
@@ -349,8 +350,8 @@ describe('static check meta tags', function () {
           "url": "http://open.spotify.com/track/4vVYPpGmuNowTTqof3k2wP"
         }
         ]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -370,17 +371,17 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://foobar.png',
           width: '1',
           height: '2',
           type: 'image/png',
           alt: 'alt text',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -401,17 +402,17 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://secure.example.com/ogp.jpg',
           width: '400',
           height: '300',
           type: 'image/jpeg',
           alt: 'A shiny red apple with a bite taken out',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -431,17 +432,17 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://foobar.com/7u-snap-image',
           width: '1200',
           height: '630',
           type: 'image/jpeg',
           alt: 'FILE - In this Oct. 8, 2014, file photo.',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -461,9 +462,9 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://example.com/rock3.jpg',
           type: 'jpg',
           height: '1000',
@@ -476,8 +477,8 @@ describe('static check meta tags', function () {
           url: 'https://example.com/rock2.jpg',
           type: 'jpg',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -506,29 +507,29 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.twitterAppIdGooglePlay).to.be.eql('googlefoo');
-        expect(data.result.twitterAppIdiPad).to.be.eql('ipadfoo');
-        expect(data.result.twitterAppIdiPhone).to.be.eql('iphonefoo');
-        expect(data.result.twitterAppNameGooglePlay).to.be.eql('googlebar');
-        expect(data.result.twitterAppNameiPad).to.be.eql('ipadbar');
-        expect(data.result.twitterAppNameiPhone).to.be.eql('iphonebar');
-        expect(data.result.twitterCard).to.be.eql('foo');
-        expect(data.result.twitterCreator).to.be.eql('bar');
-        expect(data.result.twitterDescription).to.be.eql('the bar of foo');
-        expect(data.result.twitterSite).to.be.eql('@foobar');
-        expect(data.result.twitterTitle).to.be.eql('the foo of bar');
-        expect(data.result.twitterPlayer).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.twitterAppIdGooglePlay), 'googlefoo');
+        assert.deepStrictEqual((data.result.twitterAppIdiPad), 'ipadfoo');
+        assert.deepStrictEqual((data.result.twitterAppIdiPhone), 'iphonefoo');
+        assert.deepStrictEqual((data.result.twitterAppNameGooglePlay), 'googlebar');
+        assert.deepStrictEqual((data.result.twitterAppNameiPad), 'ipadbar');
+        assert.deepStrictEqual((data.result.twitterAppNameiPhone), 'iphonebar');
+        assert.deepStrictEqual((data.result.twitterCard), 'foo');
+        assert.deepStrictEqual((data.result.twitterCreator), 'bar');
+        assert.deepStrictEqual((data.result.twitterDescription), 'the bar of foo');
+        assert.deepStrictEqual((data.result.twitterSite), '@foobar');
+        assert.deepStrictEqual((data.result.twitterTitle), 'the foo of bar');
+        assert.deepStrictEqual((data.result.twitterPlayer), [{
           url: 'https://www.bar.com',
           width: '1',
           height: '2',
         }]);
-        expect(data.result.twitterImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.twitterImage), [{
           url: 'https://www.foo.com/bar.jpg',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -547,16 +548,16 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogVideo).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogVideo), [{
           url: 'https://www.foo.com',
           width: '1',
           height: '2',
           type: 'text/bar',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -574,16 +575,16 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogVideo).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogVideo), [{
           url: 'http://www.foo.com',
           width: '1',
           height: '2',
           type: 'text/bar',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -603,16 +604,16 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogVideo).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogVideo), [{
           url: 'https://secure.example.com/movie.swf',
           width: '400',
           height: '300',
           type: 'application/x-shockwave-flash',
         }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -628,11 +629,11 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.jsonLD).to.be.eql([{ foo: 'bar' }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.jsonLD), [{ foo: 'bar' }]);
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -649,7 +650,7 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.jsonLD).to.be.eql([]);
+        assert.deepStrictEqual((data.result.jsonLD), []);
       });
   });
 
@@ -667,11 +668,11 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.jsonLD).to.be.eql([{ foo: '    bar    ' }]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.jsonLD), [{ foo: '    bar    ' }]);
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -689,11 +690,11 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.jsonLD).to.be.eql([]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.jsonLD), []);
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -726,11 +727,11 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.jsonLD).to.be.eql([]);
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.jsonLD), []);
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -762,7 +763,7 @@ describe('static check meta tags', function () {
       .reply(200, metaHTML);
 
     return ogs({ url: 'www.test.com', jsonLDOptions: { throwOnJSONParseError: true } }).catch((data) => {
-      expect(data.result.success).to.be.eql(false);
+      assert.deepStrictEqual((data.result.success), false);
     });
   });
 
@@ -789,27 +790,27 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogTitle).to.be.eql('【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
-        expect(data.result.ogDescription).to.be.eql('楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
-        expect(data.result.ogType).to.be.eql('website');
-        expect(data.result.ogSiteName).to.be.eql('楽天市場');
-        expect(data.result.twitterCard).to.be.eql('summary');
-        expect(data.result.twitterSite).to.be.eql('@RakutenJP');
-        expect(data.result.twitterTitle).to.be.eql('【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
-        expect(data.result.twitterDescription).to.be.eql('楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogTitle), '【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
+        assert.deepStrictEqual((data.result.ogDescription), '楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
+        assert.deepStrictEqual((data.result.ogType), 'website');
+        assert.deepStrictEqual((data.result.ogSiteName), '楽天市場');
+        assert.deepStrictEqual((data.result.twitterCard), 'summary');
+        assert.deepStrictEqual((data.result.twitterSite), '@RakutenJP');
+        assert.deepStrictEqual((data.result.twitterTitle), '【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
+        assert.deepStrictEqual((data.result.twitterDescription), '楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://web.archive.org/web/20170913045814im_/https://r.r10s.jp/com/img/home/top/ogp.png',
           type: 'png',
         }]);
-        expect(data.result.twitterImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.twitterImage), [{
           url: 'https://r.r10s.jp/com/img/home/top/ogp.png',
         }]);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.charset).to.be.eql('utf-8');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.charset), 'utf-8');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -837,27 +838,27 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogTitle).to.be.eql('【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
-        expect(data.result.ogDescription).to.be.eql('楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
-        expect(data.result.ogType).to.be.eql('website');
-        expect(data.result.ogSiteName).to.be.eql('楽天市場');
-        expect(data.result.twitterCard).to.be.eql('summary');
-        expect(data.result.twitterSite).to.be.eql('@RakutenJP');
-        expect(data.result.twitterTitle).to.be.eql('【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
-        expect(data.result.twitterDescription).to.be.eql('楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogTitle), '【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
+        assert.deepStrictEqual((data.result.ogDescription), '楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
+        assert.deepStrictEqual((data.result.ogType), 'website');
+        assert.deepStrictEqual((data.result.ogSiteName), '楽天市場');
+        assert.deepStrictEqual((data.result.twitterCard), 'summary');
+        assert.deepStrictEqual((data.result.twitterSite), '@RakutenJP');
+        assert.deepStrictEqual((data.result.twitterTitle), '【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
+        assert.deepStrictEqual((data.result.twitterDescription), '楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://web.archive.org/web/20170913045814im_/https://r.r10s.jp/com/img/home/top/ogp.png',
           type: 'png',
         }]);
-        expect(data.result.twitterImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.twitterImage), [{
           url: 'https://r.r10s.jp/com/img/home/top/ogp.png',
         }]);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.charset).to.be.eql('sjis');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.charset), 'sjis');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 
@@ -885,27 +886,27 @@ describe('static check meta tags', function () {
 
     return ogs({ url: 'www.test.com' })
       .then(function (data) {
-        expect(data.result.success).to.be.eql(true);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.ogTitle).to.be.eql('【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
-        expect(data.result.ogDescription).to.be.eql('楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
-        expect(data.result.ogType).to.be.eql('website');
-        expect(data.result.ogSiteName).to.be.eql('楽天市場');
-        expect(data.result.twitterCard).to.be.eql('summary');
-        expect(data.result.twitterSite).to.be.eql('@RakutenJP');
-        expect(data.result.twitterTitle).to.be.eql('【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
-        expect(data.result.twitterDescription).to.be.eql('楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
-        expect(data.result.ogImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.success), true);
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.ogTitle), '【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
+        assert.deepStrictEqual((data.result.ogDescription), '楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
+        assert.deepStrictEqual((data.result.ogType), 'website');
+        assert.deepStrictEqual((data.result.ogSiteName), '楽天市場');
+        assert.deepStrictEqual((data.result.twitterCard), 'summary');
+        assert.deepStrictEqual((data.result.twitterSite), '@RakutenJP');
+        assert.deepStrictEqual((data.result.twitterTitle), '【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
+        assert.deepStrictEqual((data.result.twitterDescription), '楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
+        assert.deepStrictEqual((data.result.ogImage), [{
           url: 'https://web.archive.org/web/20170913045814im_/https://r.r10s.jp/com/img/home/top/ogp.png',
           type: 'png',
         }]);
-        expect(data.result.twitterImage).to.be.eql([{
+        assert.deepStrictEqual((data.result.twitterImage), [{
           url: 'https://r.r10s.jp/com/img/home/top/ogp.png',
         }]);
-        expect(data.result.requestUrl).to.be.eql('http://www.test.com');
-        expect(data.result.charset).to.be.eql('euc-jp');
-        expect(data.html).to.be.eql(metaHTML);
-        expect(data.response).to.be.a('response');
+        assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
+        assert.deepStrictEqual((data.result.charset), 'euc-jp');
+        assert.deepStrictEqual((data.html), metaHTML);
+        assert.ok(((data.response)) instanceof Response);
       });
   });
 });
