@@ -24,7 +24,7 @@
     "eslint": "eslint . --ext .js,.ts",
     "test:int": "node --require ts-node/register/transpile-only --test --test-concurrency=1 ./tests/integration/*.spec.ts",
     "test:unit": "nyc --reporter=html --reporter=text --exclude=tests/ node --require ts-node/register/transpile-only --test --test-concurrency=1 ./tests/unit/*.spec.ts",
-    "prepare": "npm run build",
+    "prepare": "npm run build && npm run build:declaration",
     "test": "npm run test:unit && npm run test:int"
   },
   "engines": {
