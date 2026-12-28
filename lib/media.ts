@@ -222,7 +222,8 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     .sort(mediaSorterMusicSong);
 
   // remove old values since everything will live under the main property
-  fields.filter((item) => (item.multiple && /(ogImage|ogVideo|twitter|musicSong).*/.exec(item.fieldName)))
+  fields.filter((item) => (item.multiple
+    && /^(ogImage|ogVideo(?:Property|Width|Height|Type|SecureURL)$|twitter|musicSong)/.exec(item.fieldName)))
     .forEach((item) => {
       Reflect.deleteProperty(ogObject, item.fieldName);
     });

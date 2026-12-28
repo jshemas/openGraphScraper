@@ -1049,7 +1049,7 @@ describe('static', function () {
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.favicon), 'https://assets.entrepreneur.com/favicon.ico');
         assert.deepStrictEqual((result.ogSiteName), 'Entrepreneur');
-        assert.deepStrictEqual((result.articleAuthor), 'Matthew Humphries');
+        assert.deepStrictEqual((result.articleAuthor), ['Matthew Humphries']);
         assert.deepStrictEqual((result.ogTitle), 'Origami-Inspired Robot Gripper Could Pack Your Groceries');
         assert.deepStrictEqual((result.ogDescription), 'By taking inspiration from origami, this robot gripper can safely pick up and hold delicate objects while at the same time lift more than 100x its own weight.');
         assert.deepStrictEqual((result.ogUrl), 'https://www.entrepreneur.com/article/330171');
@@ -1323,7 +1323,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.favicon), 'https://i.forbesimg.com/48X48-F.png');
         assert.deepStrictEqual((result.author), 'Adam Hurly');
         assert.deepStrictEqual((result.articleSection), 'Shopping');
-        assert.deepStrictEqual((result.articleAuthor), 'Adam Hurly');
+        assert.deepStrictEqual((result.articleAuthor), ['Adam Hurly']);
         assert.deepStrictEqual((result.articlePublisher), 'https://www.facebook.com/forbes');
         assert.deepStrictEqual((result.ogTitle), 'The Best Men’s Colognes For Gifting');
         assert.deepStrictEqual((result.ogSiteName), 'Forbes');
@@ -1634,7 +1634,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterUrl), 'https://www.inc.com/brit-morse/reopening-workplace-help-employees-feel-safe-psychologically.html');
         assert.deepStrictEqual((result.articlePublishedTime), '2020-06-11 05:00:00');
         assert.deepStrictEqual((result.articleSection), 'Safeguards');
-        assert.deepStrictEqual((result.articleAuthor), 'Brit Morse');
+        assert.deepStrictEqual((result.articleAuthor), ['Brit Morse']);
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://www.incimages.com/uploaded_files/image/1024x576/GettyImages-1223427650_430893.jpg',
           type: 'jpg',
@@ -1945,7 +1945,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogDescription), "The Dow Jones industrial average sank more than 1,800 points and the Standard & Poor's 500 dropped 5.9% in its worst day since mid-March, when stocks had a number of harrowing falls as the virus lockdowns began.");
         assert.deepStrictEqual((result.ogSiteName), 'Los Angeles Times');
         assert.deepStrictEqual((result.ogType), 'article');
-        assert.deepStrictEqual((result.articleAuthor), 'https://www.latimes.com/people/associated-press');
+        assert.deepStrictEqual((result.articleAuthor), ['https://www.latimes.com/people/associated-press']);
         assert.deepStrictEqual((result.articlePublishedTime), '2020-06-11T14:26:01.674');
         assert.deepStrictEqual((result.articleSection), 'Business');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
@@ -2290,7 +2290,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogDescription), 'How the automotive industry bankrolled robotics development');
         assert.deepStrictEqual((result.twitterDescription), 'How the automotive industry bankrolled robotics development');
         assert.deepStrictEqual((result.ogUrl), 'https://medium.com/mobility-insights/a-brief-history-of-robotics-105fc835a170');
-        assert.deepStrictEqual((result.articleAuthor), 'https://medium.com/@christiansaur');
+        assert.deepStrictEqual((result.articleAuthor), ['https://medium.com/@christiansaur']);
         assert.deepStrictEqual((result.author), 'Christian Saur');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://miro.medium.com/freeze/max/480/1*11wZiPlVMyZkQhkFlv3GpQ.gif',
@@ -2958,6 +2958,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogTitle), '8 TED Talks to form better habits');
         assert.deepStrictEqual((result.ogDescription), "There's never a bad time to start a good habit. Let these talks set the framework for a healthier, happier life.");
         assert.deepStrictEqual((result.ogType), 'video.other');
+        assert.deepStrictEqual((result.ogVideoTag), ['happiness', 'health', 'life', 'personal growth', 'psychology']);
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterSite), '@tedtalks');
         assert.deepStrictEqual((result.twitterAppIdiPhone), '376183339');
@@ -3002,6 +3003,7 @@ describe('static', function () {
             'ogTitle',
             'ogType',
             'ogUrl',
+            'ogVideoTag',
             'requestUrl',
             'success',
             'charset',
@@ -3035,7 +3037,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.articlePublisher), 'ThinkGeek');
         assert.deepStrictEqual((result.ogDescription), 'Whether you perform with them or just break out the occasional flourish in a friendly poker game, Citizen Playing Cards will impress people with their elegance. The tuck case features a combination of gold foil, hot stamping, and bronze foil.');
         assert.deepStrictEqual((result.ogUrl), 'http://www.thinkgeek.com/product/jjip/?cpg=fbl_jjip');
-        assert.deepStrictEqual((result.articleAuthor), 'ThinkGeek');
+        assert.deepStrictEqual((result.articleAuthor), ['ThinkGeek']);
         assert.deepStrictEqual((result.twitterSite), '@thinkgeek');
         assert.deepStrictEqual((result.twitterCreator), '@thinkgeek');
         assert.deepStrictEqual((result.twitterTitle), 'Citizen Playing Cards');

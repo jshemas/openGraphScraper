@@ -146,7 +146,7 @@ describe('static check meta tags', function () {
       .then(function (data) {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
-        assert.deepStrictEqual((data.result.articleAuthor), 'foo');
+        assert.deepStrictEqual((data.result.articleAuthor), ['foo']);
         assert.deepStrictEqual((data.result.articleExpirationTime), '2000-01-03');
         assert.deepStrictEqual((data.result.articleModifiedTime), '2000-01-02');
         assert.deepStrictEqual((data.result.articlePublishedTime), '2000-01-01');
@@ -156,6 +156,27 @@ describe('static check meta tags', function () {
         assert.deepStrictEqual((data.html), metaHTML);
         assert.ok(((data.response)) instanceof Response);
       });
+  });
+
+  it('exposes repeated metadata and actor details through the public API', async function () {
+    const { result } = await ogs({
+      html: `
+        <meta property="article:author" content="Ada">
+        <meta property="article:author" content="Grace">
+        <meta property="og:video:actor" content="First actor">
+        <meta property="og:video:actor:role" content="First role">
+        <meta property="og:video:actor" content="Second actor">
+        <meta property="og:video:actor:role" content="Second role">
+      `,
+    });
+
+    assert.deepStrictEqual(result.articleAuthor, ['Ada', 'Grace']);
+    assert.deepStrictEqual(result.ogVideoActor, ['First actor', 'Second actor']);
+    assert.strictEqual(result.ogVideoActorRole, 'First role');
+    assert.deepStrictEqual(result.ogVideoActorDetails, [
+      { url: 'First actor', role: 'First role' },
+      { url: 'Second actor', role: 'Second role' },
+    ]);
   });
 
   it('audio', function () {
@@ -241,7 +262,7 @@ describe('static check meta tags', function () {
           'http://open.spotify.com/artist/1dfeR4HaWDbWqFHLkxsg1d',
           'http://open.spotify.com/artist/0oSGxfWSnnOXhD2fKuz2Gy'
         ]);
-        assert.deepStrictEqual((data.result.musicAlbum), 'http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa');
+        assert.deepStrictEqual((data.result.musicAlbum), ['http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa']);
         assert.deepStrictEqual((data.result.musicAlbumTrack), '2');
         assert.deepStrictEqual((data.result.musicDuration), '236');
         assert.deepStrictEqual((data.html), metaHTML);

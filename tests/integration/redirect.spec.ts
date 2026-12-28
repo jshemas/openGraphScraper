@@ -104,7 +104,7 @@ describe('redirect', function () {
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.ogTitle), '3 Stocks Like Apple Was 10 Years Ago: Tesla, Nvidia And Alibaba');
         assert.deepStrictEqual((result.ogSiteName), 'Forbes');
-        assert.deepStrictEqual((result.articleAuthor), 'Ken Kam');
+        assert.deepStrictEqual((result.articleAuthor), ['Ken Kam']);
         assert.deepStrictEqual((result.articleSection), 'Markets');
         assert.deepStrictEqual((result.author), 'Ken Kam');
         assert.deepStrictEqual((result.ogType), 'article');

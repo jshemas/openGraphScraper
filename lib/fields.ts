@@ -184,8 +184,13 @@ const fields: Fields = [
     fieldName: 'ogEpisode',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'og:video:actor',
+    fieldName: 'ogVideoActor',
+  },
+  {
+    multiple: true,
+    property: 'video:actor',
     fieldName: 'ogVideoActor',
   },
   {
@@ -195,17 +200,37 @@ const fields: Fields = [
   },
   {
     multiple: false,
+    property: 'video:actor:id',
+    fieldName: 'ogVideoActorId',
+  },
+  {
+    multiple: false,
     property: 'og:video:actor:role',
     fieldName: 'ogVideoActorRole',
   },
   {
     multiple: false,
+    property: 'video:actor:role',
+    fieldName: 'ogVideoActorRole',
+  },
+  {
+    multiple: true,
     property: 'og:video:director',
     fieldName: 'ogVideoDirector',
   },
   {
-    multiple: false,
+    multiple: true,
+    property: 'video:director',
+    fieldName: 'ogVideoDirector',
+  },
+  {
+    multiple: true,
     property: 'og:video:writer',
+    fieldName: 'ogVideoWriter',
+  },
+  {
+    multiple: true,
+    property: 'video:writer',
     fieldName: 'ogVideoWriter',
   },
   {
@@ -219,8 +244,13 @@ const fields: Fields = [
     fieldName: 'ogVideoReleaseDate',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'og:video:Tag',
+    fieldName: 'ogVideoTag',
+  },
+  {
+    multiple: true,
+    property: 'video:tag',
     fieldName: 'ogVideoTag',
   },
   {
@@ -444,7 +474,7 @@ const fields: Fields = [
     fieldName: 'musicCreator',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'music:album',
     fieldName: 'musicAlbum',
   },
@@ -489,7 +519,7 @@ const fields: Fields = [
     fieldName: 'articleExpirationTime',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'article:author',
     fieldName: 'articleAuthor',
   },
@@ -549,7 +579,7 @@ const fields: Fields = [
     fieldName: 'booksBook',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'book:author',
     fieldName: 'bookAuthor',
   },
@@ -569,7 +599,7 @@ const fields: Fields = [
     fieldName: 'bookCanonicalName',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'book:tag',
     fieldName: 'bookTag',
   },

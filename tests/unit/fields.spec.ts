@@ -25,9 +25,6 @@ describe('meta field definitions', function () {
     assert.ok(fields.find((field) => field.property === 'twitter:card'
       && field.fieldName === 'twitterCard'
       && field.multiple === false));
-    assert.ok(fields.find((field) => field.property === 'article:author'
-      && field.fieldName === 'articleAuthor'
-      && field.multiple === false));
     assert.ok(fields.find((field) => field.property === 'al:ios:url'
       && field.fieldName === 'alIosUrl'
       && field.multiple === false));
@@ -46,5 +43,12 @@ describe('meta field definitions', function () {
     assert.ok(fields.find((field) => field.property === 'music:song:url'
       && field.fieldName === 'musicSongUrl'
       && field.multiple === true));
+    [
+      'article:author', 'article:tag', 'book:author', 'book:tag', 'music:album',
+      'video:actor', 'video:director', 'video:writer', 'video:tag',
+      'og:video:actor', 'og:video:director', 'og:video:writer', 'og:video:tag',
+    ].forEach((property) => {
+      assert.ok(fields.find((field) => field.property.toLowerCase() === property && field.multiple));
+    });
   });
 });

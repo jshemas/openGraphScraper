@@ -81,14 +81,29 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
             values[0] = content;
             ogObject[fieldName] = values;
           }
+        } else if (item.fieldName === 'ogVideoActorRole' || item.fieldName === 'ogVideoActorId') {
+          const actor = ogObject.ogVideoActorDetails?.at(-1);
+          if (actor) {
+            if (item.fieldName === 'ogVideoActorRole') actor.role ??= content;
+            else actor.id ??= content;
+          }
+          ogObject[item.fieldName] ??= content;
         } else if (
-          item.fieldName === 'articleTag'
+          item.fieldName === 'articleAuthor'
+          || item.fieldName === 'articleTag'
+          || item.fieldName === 'bookAuthor'
+          || item.fieldName === 'bookTag'
+          || item.fieldName === 'musicAlbum'
           || item.fieldName === 'musicMusician'
           || item.fieldName === 'musicSongDisc'
           || item.fieldName === 'musicSongProperty'
           || item.fieldName === 'musicSongTrack'
           || item.fieldName === 'musicSongUrl'
           || item.fieldName === 'ogLocaleAlternate'
+          || item.fieldName === 'ogVideoActor'
+          || item.fieldName === 'ogVideoDirector'
+          || item.fieldName === 'ogVideoTag'
+          || item.fieldName === 'ogVideoWriter'
           || item.fieldName === 'twitterImageAlt'
           || item.fieldName === 'twitterImageHeight'
           || item.fieldName === 'twitterImageProperty'
@@ -103,6 +118,9 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
             ogObject[item.fieldName] = [content];
           } else {
             ogObject[item.fieldName]?.push(content);
+          }
+          if (item.fieldName === 'ogVideoActor') {
+            (ogObject.ogVideoActorDetails ??= []).push({ url: content });
           }
         } else if (!Object.prototype.hasOwnProperty.call(ogObject, item.fieldName)) {
           Object.assign(ogObject, { [item.fieldName]: content });

@@ -303,7 +303,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((error), false);
           assert.deepStrictEqual((result.author), 'Okezone');
           assert.deepStrictEqual((result.favicon), 'https://cdn.okezone.com/underwood/revamp/2017/home/img/favicon/favicon-196x196.png');
-          assert.deepStrictEqual((result.articleAuthor), 'https://www.facebook.com/OkezoneCom');
+          assert.deepStrictEqual((result.articleAuthor), ['https://www.facebook.com/OkezoneCom']);
           assert.deepStrictEqual((result.articlePublisher), 'https://www.facebook.com/OkezoneCom');
           assert.deepStrictEqual((result.ogType), 'article');
           assert.deepStrictEqual((result.ogSiteName), 'https://economy.okezone.com/');
@@ -686,7 +686,7 @@ describe('encoding', function () {
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterTitle), '직사각형의 넓이는 왜 가로×세로일까?');
         assert.deepStrictEqual((result.twitterDescription), '제목의 질문에 말문이 막혔다면 한 번 읽어보세요.');
-        assert.deepStrictEqual((result.articleAuthor), 'https://velog.io/@skynet/posts');
+        assert.deepStrictEqual((result.articleAuthor), ['https://velog.io/@skynet/posts']);
         assert.deepStrictEqual((result.articleModifiedTime), '2026-12-20T00:34:42.909Z');
         assert.deepStrictEqual((result.articlePublishedTime), '2024-07-14T14:02:06.490Z');
         assert.deepStrictEqual((result.articleTag), [ 'math' ]);

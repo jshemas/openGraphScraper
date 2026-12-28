@@ -74,6 +74,86 @@ describe('extract meta tags', function () {
     assert.deepStrictEqual(result.articleTag, ['first', 'second']);
   });
 
+  it('returns repeated values in order under their singular field names', function () {
+    const result = extractMetaTags(`
+      <meta property="article:author" content="">
+      <meta property="article:author" content="Ada">
+      <meta property="ARTICLE:AUTHOR" content="Grace">
+      <meta property="book:author" content="First author">
+      <meta property="book:author" content="Second author">
+      <meta property="book:tag" content="First tag">
+      <meta property="book:tag" content="Second tag">
+      <meta property="music:album" content="First album">
+      <meta property="music:album" content="Second album">
+      <meta property="video:director" content="First director">
+      <meta property="og:video:director" content="Second director">
+      <meta property="video:writer" content="First writer">
+      <meta property="og:video:writer" content="Second writer">
+      <meta property="video:tag" content="First video tag">
+      <meta property="og:video:tag" content="Second video tag">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.articleAuthor, ['Ada', 'Grace']);
+    assert.deepStrictEqual(result.bookAuthor, ['First author', 'Second author']);
+    assert.deepStrictEqual(result.bookTag, ['First tag', 'Second tag']);
+    assert.deepStrictEqual(result.musicAlbum, ['First album', 'Second album']);
+    assert.deepStrictEqual(result.ogVideoDirector, ['First director', 'Second director']);
+    assert.deepStrictEqual(result.ogVideoWriter, ['First writer', 'Second writer']);
+    assert.deepStrictEqual(result.ogVideoTag, ['First video tag', 'Second video tag']);
+    [
+      'articleAuthors', 'bookAuthors', 'bookTags', 'musicAlbums',
+      'ogVideoActors', 'ogVideoDirectors', 'ogVideoWriters', 'ogVideoTags',
+    ].forEach((field) => assert.strictEqual(Object.hasOwn(result, field), false));
+  });
+
+  it('returns arrays for single values and omits absent fields', function () {
+    const result = extractMetaTags(`
+      <meta property="article:author" content="Ada">
+      <meta property="article:tag" content="Article tag">
+      <meta property="book:author" content="Author">
+      <meta property="book:tag" content="Book tag">
+      <meta property="music:album" content="Album">
+      <meta property="video:actor" content="Actor">
+      <meta property="video:director" content="Director">
+      <meta property="video:writer" content="Writer">
+      <meta property="video:tag" content="Video tag">
+    `, {});
+
+    assert.deepStrictEqual(result.articleAuthor, ['Ada']);
+    assert.deepStrictEqual(result.articleTag, ['Article tag']);
+    assert.deepStrictEqual(result.bookAuthor, ['Author']);
+    assert.deepStrictEqual(result.bookTag, ['Book tag']);
+    assert.deepStrictEqual(result.musicAlbum, ['Album']);
+    assert.deepStrictEqual(result.ogVideoActor, ['Actor']);
+    assert.deepStrictEqual(result.ogVideoDirector, ['Director']);
+    assert.deepStrictEqual(result.ogVideoWriter, ['Writer']);
+    assert.deepStrictEqual(result.ogVideoTag, ['Video tag']);
+    assert.strictEqual(extractMetaTags('', {}).articleAuthor, undefined);
+  });
+
+  it('associates actor roles and ids with the preceding actor', function () {
+    const result = extractMetaTags(`
+      <meta property="og:video:actor:role" content="Orphan role">
+      <meta property="video:actor" content="Ada">
+      <meta property="video:actor:id" content="ada-id">
+      <meta property="video:actor:role" content="Captain">
+      <meta property="og:video:actor" content="Grace">
+      <meta property="og:video:actor" content="Lin">
+      <meta property="og:video:actor:role" content="Engineer">
+      <meta property="og:video:actor:role" content="Other role">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogVideoActor, ['Ada', 'Grace', 'Lin']);
+    assert.strictEqual(Object.hasOwn(result, 'ogVideoActors'), false);
+    assert.deepStrictEqual(result.ogVideoActorDetails, [
+      { url: 'Ada', id: 'ada-id', role: 'Captain' },
+      { url: 'Grace' },
+      { url: 'Lin', role: 'Engineer' },
+    ]);
+    assert.strictEqual(result.ogVideoActorId, 'ada-id');
+    assert.strictEqual(result.ogVideoActorRole, 'Orphan role');
+  });
+
   it('extracts single and multiple custom meta tags', function () {
     const result = extractMetaTags(`
       <html><head>

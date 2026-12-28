@@ -114,6 +114,11 @@ export interface MusicSongObject {
     track?: number | string;
     url: string;
 }
+export interface VideoActorObject {
+    url: string;
+    id?: string;
+    role?: string;
+}
 export interface OgObjectInternal {
     alAndroidAppName?: string;
     alAndroidClass?: string;
@@ -139,7 +144,7 @@ export interface OgObjectInternal {
     alWindowsUniversalAppName?: string;
     alWindowsUniversalUrl?: string;
     alWindowsUrl?: string;
-    articleAuthor?: string;
+    articleAuthor?: string[];
     articleExpirationTime?: string;
     articleModifiedDate?: string;
     articleModifiedTime?: string;
@@ -149,14 +154,14 @@ export interface OgObjectInternal {
     articleSection?: string;
     articleTag?: string[];
     author?: string;
-    bookAuthor?: string;
+    bookAuthor?: string[];
     bookCanonicalName?: string;
     bookIsbn?: string;
     bookReleaseDate?: string;
     booksBook?: string;
     booksRatingScale?: string;
     booksRatingValue?: string;
-    bookTag?: string;
+    bookTag?: string[];
     businessContactDataCountryName?: string;
     businessContactDataEmail?: string;
     businessContactDataFaxNumber?: string;
@@ -195,7 +200,7 @@ export interface OgObjectInternal {
     fbAppId?: string;
     jsonLD?: object[];
     modifiedTime?: string;
-    musicAlbum?: string;
+    musicAlbum?: string[];
     musicAlbumDisc?: string;
     musicAlbumTrack?: string;
     musicAlbumUrl?: string;
@@ -262,10 +267,11 @@ export interface OgObjectInternal {
     ogUpc?: string;
     ogUrl?: string;
     ogVideo?: VideoObject[];
-    ogVideoActor?: string;
+    ogVideoActor?: string[];
+    ogVideoActorDetails?: VideoActorObject[];
     ogVideoActorId?: string;
     ogVideoActorRole?: string;
-    ogVideoDirector?: string;
+    ogVideoDirector?: string[];
     ogVideoDuration?: string;
     ogVideoHeight?: string[];
     ogVideoOther?: string;
@@ -273,11 +279,11 @@ export interface OgObjectInternal {
     ogVideoReleaseDate?: string;
     ogVideoSecureURL?: string[];
     ogVideoSeries?: string;
-    ogVideoTag?: string;
+    ogVideoTag?: string[];
     ogVideoTvShow?: string;
     ogVideoType?: string[];
     ogVideoWidth?: string[];
-    ogVideoWriter?: string;
+    ogVideoWriter?: string[];
     ogWebsite?: string;
     placeLocationLatitude?: string;
     placeLocationLongitude?: string;

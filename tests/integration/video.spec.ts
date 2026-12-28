@@ -58,7 +58,15 @@ describe('video', function () {
         width: '1280',
         height: '720',
       }]);
-      assert.deepStrictEqual((result.ogVideoTag), 'rick astley');
+      assert.deepStrictEqual((result.ogVideoTag), [
+        'rick astley', 'Never Gonna Give You Up', 'nggyu', 'never gonna give you up lyrics',
+        'rick rolled', 'Rick Roll', 'rick astley official', 'rickrolled', 'Fortnite song',
+        'Fortnite event', 'Fortnite dance', 'fortnite never gonna give you up', 'rick roll',
+        'rickrolling', 'rick rolling', 'never gonna give you up', '80s music', 'rick astley new',
+        'animated video', 'rickroll', 'meme songs', 'never gonna give u up lyrics',
+        'Rick Astley 2022', 'never gonna let you down', 'animated', 'rick rolls 2022',
+        'never gonna give you up karaoke',
+      ]);
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/youtube.html');
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.success), true);
@@ -167,7 +175,14 @@ describe('video', function () {
         width: '1280',
         height: '720',
       }]);
-      assert.deepStrictEqual((result.ogVideoTag), 'force icse class 10');
+      assert.deepStrictEqual((result.ogVideoTag), [
+        'force icse class 10', 'force class 10 icse notes', 'force chapter class 10 icse notes',
+        'force chapter class 10 icse', 'force class 10', 'class 10 icse physics force',
+        'concise physics class 10 force', 'icse class 10 physics chapter 1', 'icse class 10 physics',
+        'icse', 'vedantu class 9 and 10', 'online classes', 'centre of gravity class 10',
+        'class 10', 'force class 10 in one shot', 'icse 10 one shot', 'free online education',
+        'best educator in india', 'physics', 'abhishek sir vedantu', 'force', 'class 10 force', 'vedantu',
+      ]);
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/youtube_2.html');
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.success), true);
