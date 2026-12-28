@@ -38,6 +38,8 @@ ogs(options)
 
 Each successful result has `success: true` in the `result` object. Failed requests reject the Promise with an `ErrorResult` that is an `Error` instance and has `error: true` and `result.success: false`.
 
+For built-in scalar metadata, the first non-empty value wins when tags are repeated. Custom scalar metadata uses the last non-empty value.
+
 ### Successful result
 
 ```javascript

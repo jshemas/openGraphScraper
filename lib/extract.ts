@@ -95,7 +95,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           } else {
             ogObject[item.fieldName]?.push(content);
           }
-        } else {
+        } else if (!Object.prototype.hasOwnProperty.call(ogObject, item.fieldName)) {
           Object.assign(ogObject, { [item.fieldName]: content });
         }
       }

@@ -1,4 +1,3 @@
-import { type Response as UndiciResponse } from 'undici';
 import type { OpenGraphScraperOptions } from './types';
 /**
  * performs the fetch request and formats the body for ogs
@@ -9,5 +8,5 @@ import type { OpenGraphScraperOptions } from './types';
  */
 export default function requestAndResultsFormatter(options: OpenGraphScraperOptions): Promise<{
     body: string;
-    response: UndiciResponse;
+    response: Response;
 }>;

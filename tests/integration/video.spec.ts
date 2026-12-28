@@ -57,7 +57,7 @@ describe('video', function () {
         width: '1280',
         height: '720',
       }]);
-      assert.deepStrictEqual((result.ogVideoTag), 'never gonna give you up karaoke');
+      assert.deepStrictEqual((result.ogVideoTag), 'rick astley');
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/youtube.html');
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.success), true);
@@ -165,7 +165,7 @@ describe('video', function () {
         width: '1280',
         height: '720',
       }]);
-      assert.deepStrictEqual((result.ogVideoTag), 'vedantu');
+      assert.deepStrictEqual((result.ogVideoTag), 'force icse class 10');
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/youtube_2.html');
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.success), true);

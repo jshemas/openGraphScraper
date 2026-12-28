@@ -332,7 +332,7 @@ describe('static check meta tags', function () {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
         assert.deepStrictEqual((data.result.ogTitle), 'on repeat');
-        assert.deepStrictEqual((data.result.ogType), 'metadata');
+        assert.deepStrictEqual((data.result.ogType), 'music.playlist');
         assert.deepStrictEqual((data.result.ogUrl), 'http://open.spotify.com/user/austinhaugen/playlist/1a8444uyNXVOpwtFdgakhv');
         assert.deepStrictEqual((data.result.ogImage), [{
           url: 'http://o.scdn.co/300/756df3afcb3d14cb362448b68ed2f5506479f313',

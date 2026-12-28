@@ -369,7 +369,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogDescription), "Madhu Kapur in her suit had sought various reliefs including recognition of the family's right to participate in the management of the bank");
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/businesstoday');
         assert.deepStrictEqual((result.charset), 'ASCII');
-        assert.deepStrictEqual((result.fbAppId), '23230437118');
+        assert.deepStrictEqual((result.fbAppId), '50576790299');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
@@ -410,7 +410,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.ogDate), 'June 04, 2020 1:32 pm');
         assert.deepStrictEqual((result.ogTitle), 'Undertaking Cyber Security Due Diligence in M&A Transactions');
-        assert.deepStrictEqual((result.ogDescription), '“Undertaking a detailed evaluation of all IT systems and network endpoints in the target enterprise will be vital for enabling the M&A team to identify how to effectively operationalise the');
+        assert.deepStrictEqual((result.ogDescription), "Robust cyber security due diligence ahead of M&A activity can save huge headaches down the line, notes Bitglass's CTO.");
         assert.deepStrictEqual((result.ogUrl), 'https://www.cbronline.com/opinion/cyber-security-due-diligence-in-mergers');
         assert.deepStrictEqual((result.ogSiteName), 'Computer Business Review');
         assert.deepStrictEqual((result.articleTag), ["acquisitions", "anurag kahol", "bitglass", "cyber security", "due diligence", "Homepage News List", "M&A", "Mergers", "Sidebar Editor's Pick"]);
@@ -992,7 +992,7 @@ describe('static', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/economictimes');
         assert.deepStrictEqual((result.charset), 'UTF-8');
-        assert.deepStrictEqual((result.fbAppId), '128738260476079');
+        assert.deepStrictEqual((result.fbAppId), '117787264903013');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
@@ -1796,11 +1796,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogUrl), 'https://jewishbusinessnews.com/2020/06/11/israeli-student-at-the-technion-develops-self-healing-artificial-electronic-skin/');
         assert.deepStrictEqual((result.ogSiteName), 'Jewish Business News');
         assert.deepStrictEqual((result.articleTag), ['Technion – Israel Institute of Technology']);
-        assert.deepStrictEqual((result.articleSection), 'World');
+        assert.deepStrictEqual((result.articleSection), 'Headline');
         assert.deepStrictEqual((result.ogDate), '2020-06-11T20:29:48+03:00');
-        assert.deepStrictEqual((result.articlePublishedTime), '2020-06-11T15:51:41+03:00');
-        assert.deepStrictEqual((result.articleModifiedTime), '2020-06-11T20:29:48+03:00');
-        assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
+        assert.deepStrictEqual((result.articlePublishedTime), '2020-06-11T12:51:41+03:00');
+        assert.deepStrictEqual((result.articleModifiedTime), '2020-06-11T17:29:48+03:00');
+        assert.deepStrictEqual((result.twitterCard), 'summary');
         assert.deepStrictEqual((result.twitterDescription), 'Technion doctoral Muhammad Khatib, inspired biological healing process of the human skin, decided to adapt his elastomer into an autonomous self-healing system.');
         assert.deepStrictEqual((result.twitterTitle), 'Israeli Student At The Technion Develops Self-Healing Artificial Electronic Skin - Jewish Business News');
         assert.deepStrictEqual((result.twitterSite), '@JewishBusinessNews');
@@ -3033,7 +3033,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterTitle), 'Citizen Playing Cards');
         assert.deepStrictEqual((result.twitterDescription), 'Whether you perform with them or just break out the occasional flourish in a friendly poker game, Citizen Playing Cards will impress people with their elegance. The tuck case features a combination of gold foil, hot stamping, and bronze foil.');
         assert.deepStrictEqual((result.twitterCard), 'product');
-        assert.deepStrictEqual((result.twitterUrl), 'http://www.thinkgeek.com/product/jjip');
+        assert.deepStrictEqual((result.twitterUrl), 'http://www.thinkgeek.com/product/jjip/?cpg=fbl_jjip');
         assert.deepStrictEqual((result.ogLocale), 'en');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'http://www.thinkgeek.com/images/products/zoom/jjip_citizen_playing_cards.jpg',

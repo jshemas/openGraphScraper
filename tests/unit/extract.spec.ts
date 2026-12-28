@@ -36,6 +36,44 @@ describe('extract meta tags', function () {
     assert.strictEqual(Object.hasOwn((result), 'author'), false);
   });
 
+  it('uses the first non-empty value for repeated scalar properties, regardless of case', function () {
+    const result = extractMetaTags(`
+      <html><head>
+        <meta property="og:title" content="">
+        <meta property="og:title" content="Preferred title">
+        <meta property="OG:TITLE" content="Secondary title">
+        <meta property="og:type" content="website">
+        <meta property="og:type" content="article">
+        <meta property="og:url" content="https://example.com/first">
+        <meta property="og:url" content="https://example.com/second">
+        <meta property="og:description" content="First description">
+        <meta property="og:description" content="Second description">
+        <meta name="twitter:title" content="First Twitter title">
+        <meta name="twitter:title" content="Second Twitter title">
+      </head></html>
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.strictEqual(result.ogTitle, 'Preferred title');
+    assert.strictEqual(result.ogType, 'website');
+    assert.strictEqual(result.ogUrl, 'https://example.com/first');
+    assert.strictEqual(result.ogDescription, 'First description');
+    assert.strictEqual(result.twitterTitle, 'First Twitter title');
+  });
+
+  it('preserves repeated array properties in document order', function () {
+    const result = extractMetaTags(`
+      <html><head>
+        <meta property="og:locale:alternate" content="fr_FR">
+        <meta property="OG:LOCALE:ALTERNATE" content="de_DE">
+        <meta property="article:tag" content="first">
+        <meta property="article:tag" content="second">
+      </head></html>
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogLocaleAlternate, ['fr_FR', 'de_DE']);
+    assert.deepStrictEqual(result.articleTag, ['first', 'second']);
+  });
+
   it('extracts single and multiple custom meta tags', function () {
     const result = extractMetaTags(`
       <html><head>
