@@ -26,6 +26,9 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
     image: { index: -1 },
     video: { index: -1 },
   };
+  let lastAlbumRoot: string | undefined;
+  let lastSongRoot: string | undefined;
+  let lastAlbumSongRoot: string | undefined;
 
   // find all of the open graph info in the meta tags
   $('meta').each((index, meta) => {
@@ -41,6 +44,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
     if (content === undefined || content === '') return;
     metaFields.forEach((item) => {
       if (property.toLowerCase() === item.property.toLowerCase()) {
+        const normalizedProperty = property.toLowerCase();
         const isImageRoot = item.fieldName === 'ogImageProperty' || item.fieldName === 'ogImageURL';
         const isVideoRoot = item.fieldName === 'ogVideoProperty';
         const isImageStructuredProperty = item.fieldName === 'ogImageAlt'
@@ -53,11 +57,53 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           || item.fieldName === 'ogVideoWidth'
           || item.fieldName === 'ogVideoSecureURL';
 
-        if (isImageRoot || isVideoRoot) {
+        if (normalizedProperty === 'music:album' || normalizedProperty === 'music:album:url') {
+          const albums = ogObject.musicAlbum ??= [];
+          const current = albums.at(-1);
+          if (current?.url !== content || lastAlbumRoot === normalizedProperty) {
+            albums.push({ url: content });
+            lastAlbumSongRoot = undefined;
+          }
+          lastAlbumRoot = normalizedProperty;
+        } else if (normalizedProperty === 'music:song' || normalizedProperty === 'music:song:url'
+          || normalizedProperty === 'music:album:song' || normalizedProperty === 'music:album:song:url') {
+          const nested = normalizedProperty.startsWith('music:album:');
+          const album = ogObject.musicAlbum?.at(-1);
+          if (!nested || album) {
+            const songs = nested && album ? (album.songs ??= []) : (ogObject.musicSong ??= []);
+            const lastRoot = nested ? lastAlbumSongRoot : lastSongRoot;
+            if (!songs.length || songs.at(-1)?.url !== content || lastRoot === normalizedProperty) {
+              songs.push({ url: content });
+            }
+            if (nested) lastAlbumSongRoot = normalizedProperty;
+            else lastSongRoot = normalizedProperty;
+          }
+        } else if (normalizedProperty.startsWith('music:album:song:')) {
+          const song = ogObject.musicAlbum?.at(-1)?.songs?.at(-1);
+          if (song) {
+            if (normalizedProperty === 'music:album:song:disc') song.disc = content;
+            else if (normalizedProperty === 'music:album:song:track') song.track = content;
+            else if (normalizedProperty === 'music:album:song:musician') (song.musician ??= []).push(content);
+          }
+        } else if (normalizedProperty.startsWith('music:song:')) {
+          const song = ogObject.musicSong?.at(-1);
+          if (song) {
+            if (normalizedProperty === 'music:song:disc') song.disc = content;
+            else if (normalizedProperty === 'music:song:track') song.track = content;
+            else if (normalizedProperty === 'music:song:musician') (song.musician ??= []).push(content);
+          }
+        } else if (normalizedProperty.startsWith('music:album:')) {
+          const album = ogObject.musicAlbum?.at(-1);
+          if (album) {
+            if (normalizedProperty === 'music:album:disc') album.disc = content;
+            else if (normalizedProperty === 'music:album:track') album.track = content;
+            else if (normalizedProperty === 'music:album:release_date') album.releaseDate = content;
+            else if (normalizedProperty === 'music:album:musician') (album.musician ??= []).push(content);
+          }
+        } else if (isImageRoot || isVideoRoot) {
           const root = mediaRoots[isImageRoot ? 'image' : 'video'];
           const fieldName = isImageRoot ? 'ogImageProperty' : 'ogVideoProperty';
           const values = ogObject[fieldName] ?? [];
-          const normalizedProperty = property.toLowerCase();
           const isAlias = root.lastProperty !== undefined
             && root.lastProperty !== normalizedProperty
             && values[root.index] === content;
@@ -93,12 +139,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           || item.fieldName === 'articleTag'
           || item.fieldName === 'bookAuthor'
           || item.fieldName === 'bookTag'
-          || item.fieldName === 'musicAlbum'
           || item.fieldName === 'musicMusician'
-          || item.fieldName === 'musicSongDisc'
-          || item.fieldName === 'musicSongProperty'
-          || item.fieldName === 'musicSongTrack'
-          || item.fieldName === 'musicSongUrl'
           || item.fieldName === 'ogLocaleAlternate'
           || item.fieldName === 'ogVideoActor'
           || item.fieldName === 'ogVideoDirector'

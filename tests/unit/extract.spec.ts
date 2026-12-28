@@ -96,7 +96,7 @@ describe('extract meta tags', function () {
     assert.deepStrictEqual(result.articleAuthor, ['Ada', 'Grace']);
     assert.deepStrictEqual(result.bookAuthor, ['First author', 'Second author']);
     assert.deepStrictEqual(result.bookTag, ['First tag', 'Second tag']);
-    assert.deepStrictEqual(result.musicAlbum, ['First album', 'Second album']);
+    assert.deepStrictEqual(result.musicAlbum, [{ url: 'First album' }, { url: 'Second album' }]);
     assert.deepStrictEqual(result.ogVideoDirector, ['First director', 'Second director']);
     assert.deepStrictEqual(result.ogVideoWriter, ['First writer', 'Second writer']);
     assert.deepStrictEqual(result.ogVideoTag, ['First video tag', 'Second video tag']);
@@ -123,12 +123,120 @@ describe('extract meta tags', function () {
     assert.deepStrictEqual(result.articleTag, ['Article tag']);
     assert.deepStrictEqual(result.bookAuthor, ['Author']);
     assert.deepStrictEqual(result.bookTag, ['Book tag']);
-    assert.deepStrictEqual(result.musicAlbum, ['Album']);
+    assert.deepStrictEqual(result.musicAlbum, [{ url: 'Album' }]);
     assert.deepStrictEqual(result.ogVideoActor, ['Actor']);
     assert.deepStrictEqual(result.ogVideoDirector, ['Director']);
     assert.deepStrictEqual(result.ogVideoWriter, ['Writer']);
     assert.deepStrictEqual(result.ogVideoTag, ['Video tag']);
     assert.strictEqual(extractMetaTags('', {}).articleAuthor, undefined);
+  });
+
+  it('groups song fields by root while preserving aliases and page musicians', function () {
+    const result = extractMetaTags(`
+      <meta property="music:song:track" content="orphan">
+      <meta property="music:song:musician" content="orphan">
+      <meta property="music:musician" content="Page artist 1">
+      <meta property="music:song" content="first">
+      <meta property="music:song:disc" content="1">
+      <meta property="og:title" content="Unrelated">
+      <meta property="music:song:url" content="first">
+      <meta property="music:song:musician" content="Song artist 1">
+      <meta property="music:song:musician" content="Song artist 2">
+      <meta property="music:song" content="second">
+      <meta property="music:musician" content="Page artist 2">
+      <meta property="music:song:track" content="2">
+      <meta property="music:song:url" content="third">
+      <meta property="music:song:disc" content="3">
+      <meta property="music:song" content="third">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.musicSong, [
+      { url: 'first', disc: '1', musician: ['Song artist 1', 'Song artist 2'] },
+      { url: 'second', track: '2' },
+      { url: 'third', disc: '3' },
+    ]);
+    assert.deepStrictEqual(result.musicMusician, ['Page artist 1', 'Page artist 2']);
+  });
+
+  it('associates disc and track values with each song root', function () {
+    const result = extractMetaTags(`
+      <meta property="music:song" content="first">
+      <meta property="music:song:track" content="1">
+      <meta property="music:song:disc" content="1">
+      <meta property="music:song" content="second">
+      <meta property="music:song:disc" content="2">
+      <meta property="music:song:track" content="2">
+      <meta property="music:song" content="third">
+      <meta property="music:song:track" content="3">
+      <meta property="music:song" content="fourth">
+      <meta property="music:song:disc" content="4">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.musicSong?.toSorted((a, b) => a.url.localeCompare(b.url)), [
+      { url: 'first', disc: '1', track: '1' },
+      { url: 'fourth', disc: '4' },
+      { url: 'second', disc: '2', track: '2' },
+      { url: 'third', track: '3' },
+    ]);
+  });
+
+  it('keeps album fields and explicitly nested songs separate from page songs', function () {
+    const result = extractMetaTags(`
+      <meta property="music:album:disc" content="orphan">
+      <meta property="music:album:song" content="orphan">
+      <meta property="music:album:song:track" content="orphan">
+      <meta property="music:album:musician" content="orphan">
+      <meta property="music:album:url" content="album 1">
+      <meta property="music:album:disc" content="1">
+      <meta property="music:song" content="page song">
+      <meta property="music:album" content="album 1">
+      <meta property="music:album:track" content="4">
+      <meta property="music:album:release_date" content="2020-01-01">
+      <meta property="music:album:musician" content="Album artist 1">
+      <meta property="music:album:musician" content="Album artist 2">
+      <meta property="music:album:song" content="nested 1">
+      <meta property="music:song:track" content="9">
+      <meta property="music:album:song:track" content="1">
+      <meta property="music:album:song:url" content="nested 1">
+      <meta property="music:album:song:musician" content="Nested artist">
+      <meta property="music:album" content="album 2">
+      <meta property="music:album:song:disc" content="orphan">
+      <meta property="music:album:song:url" content="nested 2">
+      <meta property="music:album:song:disc" content="2">
+      <meta property="music:album:song:track" content="3">
+      <meta property="music:release_date" content="2021-01-01">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.musicSong, [{ url: 'page song', track: '9' }]);
+    assert.deepStrictEqual(result.musicAlbum, [
+      {
+        url: 'album 1',
+        disc: '1',
+        track: '4',
+        releaseDate: '2020-01-01',
+        musician: ['Album artist 1', 'Album artist 2'],
+        songs: [{ url: 'nested 1', track: '1', musician: ['Nested artist'] }],
+      },
+      { url: 'album 2', songs: [{ url: 'nested 2', disc: '2', track: '3' }] },
+    ]);
+    assert.strictEqual(result.musicReleaseDate, '2021-01-01');
+    assert.strictEqual(Object.hasOwn(result, 'musicAlbumDisc'), false);
+    assert.strictEqual(Object.hasOwn(result, 'musicAlbumTrack'), false);
+    assert.strictEqual(Object.hasOwn(result, 'musicAlbumUrl'), false);
+  });
+
+  it('ignores orphan music fields without creating roots', function () {
+    const result = extractMetaTags(`
+      <meta property="music:song:disc" content="1">
+      <meta property="music:song:track" content="2">
+      <meta property="music:album:track" content="3">
+      <meta property="music:album:release_date" content="2020">
+      <meta property="music:album:song:url" content="orphan">
+      <meta property="music:album:song:musician" content="orphan">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.strictEqual(result.musicSong, undefined);
+    assert.strictEqual(result.musicAlbum, undefined);
   });
 
   it('associates actor roles and ids with the preceding actor', function () {

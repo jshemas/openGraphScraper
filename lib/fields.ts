@@ -450,6 +450,11 @@ const fields: Fields = [
   },
   {
     multiple: true,
+    property: 'music:song:musician',
+    fieldName: 'musicMusician',
+  },
+  {
+    multiple: true,
     property: 'music:musician',
     fieldName: 'musicMusician',
   },
@@ -492,6 +497,41 @@ const fields: Fields = [
     multiple: false,
     property: 'music:album:url',
     fieldName: 'musicAlbumUrl',
+  },
+  {
+    multiple: true,
+    property: 'music:album:musician',
+    fieldName: 'musicMusician',
+  },
+  {
+    multiple: false,
+    property: 'music:album:release_date',
+    fieldName: 'musicReleaseDate',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song',
+    fieldName: 'musicSongProperty',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:url',
+    fieldName: 'musicSongUrl',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:disc',
+    fieldName: 'musicSongDisc',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:track',
+    fieldName: 'musicSongTrack',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:musician',
+    fieldName: 'musicMusician',
   },
   {
     multiple: false,

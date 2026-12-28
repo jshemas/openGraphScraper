@@ -25,12 +25,6 @@ const mediaMapperTwitterPlayer = (item: MediaValues) => ({
   width: item[1],
 });
 
-const mediaMapperMusicSong = (item: MediaValues) => ({
-  disc: item[2],
-  track: item[1],
-  url: item[0],
-});
-
 const mediaMapper = (item: MediaValues) => ({
   height: item[2],
   type: item[3],
@@ -206,20 +200,16 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     .filter((value:TwitterPlayerObject, index:number) => index < 10)
     .sort(mediaSorter);
 
-  // sets music property/songTrack/songDisc to empty array if one these exists
-  if (ogObject.musicSongProperty ?? ogObject.musicSongTrack ?? ogObject.musicSongDisc ?? ogObject.musicSongUrl) {
-    ogObject.musicSongUrl = ogObject.musicSongUrl ?? [];
-    ogObject.musicSongProperty = ogObject.musicSongProperty ?? ogObject.musicSongUrl; // default to musicSongUrl
-    ogObject.musicSongTrack = ogObject.musicSongTrack ?? [];
-    ogObject.musicSongDisc = ogObject.musicSongDisc ?? [];
+  if (ogObject.musicSong) {
+    ogObject.musicSong = ogObject.musicSong.filter((song) => song.url !== '').slice(0, 10).sort(mediaSorterMusicSong);
+    if (!ogObject.musicSong.length) delete ogObject.musicSong;
   }
-
-  // format music songs and limit to 10
-  const musicSongs: MusicSongObject[] = zip(ogObject.musicSongProperty, ogObject.musicSongTrack, ogObject.musicSongDisc)
-    .map(mediaMapperMusicSong)
-    .filter((value:MusicSongObject) => value.url !== '')
-    .filter((value:MusicSongObject, index:number) => index < 10)
-    .sort(mediaSorterMusicSong);
+  ogObject.musicAlbum?.forEach((album) => {
+    if (album.songs) {
+      album.songs = album.songs.filter((song) => song.url !== '').slice(0, 10).sort(mediaSorterMusicSong);
+      if (!album.songs.length) delete album.songs;
+    }
+  });
 
   // remove old values since everything will live under the main property
   fields.filter((item) => (item.multiple
@@ -232,7 +222,6 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   if (ogVideos.length) ogObject.ogVideo = ogVideos;
   if (twitterImages.length) ogObject.twitterImage = twitterImages;
   if (twitterPlayers.length) ogObject.twitterPlayer = twitterPlayers;
-  if (musicSongs.length) ogObject.musicSong = musicSongs;
 
   // removes any undefined values
   ogObject = removeNestedUndefinedValues(ogObject);

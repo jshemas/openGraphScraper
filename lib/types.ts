@@ -124,8 +124,18 @@ export interface VideoObject {
 
 export interface MusicSongObject {
   disc?: string;
+  musician?: string[];
   track?: number | string;
   url: string;
+}
+
+export interface MusicAlbumObject {
+  url?: string;
+  disc?: string;
+  track?: string;
+  releaseDate?: string;
+  musician?: string[];
+  songs?: MusicSongObject[];
 }
 
 export interface VideoActorObject {
@@ -215,7 +225,7 @@ export interface OgObjectInternal {
   fbAppId?: string;
   jsonLD?: object[];
   modifiedTime?: string;
-  musicAlbum?: string[];
+  musicAlbum?: MusicAlbumObject[];
   musicAlbumDisc?: string;
   musicAlbumTrack?: string;
   musicAlbumUrl?: string;
@@ -359,6 +369,9 @@ export interface OgObjectInternal {
 // Omit values from mediaMapperProperties
 export type OgObject = Omit<
 OgObjectInternal,
+'musicAlbumDisc' |
+'musicAlbumTrack' |
+'musicAlbumUrl' |
 'musicSongDisc' |
 'musicSongProperty' |
 'musicSongTrack' |

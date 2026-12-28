@@ -12,7 +12,7 @@ describe('media', function () {
       ogVideoProperty: urls,
       twitterImageProperty: urls,
       twitterPlayerProperty: urls,
-      musicSongProperty: urls,
+      musicSong: urls.map((url) => ({ url })),
     });
 
     assert.strictEqual((ogMedia.ogImage).length, 10);
@@ -20,6 +20,17 @@ describe('media', function () {
     assert.strictEqual((ogMedia.twitterImage).length, 10);
     assert.strictEqual((ogMedia.twitterPlayer).length, 10);
     assert.strictEqual((ogMedia.musicSong).length, 10);
+  });
+
+  it('limits each album song collection independently', function () {
+    const songs = Array.from({ length: 12 }, (_, index) => ({ url: `song-${index}` }));
+    const result = mediaSetup({
+      musicAlbum: [{ url: 'first', songs }, { url: 'second', songs }],
+    });
+
+    assert.strictEqual(result.musicAlbum?.[0].songs?.length, 10);
+    assert.strictEqual(result.musicAlbum?.[1].songs?.length, 10);
+    assert.strictEqual(result.musicAlbum?.[1].songs?.[9].url, 'song-9');
   });
 
   it('filters empty URLs without shifting adjacent structured fields', function () {
@@ -133,7 +144,7 @@ describe('media', function () {
       ogVideoWidth: ['640'],
       ogVideoHeight: ['360'],
       twitterImageSrc: ['https://test.com/twitter.png'],
-      musicSongUrl: ['https://test.com/song.mp3'],
+      musicSong: [{ url: 'https://test.com/song.mp3' }],
     });
 
     assert.deepStrictEqual((ogMedia.ogVideo), [{
@@ -150,7 +161,6 @@ describe('media', function () {
     }]);
     assert.strictEqual(Object.hasOwn((ogMedia), 'ogVideoSecureURL'), false);
     assert.strictEqual(Object.hasOwn((ogMedia), 'twitterImageSrc'), false);
-    assert.strictEqual(Object.hasOwn((ogMedia), 'musicSongUrl'), false);
   });
 
   it('has image with ogImageURL/ogImageProperty', function () {
@@ -331,49 +341,14 @@ describe('media', function () {
     assert.deepStrictEqual((ogMedia), {});
   });
 
-  it('has music:song', function () {
-    const ogMedia = mediaSetup({
-      musicSongProperty: ['http://test.com/songurl'],
-      musicSongTrack: ['1'],
-      musicSongDisc: ['1'],
-    });
-
-    assert.deepStrictEqual((ogMedia.musicSong), [{
-      url: 'http://test.com/songurl',
-      track: '1',
-      disc: '1',
-    }]);
-  });
-
-  it('has music:song but falls back to musicSongUrl', function () {
-    const ogMedia = mediaSetup({
-      musicSongUrl: ['http://test.com/songurlTwo'],
-      musicSongTrack: ['1'],
-      musicSongDisc: ['1'],
-    });
-
-    assert.deepStrictEqual((ogMedia.musicSong), [{
-      url: 'http://test.com/songurlTwo',
-      track: '1',
-      disc: '1',
-    }]);
-  });
-
-  it('has music:song but no track/disc', function () {
-    const ogMedia = mediaSetup({
-      musicSongProperty: ['http://test.com/songurl'],
-    });
-
-    assert.deepStrictEqual((ogMedia.musicSong), [{
-      url: 'http://test.com/songurl',
-    }]);
-  });
-
   it('has multiple music:songs', function () {
     const ogMedia = mediaSetup({
-      musicSongProperty: ['http://test.com/songurl', 'http://test.com/songurl3', 'http://test.com/songurl2', ''],
-      musicSongTrack: ['1', '2', '4', ''],
-      musicSongDisc: ['1', '2', '1', ''],
+      musicSong: [
+        { url: 'http://test.com/songurl', track: '1', disc: '1' },
+        { url: 'http://test.com/songurl3', track: '2', disc: '2' },
+        { url: 'http://test.com/songurl2', track: '4', disc: '1' },
+        { url: '' },
+      ],
     });
 
     assert.deepStrictEqual((ogMedia.musicSong), [{

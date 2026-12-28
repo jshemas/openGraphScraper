@@ -199,8 +199,10 @@ describe('spotify', function () {
       // expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon32.a19b4f5b.png');
       assert.deepStrictEqual((result.ogType), 'music.song');
       assert.deepStrictEqual((result.musicDuration), '196');
-      assert.deepStrictEqual((result.musicAlbum), ['https://open.spotify.com/album/4xM1pUHZp9HsuKNxyOQDR0']);
-      assert.deepStrictEqual((result.musicAlbumTrack), '4');
+      assert.deepStrictEqual((result.musicAlbum), [{
+        url: 'https://open.spotify.com/album/4xM1pUHZp9HsuKNxyOQDR0',
+        track: '4',
+      }]);
       assert.deepStrictEqual((result.musicMusician), ['https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x']);
       assert.deepStrictEqual((result.musicReleaseDate), '2016-06-10');
       assert.ok(typeof ((result.ogAudio)) === 'string' && Object.keys((result.ogAudio)).length > 0);
@@ -237,7 +239,6 @@ describe('spotify', function () {
           'alIosAppStoreId',
           'alIosUrl',
           'musicAlbum',
-          'musicAlbumTrack',
           'musicDuration',
           'musicMusician',
           'musicReleaseDate',

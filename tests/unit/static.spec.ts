@@ -262,8 +262,10 @@ describe('static check meta tags', function () {
           'http://open.spotify.com/artist/1dfeR4HaWDbWqFHLkxsg1d',
           'http://open.spotify.com/artist/0oSGxfWSnnOXhD2fKuz2Gy'
         ]);
-        assert.deepStrictEqual((data.result.musicAlbum), ['http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa']);
-        assert.deepStrictEqual((data.result.musicAlbumTrack), '2');
+        assert.deepStrictEqual((data.result.musicAlbum), [{
+          url: 'http://open.spotify.com/album/7rq68qYz66mNdPfidhIEFa',
+          track: '2',
+        }]);
         assert.deepStrictEqual((data.result.musicDuration), '236');
         assert.deepStrictEqual((data.html), metaHTML);
         assert.ok(((data.response)) instanceof Response);
