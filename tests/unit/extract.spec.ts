@@ -2,13 +2,97 @@ import assert from 'node:assert/strict';
 import { describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 
+import ogs from '../../index';
 import extractMetaTags from '../../lib/extract';
+import validatePayment from '../../lib/validatePayment';
 
 const sandbox = sinon.createSandbox();
 
 describe('extract meta tags', function () {
   afterEach(function () {
     sandbox.restore();
+  });
+
+  it('extracts all beta payment properties case-insensitively as strings', async function () {
+    const { result } = await ogs({
+      html: `
+        <meta property="payment:description" content="A payment">
+        <meta name="PAYMENT:CURRENCY" content="USD">
+        <meta property="Payment:Amount" content="12.50">
+        <meta property="payment:expires_at" content="2026-12-31T12:00:00Z">
+        <meta property="payment:status" content="PENDING">
+        <meta property="payment:id" content="abc123">
+        <meta property="payment:success_url" content="https://example.com/success">
+        <meta property="PAYMENT:AMOUNT" content="99">
+      `,
+      onlyGetOpenGraphInfo: true,
+    });
+
+    assert.deepStrictEqual(result, {
+      success: true,
+      paymentDescription: 'A payment',
+      paymentCurrency: 'USD',
+      paymentAmount: '12.50',
+      paymentExpiresAt: '2026-12-31T12:00:00Z',
+      paymentStatus: 'PENDING',
+      paymentId: 'abc123',
+      paymentSuccessUrl: 'https://example.com/success',
+    });
+    assert.deepStrictEqual(validatePayment(result), []);
+    assert.strictEqual(Object.hasOwn(ogs, 'validatePayment'), false);
+  });
+
+  it('omits missing payment fields and preserves invalid values', function () {
+    const result = extractMetaTags(`
+      <meta property="payment:currency" content="ZZZ">
+      <meta property="payment:amount" content="not a number">
+      <meta property="payment:status" content="unknown">
+      <meta property="payment:success_url" content="javascript:alert(1)">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result, {
+      success: true,
+      paymentCurrency: 'ZZZ',
+      paymentAmount: 'not a number',
+      paymentStatus: 'unknown',
+      paymentSuccessUrl: 'javascript:alert(1)',
+    });
+    const before = { ...result };
+    assert.deepStrictEqual(validatePayment(result), [
+      'paymentCurrency', 'paymentAmount', 'paymentStatus', 'paymentSuccessUrl',
+    ]);
+    assert.deepStrictEqual(result, before);
+    assert.deepStrictEqual(validatePayment(extractMetaTags('', {})), []);
+  });
+
+  it('validates payment codes, finite protocol floats, statuses and HTTP URLs', function () {
+    for (const currency of ['EUR', 'XAU', 'USN']) {
+      assert.deepStrictEqual(validatePayment({ paymentCurrency: currency }), []);
+    }
+    for (const currency of ['usd', 'ZZZ', 'US', ' USD']) {
+      assert.deepStrictEqual(validatePayment({ paymentCurrency: currency }), ['paymentCurrency']);
+    }
+    for (const amount of ['1.234', '-1.234', '1.2e3', '-1.2e3', '7E-10', '0']) {
+      assert.deepStrictEqual(validatePayment({ paymentAmount: amount }), []);
+    }
+    for (const amount of ['', 'NaN', 'Infinity', '1e9999', '1,234', '1.2.3', ' 1']) {
+      assert.deepStrictEqual(validatePayment({ paymentAmount: amount }), ['paymentAmount']);
+    }
+    for (const status of ['PENDING', 'PAID', 'FAILED', 'EXPIRED']) {
+      assert.deepStrictEqual(validatePayment({ paymentStatus: status }), []);
+    }
+    assert.deepStrictEqual(validatePayment({ paymentStatus: 'paid' }), ['paymentStatus']);
+    for (const url of [
+      'https://example.com/path', 'http://localhost:3000/', 'HTTPS://foo_bar.example./',
+    ]) {
+      assert.deepStrictEqual(validatePayment({ paymentSuccessUrl: url }), []);
+    }
+    for (const url of [
+      'https://', 'ftp://example.com', '/relative', '//example.com', 'example.com',
+      'http:example.com', 'https://example.com/with space', 'https://example.com:99999',
+    ]) {
+      assert.deepStrictEqual(validatePayment({ paymentSuccessUrl: url }), ['paymentSuccessUrl']);
+    }
   });
 
   it('matches meta names case-insensitively and ignores missing content', function () {

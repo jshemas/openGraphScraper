@@ -660,6 +660,41 @@ const fields: Fields = [
   },
   {
     multiple: false,
+    property: 'payment:description',
+    fieldName: 'paymentDescription',
+  },
+  {
+    multiple: false,
+    property: 'payment:currency',
+    fieldName: 'paymentCurrency',
+  },
+  {
+    multiple: false,
+    property: 'payment:amount',
+    fieldName: 'paymentAmount',
+  },
+  {
+    multiple: false,
+    property: 'payment:expires_at',
+    fieldName: 'paymentExpiresAt',
+  },
+  {
+    multiple: false,
+    property: 'payment:status',
+    fieldName: 'paymentStatus',
+  },
+  {
+    multiple: false,
+    property: 'payment:id',
+    fieldName: 'paymentId',
+  },
+  {
+    multiple: false,
+    property: 'payment:success_url',
+    fieldName: 'paymentSuccessUrl',
+  },
+  {
+    multiple: false,
     property: 'profile:first_name',
     fieldName: 'profileFirstName',
   },

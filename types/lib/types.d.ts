@@ -300,6 +300,13 @@ export interface OgObjectInternal {
     ogVideoWidth?: string[];
     ogVideoWriter?: string[];
     ogWebsite?: string;
+    paymentAmount?: string;
+    paymentCurrency?: string;
+    paymentDescription?: string;
+    paymentExpiresAt?: string;
+    paymentId?: string;
+    paymentStatus?: string;
+    paymentSuccessUrl?: string;
     placeLocationLatitude?: string;
     placeLocationLongitude?: string;
     profileFirstName?: string;
