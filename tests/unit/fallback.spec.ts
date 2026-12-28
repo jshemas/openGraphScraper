@@ -382,9 +382,11 @@ describe('fallback', function () {
       const $ = load('<html><body><audio src="foo.mp3"></body></html>');
       const ogObject = fallback({}, {}, $, '');
       assert.deepStrictEqual((ogObject.ogAudioURL), 'foo.mp3');
+      assert.deepStrictEqual(ogObject.ogAudio, [{ url: 'foo.mp3' }]);
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogAudio',
           'ogAudioURL',
         ].sort(),
       );;
@@ -395,9 +397,11 @@ describe('fallback', function () {
       const ogObject = fallback({}, {}, $, '');
       assert.deepStrictEqual((ogObject.ogAudioSecureURL), 'https://foo.mp3');
       assert.deepStrictEqual((ogObject.ogAudioType), 'mp3');
+      assert.deepStrictEqual(ogObject.ogAudio, [{ url: 'https://foo.mp3', secureUrl: 'https://foo.mp3', type: 'mp3' }]);
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogAudio',
           'ogAudioSecureURL',
           'ogAudioType',
         ].sort(),
@@ -409,9 +413,11 @@ describe('fallback', function () {
       const ogObject = fallback({}, {}, $, '');
       assert.deepStrictEqual((ogObject.ogAudioURL), 'foo.mp3');
       assert.deepStrictEqual((ogObject.ogAudioType), 'mp3');
+      assert.deepStrictEqual(ogObject.ogAudio, [{ url: 'foo.mp3', type: 'mp3' }]);
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogAudio',
           'ogAudioURL',
           'ogAudioType',
         ].sort(),
@@ -422,9 +428,11 @@ describe('fallback', function () {
       const $ = load('<html><body><audio><source src="https://foo.mp3"></audio></body></html>');
       const ogObject = fallback({}, {}, $, '');
       assert.deepStrictEqual((ogObject.ogAudioSecureURL), 'https://foo.mp3');
+      assert.deepStrictEqual(ogObject.ogAudio, [{ url: 'https://foo.mp3', secureUrl: 'https://foo.mp3' }]);
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogAudio',
           'ogAudioSecureURL',
         ].sort(),
       );;

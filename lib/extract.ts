@@ -29,6 +29,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
   let lastAlbumRoot: string | undefined;
   let lastSongRoot: string | undefined;
   let lastAlbumSongRoot: string | undefined;
+  let lastAudioRoot: string | undefined;
 
   // find all of the open graph info in the meta tags
   $('meta').each((index, meta) => {
@@ -57,7 +58,23 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           || item.fieldName === 'ogVideoWidth'
           || item.fieldName === 'ogVideoSecureURL';
 
-        if (normalizedProperty === 'music:album' || normalizedProperty === 'music:album:url') {
+        if (normalizedProperty === 'og:audio' || normalizedProperty === 'og:audio:url') {
+          const audio = ogObject.ogAudio ??= [];
+          if (audio.at(-1)?.url !== content || lastAudioRoot === normalizedProperty) {
+            audio.push({ url: content });
+          }
+          lastAudioRoot = normalizedProperty;
+          if (normalizedProperty === 'og:audio:url') ogObject.ogAudioURL ??= content;
+        } else if (normalizedProperty === 'og:audio:secure_url' || normalizedProperty === 'og:audio:type') {
+          const audio = ogObject.ogAudio?.at(-1);
+          if (normalizedProperty === 'og:audio:secure_url') {
+            if (audio) audio.secureUrl = content;
+            ogObject.ogAudioSecureURL ??= content;
+          } else {
+            if (audio) audio.type = content;
+            ogObject.ogAudioType ??= content;
+          }
+        } else if (normalizedProperty === 'music:album' || normalizedProperty === 'music:album:url') {
           const albums = ogObject.musicAlbum ??= [];
           const current = albums.at(-1);
           if (current?.url !== content || lastAlbumRoot === normalizedProperty) {
@@ -185,6 +202,10 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
       if (ogObject.customMetaTags && Object.keys(ogObject.customMetaTags).length === 0) delete ogObject.customMetaTags;
     }
   });
+
+  if (!ogObject.ogAudio && ogObject.ogAudioSecureURL) {
+    ogObject.ogAudio = [{ url: ogObject.ogAudioSecureURL, secureUrl: ogObject.ogAudioSecureURL }];
+  }
 
   // formats the multiple media values
   ogObject = mediaSetup(ogObject);

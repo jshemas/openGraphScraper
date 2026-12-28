@@ -205,7 +205,7 @@ describe('spotify', function () {
       }]);
       assert.deepStrictEqual((result.musicMusician), ['https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x']);
       assert.deepStrictEqual((result.musicReleaseDate), '2016-06-10');
-      assert.ok(typeof ((result.ogAudio)) === 'string' && Object.keys((result.ogAudio)).length > 0);
+      assert.ok(Array.isArray(result.ogAudio) && result.ogAudio.length > 0 && result.ogAudio[0].url);
       assert.deepStrictEqual((result.ogAudioType), 'audio/mpeg');
       assert.deepStrictEqual((result.twitterTitle), 'Famous');
       assert.deepStrictEqual((result.twitterSite), '@spotify');

@@ -390,6 +390,52 @@ describe('extract meta tags', function () {
     }]);
   });
 
+  it('groups audio metadata by root and deduplicates matching URL aliases', function () {
+    const result = extractMetaTags(`
+      <meta property="og:audio:secure_url" content="orphan secure">
+      <meta property="og:audio:type" content="orphan type">
+      <meta property="og:audio" content="first">
+      <meta property="og:audio:type" content="audio/first">
+      <meta property="og:audio:url" content="first">
+      <meta property="og:audio:secure_url" content="first secure">
+      <meta property="og:audio:url" content="second">
+      <meta property="og:audio:secure_url" content="second secure">
+      <meta property="og:audio" content="second">
+      <meta property="og:audio:type" content="audio/second">
+      <meta property="og:audio" content="second">
+      <meta property="og:audio" content="third">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogAudio, [
+      { url: 'first', type: 'audio/first', secureUrl: 'first secure' },
+      { url: 'second', secureUrl: 'second secure', type: 'audio/second' },
+      { url: 'second' },
+      { url: 'third' },
+    ]);
+  });
+
+  it('uses a secure-only audio URL as a fallback without orphaned type metadata', function () {
+    const result = extractMetaTags(`
+      <meta property="og:audio:type" content="audio/orphan">
+      <meta property="og:audio:secure_url" content="https://example.com/audio">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogAudio, [{
+      url: 'https://example.com/audio',
+      secureUrl: 'https://example.com/audio',
+    }]);
+    assert.strictEqual(extractMetaTags('<meta property="og:audio:type" content="audio/orphan">', {}).ogAudio, undefined);
+  });
+
+  it('does not replace audio metadata with an HTML audio fallback', function () {
+    const result = extractMetaTags(`
+      <meta property="og:audio" content="metadata">
+      <audio src="fallback" type="audio/fallback"></audio>
+    `, {});
+
+    assert.deepStrictEqual(result.ogAudio, [{ url: 'metadata' }]);
+  });
+
   it('skips fallbacks and JSON-LD when onlyGetOpenGraphInfo is true', function () {
     const result = extractMetaTags(`
       <html><head>

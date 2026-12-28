@@ -97,24 +97,30 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // audio fallback
-  if (!ogObject.ogAudioURL && !ogObject.ogAudioSecureURL && shouldFallback('audioUrl')) {
+  if (!ogObject.ogAudio && !ogObject.ogAudioURL && !ogObject.ogAudioSecureURL && shouldFallback('audioUrl')) {
     const audioElementValue: string = $('audio').attr('src') ?? '';
     const audioSourceElementValue: string = $('audio > source').attr('src') ?? '';
     if (doesElementExist('audio', 'src', $)) {
+      ogObject.ogAudio = [{ url: audioElementValue }];
       if (audioElementValue.startsWith('https')) {
         ogObject.ogAudioSecureURL = audioElementValue;
+        ogObject.ogAudio[0].secureUrl = audioElementValue;
       } else {
         ogObject.ogAudioURL = audioElementValue;
       }
       const audioElementTypeValue: string = $('audio').attr('type') ?? '';
+      if (audioElementTypeValue) ogObject.ogAudio[0].type = audioElementTypeValue;
       if (!ogObject.ogAudioType && doesElementExist('audio', 'type', $)) ogObject.ogAudioType = audioElementTypeValue;
     } else if (doesElementExist('audio > source', 'src', $)) {
+      ogObject.ogAudio = [{ url: audioSourceElementValue }];
       if (audioSourceElementValue.startsWith('https')) {
         ogObject.ogAudioSecureURL = audioSourceElementValue;
+        ogObject.ogAudio[0].secureUrl = audioSourceElementValue;
       } else {
         ogObject.ogAudioURL = audioSourceElementValue;
       }
       const audioSourceElementTypeValue: string = $('audio > source').attr('type') ?? '';
+      if (audioSourceElementTypeValue) ogObject.ogAudio[0].type = audioSourceElementTypeValue;
       if (!ogObject.ogAudioType && doesElementExist('audio > source', 'type', $)) ogObject.ogAudioType = audioSourceElementTypeValue;
     }
   }

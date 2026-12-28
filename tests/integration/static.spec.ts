@@ -307,6 +307,11 @@ describe('static', function () {
         }]);
         assert.deepStrictEqual((result.ogAudioSecureURL), 'https://assets.bwbx.io/s3/readings/QBS8ZSDWRGG71591924612662.mp3');
         assert.deepStrictEqual((result.ogAudioType), 'audio/mpeg');
+        assert.deepStrictEqual(result.ogAudio, [{
+          url: 'https://assets.bwbx.io/s3/readings/QBS8ZSDWRGG71591924612662.mp3',
+          secureUrl: 'https://assets.bwbx.io/s3/readings/QBS8ZSDWRGG71591924612662.mp3',
+          type: 'audio/mpeg',
+        }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/bloomberg');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
@@ -320,6 +325,7 @@ describe('static', function () {
             'alAndroidPackage',
             'alAndroidUrl',
             'ogDate',
+            'ogAudio',
             'ogAudioSecureURL',
             'ogAudioType',
             'ogDescription',

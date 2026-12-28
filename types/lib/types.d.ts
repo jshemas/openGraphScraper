@@ -109,6 +109,11 @@ export interface VideoObject {
     url: string;
     width?: number | string;
 }
+export interface AudioObject {
+    url: string;
+    secureUrl?: string;
+    type?: string;
+}
 export interface MusicSongObject {
     disc?: string;
     musician?: string[];
@@ -231,7 +236,7 @@ export interface OgObjectInternal {
     ogArticlePublisher?: string;
     ogArticleSection?: string;
     ogArticleTag?: string;
-    ogAudio?: string;
+    ogAudio?: AudioObject[];
     ogAudioSecureURL?: string;
     ogAudioType?: string;
     ogAudioURL?: string;

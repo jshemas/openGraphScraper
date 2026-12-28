@@ -114,7 +114,7 @@ describe('static check meta tags', function () {
       .then(function (data) {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
-        assert.deepStrictEqual((data.result.ogAudio), 'https://example.com/bond/theme.mp3');
+        assert.deepStrictEqual((data.result.ogAudio), [{ url: 'https://example.com/bond/theme.mp3' }]);
         assert.deepStrictEqual((data.result.ogDescription), 'Sean Connery found fame and fortune as the suave, sophisticated British agent, James Bond.');
         assert.deepStrictEqual((data.result.ogDeterminer), 'the');
         assert.deepStrictEqual((data.result.ogLocale), 'en_GB');
@@ -194,7 +194,7 @@ describe('static check meta tags', function () {
       .then(function (data) {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
-        assert.deepStrictEqual((data.result.ogAudio), 'http://foo.com');
+        assert.deepStrictEqual((data.result.ogAudio), [{ url: 'http://foo.com' }]);
         assert.deepStrictEqual((data.result.ogAudioSecureURL), 'https://foo.com');
         assert.deepStrictEqual((data.result.ogAudioType), 'audio/bar');
         assert.deepStrictEqual((data.html), metaHTML);
@@ -218,7 +218,11 @@ describe('static check meta tags', function () {
       .then(function (data) {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
-        assert.deepStrictEqual((data.result.ogAudio), 'http://example.com/sound.mp3');
+        assert.deepStrictEqual((data.result.ogAudio), [{
+          url: 'http://example.com/sound.mp3',
+          secureUrl: 'https://secure.example.com/sound.mp3',
+          type: 'audio/mpeg',
+        }]);
         assert.deepStrictEqual((data.result.ogAudioSecureURL), 'https://secure.example.com/sound.mp3');
         assert.deepStrictEqual((data.result.ogAudioType), 'audio/mpeg');
         assert.deepStrictEqual((data.html), metaHTML);
