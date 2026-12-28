@@ -154,6 +154,54 @@ describe('extract meta tags', function () {
     assert.strictEqual((result.ogImage), undefined);
   });
 
+  it('keeps secure URLs and structured properties with their image and video roots', function () {
+    const result = extractMetaTags(`
+      <meta property="og:image:url" content="http://example.com/one.jpg">
+      <meta property="og:image" content="http://example.com/one.jpg">
+      <meta property="og:image:width" content="100">
+      <meta property="og:image" content="http://example.com/two.jpg">
+      <meta property="og:image:secure_url" content="https://example.com/two.jpg">
+      <meta property="og:image:width" content="200">
+      <meta property="og:image:url" content="http://example.com/three.jpg">
+      <meta property="og:image:secure_url" content="https://example.com/three.jpg">
+      <meta property="og:video" content="http://example.com/one.mp4">
+      <meta property="og:video:url" content="http://example.com/one.mp4">
+      <meta property="og:video:width" content="100">
+      <meta property="og:video:url" content="http://example.com/two.mp4">
+      <meta property="og:video:secure_url" content="https://example.com/two.mp4">
+      <meta property="og:video:width" content="200">
+      <meta property="og:video" content="http://example.com/three.mp4">
+      <meta property="og:video:secure_url" content="https://example.com/three.mp4">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogImage, [
+      { url: 'http://example.com/two.jpg', secureUrl: 'https://example.com/two.jpg', width: '200' },
+      { url: 'http://example.com/one.jpg', width: '100' },
+      { url: 'http://example.com/three.jpg', secureUrl: 'https://example.com/three.jpg' },
+    ]);
+    assert.deepStrictEqual(result.ogVideo, [
+      { url: 'http://example.com/two.mp4', secureUrl: 'https://example.com/two.mp4', width: '200' },
+      { url: 'http://example.com/one.mp4', width: '100' },
+      { url: 'http://example.com/three.mp4', secureUrl: 'https://example.com/three.mp4' },
+    ]);
+  });
+
+  it('uses secure-only image and video URLs as both URL fields', function () {
+    const result = extractMetaTags(`
+      <meta property="og:image:secure_url" content="https://example.com/image.jpg">
+      <meta property="og:video:secure_url" content="https://example.com/video.mp4">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogImage, [{
+      url: 'https://example.com/image.jpg',
+      secureUrl: 'https://example.com/image.jpg',
+    }]);
+    assert.deepStrictEqual(result.ogVideo, [{
+      url: 'https://example.com/video.mp4',
+      secureUrl: 'https://example.com/video.mp4',
+    }]);
+  });
+
   it('skips fallbacks and JSON-LD when onlyGetOpenGraphInfo is true', function () {
     const result = extractMetaTags(`
       <html><head>

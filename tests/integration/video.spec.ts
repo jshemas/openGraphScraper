@@ -45,6 +45,7 @@ describe('video', function () {
       }]);
       assert.deepStrictEqual((result.ogVideo), [{
         url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        secureUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
         width: '1280',
         height: '720',
         type: 'text/html',
@@ -153,6 +154,7 @@ describe('video', function () {
       }]);
       assert.deepStrictEqual((result.ogVideo), [{
         url: 'https://www.youtube.com/embed/nFbKMg4E3JM',
+        secureUrl: 'https://www.youtube.com/embed/nFbKMg4E3JM',
         width: '1280',
         height: '720',
         type: 'text/html',

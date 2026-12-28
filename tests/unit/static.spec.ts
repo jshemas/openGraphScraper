@@ -374,7 +374,8 @@ describe('static check meta tags', function () {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
         assert.deepStrictEqual((data.result.ogImage), [{
-          url: 'https://foobar.png',
+          url: 'http://foobar.png',
+          secureUrl: 'https://foobar.png',
           width: '1',
           height: '2',
           type: 'image/png',
@@ -405,7 +406,8 @@ describe('static check meta tags', function () {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
         assert.deepStrictEqual((data.result.ogImage), [{
-          url: 'https://secure.example.com/ogp.jpg',
+          url: 'http://example.com/ogp.jpg',
+          secureUrl: 'https://secure.example.com/ogp.jpg',
           width: '400',
           height: '300',
           type: 'image/jpeg',
@@ -551,7 +553,8 @@ describe('static check meta tags', function () {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
         assert.deepStrictEqual((data.result.ogVideo), [{
-          url: 'https://www.foo.com',
+          url: 'http://www.foo.com',
+          secureUrl: 'https://www.foo.com',
           width: '1',
           height: '2',
           type: 'text/bar',
@@ -607,7 +610,8 @@ describe('static check meta tags', function () {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
         assert.deepStrictEqual((data.result.ogVideo), [{
-          url: 'https://secure.example.com/movie.swf',
+          url: 'http://example.com/movie.swf',
+          secureUrl: 'https://secure.example.com/movie.swf',
           width: '400',
           height: '300',
           type: 'application/x-shockwave-flash',

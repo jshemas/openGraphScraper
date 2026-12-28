@@ -288,6 +288,7 @@ describe('basic', function () {
         height: '720',
         type: 'image/webp',
         url: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp&region=us',
+        secureUrl: 'https://i.vimeocdn.com/video/659221704-68d52ff1744d1c12605d1743d3ea6b031937d002d9373e5f6111a6aef986f3e5-d?f=webp&region=us',
         width: '1280',
       }]);
       assert.deepStrictEqual((result.twitterImage), [{

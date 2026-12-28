@@ -7,7 +7,8 @@ import { unescapeScriptText } from './utils';
 
 import type { OgObjectInternal, OpenGraphScraperOptions } from './types';
 
-type OgImageStructuredField = 'ogImageAlt' | 'ogImageHeight' | 'ogImageType' | 'ogImageWidth';
+type OgMediaStructuredField = 'ogImageAlt' | 'ogImageHeight' | 'ogImageType' | 'ogImageWidth'
+  | 'ogImageSecureURL' | 'ogVideoHeight' | 'ogVideoType' | 'ogVideoWidth' | 'ogVideoSecureURL';
 
 /**
  * extract all of the meta tags needed for ogs
@@ -21,8 +22,10 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
   let ogObject: OgObjectInternal = { success: true };
   const $ = load(body);
   const metaFields = fields;
-  let ogImageRootIndex = -1;
-  let lastOgImageRootField: 'ogImageProperty' | 'ogImageURL' | undefined;
+  const mediaRoots: Record<'image' | 'video', { index: number; lastProperty?: string }> = {
+    image: { index: -1 },
+    video: { index: -1 },
+  };
 
   // find all of the open graph info in the meta tags
   $('meta').each((index, meta) => {
@@ -38,31 +41,45 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
     if (content === undefined || content === '') return;
     metaFields.forEach((item) => {
       if (property.toLowerCase() === item.property.toLowerCase()) {
-        if (item.fieldName === 'ogImageProperty' || item.fieldName === 'ogImageURL') {
-          const previousRootValues = lastOgImageRootField === 'ogImageProperty'
-            ? ogObject.ogImageProperty
-            : ogObject.ogImageURL;
-          const previousRootValue = previousRootValues?.[previousRootValues.length - 1];
-          const isAliasOfPreviousRoot = lastOgImageRootField !== undefined
-            && lastOgImageRootField !== item.fieldName
-            && previousRootValue === content;
-
-          if (!isAliasOfPreviousRoot) ogImageRootIndex += 1;
-          lastOgImageRootField = item.fieldName;
-        }
-
-        const isOgImageStructuredProperty = item.fieldName === 'ogImageAlt'
+        const isImageRoot = item.fieldName === 'ogImageProperty' || item.fieldName === 'ogImageURL';
+        const isVideoRoot = item.fieldName === 'ogVideoProperty';
+        const isImageStructuredProperty = item.fieldName === 'ogImageAlt'
           || item.fieldName === 'ogImageHeight'
           || item.fieldName === 'ogImageType'
-          || item.fieldName === 'ogImageWidth';
+          || item.fieldName === 'ogImageWidth'
+          || item.fieldName === 'ogImageSecureURL';
+        const isVideoStructuredProperty = item.fieldName === 'ogVideoHeight'
+          || item.fieldName === 'ogVideoType'
+          || item.fieldName === 'ogVideoWidth'
+          || item.fieldName === 'ogVideoSecureURL';
 
-        // Structured image properties are associated with the most recent image root.
-        if (isOgImageStructuredProperty) {
-          if (ogImageRootIndex >= 0) {
-            const fieldName = item.fieldName as OgImageStructuredField;
-            const imageValues = ogObject[fieldName] ?? [];
-            imageValues[ogImageRootIndex] = content;
-            ogObject[fieldName] = imageValues;
+        if (isImageRoot || isVideoRoot) {
+          const root = mediaRoots[isImageRoot ? 'image' : 'video'];
+          const fieldName = isImageRoot ? 'ogImageProperty' : 'ogVideoProperty';
+          const values = ogObject[fieldName] ?? [];
+          const normalizedProperty = property.toLowerCase();
+          const isAlias = root.lastProperty !== undefined
+            && root.lastProperty !== normalizedProperty
+            && values[root.index] === content;
+          if (!isAlias) {
+            root.index += 1;
+            values[root.index] = content;
+          }
+          root.lastProperty = normalizedProperty;
+          ogObject[fieldName] = values;
+        } else if (isImageStructuredProperty || isVideoStructuredProperty) {
+          const root = mediaRoots[isImageStructuredProperty ? 'image' : 'video'];
+          const fieldName = item.fieldName as OgMediaStructuredField;
+          const values = ogObject[fieldName] ?? [];
+          if (root.index >= 0) {
+            values[root.index] = content;
+            ogObject[fieldName] = values;
+          } else if (fieldName === 'ogImageSecureURL' || fieldName === 'ogVideoSecureURL') {
+            values.push(content);
+            ogObject[fieldName] = values;
+          } else if (isVideoStructuredProperty) {
+            values[0] = content;
+            ogObject[fieldName] = values;
           }
         } else if (
           item.fieldName === 'articleTag'
@@ -71,15 +88,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           || item.fieldName === 'musicSongProperty'
           || item.fieldName === 'musicSongTrack'
           || item.fieldName === 'musicSongUrl'
-          || item.fieldName === 'ogImageProperty'
-          || item.fieldName === 'ogImageSecureURL'
-          || item.fieldName === 'ogImageURL'
           || item.fieldName === 'ogLocaleAlternate'
-          || item.fieldName === 'ogVideoHeight'
-          || item.fieldName === 'ogVideoProperty'
-          || item.fieldName === 'ogVideoSecureURL'
-          || item.fieldName === 'ogVideoType'
-          || item.fieldName === 'ogVideoWidth'
           || item.fieldName === 'twitterImageAlt'
           || item.fieldName === 'twitterImageHeight'
           || item.fieldName === 'twitterImageProperty'

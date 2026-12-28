@@ -422,8 +422,12 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterTitle), 'Undertaking Cyber Security Due Diligence in M&A Transactions');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://www.cbronline.com/wp-content/uploads/2020/06/technology-4256272_1920.jpg',
+          secureUrl: 'https://www.cbronline.com/wp-content/uploads/2020/06/technology-4256272_1920.jpg',
           width: '1920',
           height: '1281',
+          type: 'jpg',
+        }, {
+          url: 'https://www.cbronline.com/wp-content/uploads/2020/06/technology-4256272_1920.jpg',
           type: 'jpg',
         }]);
         assert.deepStrictEqual((result.twitterImage), [{
@@ -1744,7 +1748,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.ogUrl), 'https://itunes.apple.com/us/app/pokemon-go/id1094591345?mt=8');
         assert.deepStrictEqual((result.ogImage), [{
-          url: 'https://is5-ssl.mzstatic.com/image/thumb/Purple71/v4/97/0a/71/970a71f1-9c94-cc61-c960-304191a8dc42/source/1200x630bf.jpg',
+          url: 'http://is5.mzstatic.com/image/thumb/Purple71/v4/97/0a/71/970a71f1-9c94-cc61-c960-304191a8dc42/source/1200x630bf.jpg',
+          secureUrl: 'https://is5-ssl.mzstatic.com/image/thumb/Purple71/v4/97/0a/71/970a71f1-9c94-cc61-c960-304191a8dc42/source/1200x630bf.jpg',
           width: '1200',
           height: '630',
           type: 'image/jpg',
@@ -1808,12 +1813,14 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterUrl), 'https://jewishbusinessnews.com/2020/06/11/israeli-student-at-the-technion-develops-self-healing-artificial-electronic-skin/');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://jewishbusinessnews.com/wp-content/uploads/2020/06/Technion-skin-like-material-the-heal-itself-e1591896385138.jpg',
+          secureUrl: 'https://jewishbusinessnews.com/wp-content/uploads/2020/06/Technion-skin-like-material-the-heal-itself-e1591896385138.jpg',
           width: '640',
           height: '628',
           type: 'jpg',
         }, {
           type: 'jpg',
           url: 'https://jewishbusinessnews.com/wp-content/uploads/2020/06/Technion-skin-like-material-the-heal-itself-e1591896385138.jpg',
+          secureUrl: 'https://jewishbusinessnews.com/wp-content/uploads/2020/06/Technion-skin-like-material-the-heal-itself-e1591896385138.jpg',
         }]);
         assert.deepStrictEqual((result.twitterImage), [{
           url: 'https://jewishbusinessnews.com/wp-content/uploads/2020/06/Technion-skin-like-material-the-heal-itself-e1591896385138.jpg',
@@ -2965,6 +2972,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogUrl), 'https://www.ted.com/playlists/321/talks_to_form_better_habits?utm_campaign=social&utm_medium=referral&utm_source=facebook.com&utm_content=playlist&utm_term=social-science');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://pi.tedcdn.com/r/pf.tedcdn.com/images/playlists/talks_to_form_better_habits_1200x627.jpg?c=1050%2C550&w=1050',
+          secureUrl: 'https://pi.tedcdn.com/r/pf.tedcdn.com/images/playlists/talks_to_form_better_habits_1200x627.jpg?c=1050%2C550&w=1050',
           width: '1050',
           height: '550',
           type: 'jpg',

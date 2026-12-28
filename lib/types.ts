@@ -106,6 +106,7 @@ export interface TwitterPlayerObject {
 
 export interface ImageObject {
   height?: number | string;
+  secureUrl?: string;
   type?: string;
   url: string;
   width?: number | string;
@@ -113,7 +114,9 @@ export interface ImageObject {
 }
 
 export interface VideoObject {
+  alt?: string;
   height?: number | string;
+  secureUrl?: string;
   type?: string;
   url: string;
   width?: number | string;

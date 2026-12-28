@@ -37,6 +37,7 @@ const mediaMapper = (item: MediaValues) => ({
   url: item[0],
   width: item[1],
   alt: item[4],
+  secureUrl: item[5],
 });
 
 const mediaSorter = (
@@ -101,11 +102,9 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageSecureURL = ogObject.ogImageSecureURL ?? [];
     ogObject.ogImageURL = ogObject.ogImageURL ?? [];
     ogObject.ogImageProperty = ogObject.ogImageProperty ?? [];
-    // set ogImageProperty to ogImageSecureURL if it exists
-    // eslint-disable-next-line max-len
-    ogObject.ogImageProperty = (ogObject.ogImageSecureURL.length !== 0) ? ogObject.ogImageSecureURL : ogObject.ogImageProperty;
     // fall back to ogImageURL if ogImageProperty isn't set
     ogObject.ogImageProperty = (ogObject.ogImageProperty.length !== 0) ? ogObject.ogImageProperty : ogObject.ogImageURL;
+    if (ogObject.ogImageProperty.length === 0) ogObject.ogImageProperty = ogObject.ogImageSecureURL;
     ogObject.ogImageWidth = ogObject.ogImageWidth ?? [];
     ogObject.ogImageHeight = ogObject.ogImageHeight ?? [];
     ogObject.ogImageType = ogObject.ogImageType ?? [];
@@ -119,6 +118,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageHeight,
     ogObject.ogImageType,
     ogObject.ogImageAlt,
+    ogObject.ogImageSecureURL,
   )
     .map(mediaMapper)
     .filter((value:ImageObject) => value.url !== '')
@@ -135,9 +135,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   ) {
     ogObject.ogVideoSecureURL = ogObject.ogVideoSecureURL ?? [];
     ogObject.ogVideoProperty = ogObject.ogVideoProperty ?? [];
-    // set ogVideoProperty to ogVideoSecureURL if it exists
-    // eslint-disable-next-line max-len
-    ogObject.ogVideoProperty = (ogObject.ogVideoSecureURL.length !== 0) ? ogObject.ogVideoSecureURL : ogObject.ogVideoProperty;
+    if (ogObject.ogVideoProperty.length === 0) ogObject.ogVideoProperty = ogObject.ogVideoSecureURL;
 
     ogObject.ogVideoWidth = ogObject.ogVideoWidth ?? [];
     ogObject.ogVideoHeight = ogObject.ogVideoHeight ?? [];
@@ -150,6 +148,8 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogVideoWidth,
     ogObject.ogVideoHeight,
     ogObject.ogVideoType,
+    undefined,
+    ogObject.ogVideoSecureURL,
   )
     .map(mediaMapper)
     .filter((value:VideoObject) => value.url !== '')

@@ -118,14 +118,15 @@ describe('media', function () {
     });
 
     assert.deepStrictEqual((ogMedia.ogImage), [{
-      url: 'https://test.com/logo.png',
+      url: 'http://test.com/logo.png',
+      secureUrl: 'https://test.com/logo.png',
       width: '300',
       height: '300',
       type: 'image/png',
     }]);
   });
 
-  it('prefers secure video URLs and removes raw media fields', function () {
+  it('preserves primary and secure video URLs and removes raw media fields', function () {
     const ogMedia = mediaSetup({
       ogVideoSecureURL: ['https://test.com/video.mp4'],
       ogVideoProperty: ['http://test.com/video.mp4'],
@@ -136,7 +137,8 @@ describe('media', function () {
     });
 
     assert.deepStrictEqual((ogMedia.ogVideo), [{
-      url: 'https://test.com/video.mp4',
+      url: 'http://test.com/video.mp4',
+      secureUrl: 'https://test.com/video.mp4',
       width: '640',
       height: '360',
     }]);

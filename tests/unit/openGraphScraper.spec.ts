@@ -323,7 +323,7 @@ describe('return ogs', function () {
         .then(function (data) {
           assert.deepStrictEqual((data.result.success), true);
           assert.deepStrictEqual((data.result.ogImage), [{
-            url: 'test1.png', type: 'png',
+            url: 'test1.png', secureUrl: 'test1.png', type: 'png',
           }]);
           assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
           assert.deepStrictEqual((data.html), secureUrlHTML);
