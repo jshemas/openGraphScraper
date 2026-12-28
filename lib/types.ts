@@ -302,6 +302,7 @@ export interface OgObjectInternal {
   ogVideoActorDetails?: VideoActorObject[];
   ogVideoActorId?: string;
   ogVideoActorRole?: string;
+  ogVideoAlt?: string[];
   ogVideoDirector?: string[];
   ogVideoDuration?: string;
   ogVideoHeight?: string[];
@@ -389,6 +390,7 @@ OgObjectInternal,
 'ogImageType' |
 'ogImageURL' |
 'ogImageWidth' |
+'ogVideoAlt' |
 'ogVideoHeight' |
 'ogVideoProperty' |
 'ogVideoSecureURL' |

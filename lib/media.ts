@@ -126,14 +126,15 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ?? ogObject.ogVideoWidth
     ?? ogObject.ogVideoHeight
     ?? ogObject.ogVideoType
+    ?? ogObject.ogVideoAlt
   ) {
     ogObject.ogVideoSecureURL = ogObject.ogVideoSecureURL ?? [];
     ogObject.ogVideoProperty = ogObject.ogVideoProperty ?? [];
-    if (ogObject.ogVideoProperty.length === 0) ogObject.ogVideoProperty = ogObject.ogVideoSecureURL;
 
     ogObject.ogVideoWidth = ogObject.ogVideoWidth ?? [];
     ogObject.ogVideoHeight = ogObject.ogVideoHeight ?? [];
     ogObject.ogVideoType = ogObject.ogVideoType ?? [];
+    ogObject.ogVideoAlt = ogObject.ogVideoAlt ?? [];
   }
 
   // format videos and limit to 10
@@ -142,7 +143,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogVideoWidth,
     ogObject.ogVideoHeight,
     ogObject.ogVideoType,
-    undefined,
+    ogObject.ogVideoAlt,
     ogObject.ogVideoSecureURL,
   )
     .map(mediaMapper)
@@ -213,7 +214,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
 
   // remove old values since everything will live under the main property
   fields.filter((item) => (item.multiple
-    && /^(ogImage|ogVideo(?:Property|Width|Height|Type|SecureURL)$|twitter|musicSong)/.exec(item.fieldName)))
+    && /^(ogImage|ogVideo(?:Property|Width|Height|Type|Alt|SecureURL)$|twitter|musicSong)/.exec(item.fieldName)))
     .forEach((item) => {
       Reflect.deleteProperty(ogObject, item.fieldName);
     });

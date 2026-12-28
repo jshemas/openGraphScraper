@@ -143,6 +143,7 @@ describe('media', function () {
       ogVideoProperty: ['http://test.com/video.mp4'],
       ogVideoWidth: ['640'],
       ogVideoHeight: ['360'],
+      ogVideoAlt: ['Video description'],
       twitterImageSrc: ['https://test.com/twitter.png'],
       musicSong: [{ url: 'https://test.com/song.mp3' }],
     });
@@ -152,6 +153,7 @@ describe('media', function () {
       secureUrl: 'https://test.com/video.mp4',
       width: '640',
       height: '360',
+      alt: 'Video description',
     }]);
     assert.deepStrictEqual((ogMedia.twitterImage), [{
       url: 'https://test.com/twitter.png',
@@ -160,6 +162,7 @@ describe('media', function () {
       url: 'https://test.com/song.mp3',
     }]);
     assert.strictEqual(Object.hasOwn((ogMedia), 'ogVideoSecureURL'), false);
+    assert.strictEqual(Object.hasOwn((ogMedia), 'ogVideoAlt'), false);
     assert.strictEqual(Object.hasOwn((ogMedia), 'twitterImageSrc'), false);
   });
 
@@ -333,6 +336,8 @@ describe('media', function () {
       ogVideoType: ['image/png'],
       ogVideoWidth: ['300'],
       ogVideoHeight: ['300'],
+      ogVideoSecureURL: ['https://test.com/video.mp4'],
+      ogVideoAlt: ['Orphan'],
       twitterPlayerStream: ['image/png'],
       twitterPlayerWidth: ['300'],
       twitterPlayerHeight: ['300'],

@@ -564,10 +564,11 @@ describe('static check meta tags', function () {
 
   it('video', function () {
     const metaHTML = `<html><head>
+      <meta property="og:video:url" content="http://www.foo.com">
       <meta property="og:video:height" content="2">
       <meta property="og:video:secure_url" content="https://www.foo.com">
       <meta property="og:video:type" content="text/bar">
-      <meta property="og:video:url" content="http://www.foo.com">
+      <meta property="og:video:alt" content="Video description">
       <meta property="og:video:width" content="1">
     </head></html>`;
 
@@ -585,6 +586,7 @@ describe('static check meta tags', function () {
           width: '1',
           height: '2',
           type: 'text/bar',
+          alt: 'Video description',
         }]);
         assert.deepStrictEqual((data.html), metaHTML);
         assert.ok(((data.response)) instanceof Response);
@@ -593,9 +595,9 @@ describe('static check meta tags', function () {
 
   it('video - non-secure', function () {
     const metaHTML = `<html><head>
+      <meta property="og:video:url" content="http://www.foo.com">
       <meta property="og:video:height" content="2">
       <meta property="og:video:type" content="text/bar">
-      <meta property="og:video:url" content="http://www.foo.com">
       <meta property="og:video:width" content="1">
     </head></html>`;
 

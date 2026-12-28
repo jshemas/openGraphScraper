@@ -374,20 +374,57 @@ describe('extract meta tags', function () {
     ]);
   });
 
-  it('uses secure-only image and video URLs as both URL fields', function () {
+  it('uses a secure-only image URL as both URL fields', function () {
     const result = extractMetaTags(`
       <meta property="og:image:secure_url" content="https://example.com/image.jpg">
-      <meta property="og:video:secure_url" content="https://example.com/video.mp4">
     `, { onlyGetOpenGraphInfo: true });
 
     assert.deepStrictEqual(result.ogImage, [{
       url: 'https://example.com/image.jpg',
       secureUrl: 'https://example.com/image.jpg',
     }]);
-    assert.deepStrictEqual(result.ogVideo, [{
-      url: 'https://example.com/video.mp4',
-      secureUrl: 'https://example.com/video.mp4',
-    }]);
+  });
+
+  it('groups video structured properties by root and deduplicates matching aliases', function () {
+    const result = extractMetaTags(`
+      <meta property="og:video:width" content="999">
+      <meta property="og:video:height" content="999">
+      <meta property="og:video:type" content="orphan">
+      <meta property="og:video:alt" content="orphan">
+      <meta property="og:video:secure_url" content="orphan">
+      <meta property="og:video" content="first">
+      <meta property="og:video:alt" content="First video">
+      <meta property="og:video:url" content="first">
+      <meta property="og:video:width" content="100">
+      <meta property="og:video:url" content="second">
+      <meta property="og:video:height" content="200">
+      <meta property="og:video:type" content="video/mp4">
+      <meta property="og:video:alt" content="Second video">
+      <meta property="og:video:secure_url" content="second secure">
+      <meta property="og:video" content="second">
+      <meta property="og:video" content="third">
+      <meta property="og:video:alt" content="Third video">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogVideo, [
+      { url: 'second', height: '200', type: 'video/mp4', alt: 'Second video', secureUrl: 'second secure' },
+      { url: 'first', width: '100', alt: 'First video' },
+      { url: 'third', alt: 'Third video' },
+    ]);
+    assert.strictEqual(Object.hasOwn(result, 'ogVideoAlt'), false);
+  });
+
+  it('ignores video structured properties without a root', function () {
+    const result = extractMetaTags(`
+      <meta property="og:video:width" content="640">
+      <meta property="og:video:height" content="360">
+      <meta property="og:video:type" content="video/mp4">
+      <meta property="og:video:alt" content="Orphan">
+      <meta property="og:video:secure_url" content="https://example.com/video.mp4">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.strictEqual(result.ogVideo, undefined);
+    assert.deepStrictEqual(result, { success: true });
   });
 
   it('groups audio metadata by root and deduplicates matching URL aliases', function () {

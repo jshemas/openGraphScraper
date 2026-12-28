@@ -40,7 +40,7 @@ Each successful result has `success: true` in the `result` object. Failed reques
 
 For built-in scalar metadata, the first non-empty value wins when tags are repeated. Custom scalar metadata uses the last non-empty value.
 
-For Open Graph images and videos, `url` contains the primary URL and `secureUrl` contains the optional secure alternative. If only a secure URL is present, it is returned in both fields. Earlier versions preferred the secure URL in `url`.
+For Open Graph images and videos, `url` contains the primary URL and `secureUrl` contains the optional secure alternative. Images with only a secure URL return it in both fields; videos require an `og:video` or `og:video:url` root. Video structured properties, including `alt`, apply to the preceding video root.
 
 ### Successful result
 

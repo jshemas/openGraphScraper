@@ -274,6 +274,11 @@ const fields: Fields = [
     fieldName: 'ogVideoType',
   },
   {
+    multiple: true,
+    property: 'og:video:alt',
+    fieldName: 'ogVideoAlt',
+  },
+  {
     multiple: false,
     property: 'og:video:tv_show',
     fieldName: 'ogVideoTvShow',

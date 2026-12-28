@@ -8,7 +8,7 @@ import { unescapeScriptText } from './utils';
 import type { OgObjectInternal, OpenGraphScraperOptions } from './types';
 
 type OgMediaStructuredField = 'ogImageAlt' | 'ogImageHeight' | 'ogImageType' | 'ogImageWidth'
-  | 'ogImageSecureURL' | 'ogVideoHeight' | 'ogVideoType' | 'ogVideoWidth' | 'ogVideoSecureURL';
+  | 'ogImageSecureURL' | 'ogVideoAlt' | 'ogVideoHeight' | 'ogVideoType' | 'ogVideoWidth' | 'ogVideoSecureURL';
 
 /**
  * extract all of the meta tags needed for ogs
@@ -53,7 +53,8 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           || item.fieldName === 'ogImageType'
           || item.fieldName === 'ogImageWidth'
           || item.fieldName === 'ogImageSecureURL';
-        const isVideoStructuredProperty = item.fieldName === 'ogVideoHeight'
+        const isVideoStructuredProperty = item.fieldName === 'ogVideoAlt'
+          || item.fieldName === 'ogVideoHeight'
           || item.fieldName === 'ogVideoType'
           || item.fieldName === 'ogVideoWidth'
           || item.fieldName === 'ogVideoSecureURL';
@@ -137,11 +138,8 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           if (root.index >= 0) {
             values[root.index] = content;
             ogObject[fieldName] = values;
-          } else if (fieldName === 'ogImageSecureURL' || fieldName === 'ogVideoSecureURL') {
+          } else if (fieldName === 'ogImageSecureURL') {
             values.push(content);
-            ogObject[fieldName] = values;
-          } else if (isVideoStructuredProperty) {
-            values[0] = content;
             ogObject[fieldName] = values;
           }
         } else if (item.fieldName === 'ogVideoActorRole' || item.fieldName === 'ogVideoActorId') {
