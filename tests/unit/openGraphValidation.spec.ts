@@ -30,6 +30,49 @@ describe('Open Graph literal validation', function () {
     }
   });
 
+  it('validates music disc and track numbers as positive 32-bit integers', function () {
+    for (const root of ['music:album', 'music:song', 'music:album:song']) {
+      for (const part of ['disc', 'track']) {
+        const property = `${root}:${part}`;
+        for (const value of ['1', '12', '+12', '001', '2147483647']) {
+          assert.equal(isValidOpenGraphProperty(property, value), true, `${property}: ${value}`);
+        }
+        for (const value of ['', '0', '-0', '-1', '1.5', '1.0', '1e2', '2147483648', '1\n']) {
+          assert.equal(isValidOpenGraphProperty(property, value), false, `${property}: ${JSON.stringify(value)}`);
+        }
+      }
+    }
+  });
+
+  it('filters invalid music numbers only in strict mode and preserves their associated roots', async function () {
+    const values = ['0', '-1', '1.5', '2147483648', '1', '12'];
+    const html = values.map((value, index) => `
+      <meta property="music:album" content="album-${index}">
+      <meta property="music:album:disc" content="${value}">
+      <meta property="music:album:track" content="${value}">
+      <meta property="music:album:song" content="nested-${index}">
+      <meta property="music:album:song:disc" content="${value}">
+      <meta property="music:album:song:track" content="${value}">
+      <meta property="music:song" content="song-${index}">
+      <meta property="music:song:disc" content="${value}">
+      <meta property="music:song:track" content="${value}">
+    `).join('');
+    const defaults = await ogs({ html, onlyGetOpenGraphInfo: true });
+    const disabled = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: false } });
+    const strict = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: true } });
+    assert.deepEqual(disabled.result, defaults.result);
+    for (const [result, isStrict] of [[defaults.result, false], [strict.result, true]] as const) {
+      assert.deepEqual(result.musicAlbum, values.map((value, index) => {
+        const numbers = !isStrict || index >= 4 ? { disc: value, track: value } : {};
+        return { url: `album-${index}`, ...numbers, songs: [{ url: `nested-${index}`, ...numbers }] };
+      }));
+      assert.deepEqual(result.musicSong?.toSorted((a, b) => a.url.localeCompare(b.url)), values.map((value, index) => ({
+        url: `song-${index}`,
+        ...(!isStrict || index >= 4 ? { disc: value, track: value } : {}),
+      })));
+    }
+  });
+
   it('filters invalid media dimensions only in strict mode without shifting them to other roots', async function () {
     const dimensions = ['0', '-1', '1.5', 'abc', '640'];
     const html = ['image', 'video'].flatMap((media) => dimensions.map((value, index) => `

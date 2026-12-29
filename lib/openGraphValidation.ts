@@ -85,6 +85,8 @@ const dateProperties = new Set([
 ]);
 const positiveIntegerProperties = new Set([
   'music:duration', 'video:duration', 'og:video:duration',
+  'music:album:disc', 'music:album:track', 'music:song:disc', 'music:song:track',
+  'music:album:song:disc', 'music:album:song:track',
   'og:image:width', 'og:image:height', 'og:video:width', 'og:video:height',
 ]);
 
