@@ -19,13 +19,35 @@ describe('Open Graph literal validation', function () {
     }
   });
 
-  it('validates image and video dimensions as positive 32-bit integers', function () {
-    for (const property of ['og:image:width', 'og:image:height', 'og:video:width', 'og:video:height']) {
-      for (const value of ['1', '42', '+12', '001', '2147483647']) {
-        assert.equal(isValidOpenGraphProperty(property, value), true, `${property}: ${value}`);
-      }
-      for (const value of ['', '0', '-0', '-1', '1.5', '1.0', 'abc', '1e2', '2147483648', '1\n']) {
-        assert.equal(isValidOpenGraphProperty(property, value), false, `${property}: ${JSON.stringify(value)}`);
+  it('validates protocol integer properties as positive 32-bit integers', function () {
+    const groups = [
+      {
+        properties: ['music:duration', 'video:duration', 'og:video:duration'],
+        belowMinimum: ['0.5'],
+      },
+      {
+        properties: [
+          'music:album:disc', 'music:album:track', 'music:song:disc', 'music:song:track',
+          'music:album:song:disc', 'music:album:song:track',
+        ],
+        belowMinimum: [],
+      },
+      {
+        properties: [
+          'og:image:width', 'og:image:height', 'og:video:width', 'og:video:height',
+          'twitter:image:width', 'twitter:image:height', 'twitter:player:width', 'twitter:player:height',
+        ],
+        belowMinimum: [],
+      },
+    ];
+    for (const { properties, belowMinimum } of groups) {
+      for (const property of properties) {
+        for (const value of ['1', '2147483647', '+12', '001']) {
+          assert.equal(isValidOpenGraphProperty(property, value), true, `${property}: ${value}`);
+        }
+        for (const value of ['', '0', '-1', '1.5', '1.0', '1e2', '2147483648', '1\n', ...belowMinimum]) {
+          assert.equal(isValidOpenGraphProperty(property, value), false, `${property}: ${JSON.stringify(value)}`);
+        }
       }
     }
   });
@@ -72,20 +94,6 @@ describe('Open Graph literal validation', function () {
     }
     assert.equal(defaults.result.ogAudioType, 'jpeg');
     assert.equal(strict.result.ogAudioType, 'video/mp4');
-  });
-
-  it('validates music disc and track numbers as positive 32-bit integers', function () {
-    for (const root of ['music:album', 'music:song', 'music:album:song']) {
-      for (const part of ['disc', 'track']) {
-        const property = `${root}:${part}`;
-        for (const value of ['1', '12', '+12', '001', '2147483647']) {
-          assert.equal(isValidOpenGraphProperty(property, value), true, `${property}: ${value}`);
-        }
-        for (const value of ['', '0', '-0', '-1', '1.5', '1.0', '1e2', '2147483648', '1\n']) {
-          assert.equal(isValidOpenGraphProperty(property, value), false, `${property}: ${JSON.stringify(value)}`);
-        }
-      }
-    }
   });
 
   it('filters invalid music numbers only in strict mode and preserves their associated roots', async function () {

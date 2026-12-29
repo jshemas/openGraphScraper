@@ -88,6 +88,7 @@ const positiveIntegerProperties = new Set([
   'music:album:disc', 'music:album:track', 'music:song:disc', 'music:song:track',
   'music:album:song:disc', 'music:album:song:track',
   'og:image:width', 'og:image:height', 'og:video:width', 'og:video:height',
+  'twitter:image:width', 'twitter:image:height', 'twitter:player:width', 'twitter:player:height',
 ]);
 const mediaTypeProperties = new Set(['og:image:type', 'og:video:type', 'og:audio:type']);
 
