@@ -2,13 +2,13 @@
 
 [![Node.js CI](https://github.com/jshemas/openGraphScraper/actions/workflows/node.js.yml/badge.svg?branch=master)](https://github.com/jshemas/openGraphScraper/actions/workflows/node.js.yml)
 
-A simple Node.js module with TypeScript declarations for scraping Open Graph, Twitter Card, and other metadata from a site.
+A Node.js library with TypeScript declarations for extracting Open Graph, Twitter Card, JSON-LD, and other metadata from web pages.
 
-Note: `open-graph-scraper` doesn't support browser usage at this time but you can use `open-graph-scraper-lite` if you already have the `HTML` and can't use Node's [Fetch API](https://nodejs.org/docs/latest/api/globals.html#fetch).
+Note: `open-graph-scraper` doesn't support browser usage at this time. Use `open-graph-scraper-lite` if you already have the HTML and are running outside Node.js.
 
 ## Installation
 
-Open Graph Scraper requires Node.js 22 or newer.
+Open Graph Scraper requires Node.js 22.19.0 or newer.
 
 ```bash
 npm install open-graph-scraper --save
@@ -18,21 +18,35 @@ npm install open-graph-scraper --save
 
 ```javascript
 const ogs = require('open-graph-scraper');
-const options = { url: 'http://ogp.me/' };
-ogs(options)
-  .then((data) => {
-    const { error, html, result, response } = data;
-    console.log('error:', error); // false for successful requests
+
+async function scrape() {
+  try {
+    const { html, result, response } = await ogs({ url: 'https://ogp.me/' });
     console.log('html:', html); // The HTML of the page
-    console.log('result:', result); // The Open Graph results
-    console.log('response:', response); // The response from the Fetch API
-  })
-  .catch((data) => {
-    const { error, result } = data;
-    console.log('error:', error); // true for failed requests
-    console.log('result:', result); // The error and request details
-  });
+    console.log('result:', result); // The extracted metadata
+    console.log('response:', response); // The Undici response
+  } catch (errorResult) {
+    console.log('error:', errorResult.error); // true for failed requests
+    console.log('result:', errorResult.result); // The error and request details
+  }
+}
+
+scrape();
 ```
+
+## How it works
+
+Open Graph Scraper validates the request URL, fetches the HTML, protects against SSRF and unsafe redirects, extracts metadata, and applies optional fallbacks.
+
+When a URL is supplied, the library:
+
+1. Validates and formats the URL.
+2. Blocks blacklisted hosts and private or otherwise non-public destinations.
+3. Fetches the page with a timeout and checks every redirect destination.
+4. Rejects non-text response types and bodies larger than 10 MiB.
+5. Extracts metadata and applies fallbacks unless they are disabled.
+
+HTML supplied with the `html` option is extracted locally and does not make an HTTP request.
 
 ## Results JSON
 
@@ -69,7 +83,7 @@ With fallback processing enabled (the default), `og:type` defaults to `website` 
       }
     ],
     charset: 'utf-8',
-    requestUrl: 'http://ogp.me/',
+    requestUrl: 'https://ogp.me/',
     success: true
   }
 }
@@ -97,20 +111,22 @@ With fallback processing enabled (the default), `og:type` defaults to `website` 
 |----------------------|-------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|----------|
 | url                  | URL of the site.                                                                                                                          |                                                                                     | Required unless `html` is used |
 | html                 | You can pass in an HTML string to scrape. `html` and `url` are mutually exclusive.                                                        |                                                                                     | Required unless `url` is used |
-| fetchOptions         | Options that are used by the Fetch API                                                                                                    | {}                                                                                  |          |
-| timeout              | Request timeout for Fetch (Default is 10 seconds)                                                                                         | 10                                                                                  |          |
+| fetchOptions         | Options used by Undici's Fetch API.                                                                                                      | {}                                                                                  |          |
+| timeout              | Request timeout in seconds.                                                                                                              | 10                                                                                  |          |
 | blacklist            | Pass in hostnames to block, including redirect destinations. Hostnames are normalized for case and internationalized domain names.       | []                                                                                  |          |
 | onlyGetOpenGraphInfo | Only fetch Open Graph info and don't use fallbacks. Use `true` to disable all fallbacks, or an array to disable fallbacks for specific properties: `image`, `title`, `description`, `locale`, `logo`, `url`, `favicon`, `audioUrl`, or `date`. | false                                                                               |          |
 | customMetaTags       | Here you can define custom meta tags you want to scrape.                                                                                  | []                                                                                  |          |
-| urlValidatorSettings | Overrides URL validation settings such as allowed protocols, host/TLD requirements, port requirements, fragments, query components, underscores, trailing dots, and length limits. | HTTP(S) protocols; host and TLD required; protocol not required; fragments and query components allowed |          |
+| urlValidatorSettings | URL validation settings including allowed protocols, host/TLD requirements, port requirements, fragments, query components, underscores, trailing dots, and length limits. Pass the complete `ValidatorSettings` object. | HTTP(S) protocols; host and TLD required; protocol not required; fragments and query components allowed |          |
 | jsonLDOptions        | Controls JSON-LD parse errors with `throwOnJSONParseError` and `logOnJSONParseError`.                                                     | `{ throwOnJSONParseError: false, logOnJSONParseError: false }`                        |          |
 | openGraphValidation  | Set `strict: true` to omit invalid supported Open Graph metadata literals.                                                                | `{ strict: false }`                                                                 |          |
 
-Note: `open-graph-scraper` uses the [Fetch API](https://nodejs.org/docs/latest/api/globals.html#fetch) for requests and most of [Fetch's options](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options) should work as `open-graph-scraper`'s `fetchOptions` options.
+Note: `open-graph-scraper` uses [Undici's Fetch API](https://github.com/nodejs/undici#undicifetch) for requests. Most Undici `RequestInit` options accepted through `fetchOptions` should work.
 
-Fetched response bodies are limited to 10 MiB, and responses with a non-text content type are rejected before the body is read.
+The default timeout is 10 seconds. Set `timeout` to the number of seconds to wait before aborting the request.
 
-For SSRF protection, requests are limited to HTTP(S) destinations whose resolved IP addresses are public. Redirect destinations are checked before they are requested. Redirect handling cannot be overridden, and custom Undici dispatchers supplied in `fetchOptions` or configured globally are ignored because they could bypass these protections.
+Fetched response bodies are limited to 10 MiB, and responses with a non-text content type are rejected before the body is read. HTML supplied directly with `html` is limited to 10,485,760 characters.
+
+For SSRF protection, requests are limited to HTTP(S) destinations whose resolved IP addresses are public. Redirect destinations are checked before they are requested and must also pass the blacklist and public-address checks. `fetchOptions.redirect` may be set to `follow`, `manual`, or `error`, but custom Undici dispatchers supplied in `fetchOptions` or configured globally are ignored because they could bypass these protections.
 
 ## Open Graph literal validation
 
@@ -162,7 +178,7 @@ const example: SuccessResult = {
 };
 
 // Import example
-const options = { url: 'http://ogp.me/' };
+const options = { url: 'https://ogp.me/' };
 ogs(options)
   .then((data) => {
     const { error, html, result, response } = data;
@@ -264,7 +280,7 @@ ogs({ url: 'https://www.wikipedia.org/', jsonLDOptions: { throwOnJSONParseError:
 
 ## Running the example app
 
-The `example` folder contains a simple Express app. From that directory, run `npm ci && npm run start` to start it. Once the app is running, open `http://localhost:3000/scraper?url=http://ogp.me/` in a web browser to test it. A `Dockerfile` is also included if you want to run the example app in a Docker container.
+The `example` folder contains a simple Express app. From that directory, run `npm ci && npm run start` to start it. Once the app is running, open `http://localhost:3000/scraper?url=https://ogp.me/` in a web browser to test it. A `Dockerfile` is also included if you want to run the example app in a Docker container.
 
 ## Support
 
