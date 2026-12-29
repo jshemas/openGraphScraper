@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import ogs from '../../index';
 import {
-  isBoolean, isDateTime, isEnum, isFloat, isInteger, isString, isURL,
+  isBoolean, isDateTime, isEnum, isFloat, isInteger, isString, isURL, isValidOpenGraphProperty,
 } from '../../lib/openGraphValidation';
 
 describe('Open Graph literal validation', function () {
@@ -63,6 +63,46 @@ describe('Open Graph literal validation', function () {
       for (const value of values) assert.equal(isEnum(value, values), true, value);
       assert.equal(isEnum('invalid', values), false);
     }
+  });
+
+  it('validates the full locale format for both locale properties', function () {
+    for (const property of ['og:locale', 'og:locale:alternate']) {
+      for (const value of ['en_US', 'fr_FR', 'eng_US', 'EN_us']) {
+        assert.equal(isValidOpenGraphProperty(property, value), true, `${property}: ${value}`);
+      }
+      for (const value of [
+        '', 'en', 'en_', '_US', 'e_US', 'engl_US', 'en_U', 'en_USA',
+        'en-US', 'en__US', 'en US', '1n_US', 'en_U1', ' en_US', 'en_US ',
+        'en_US_extra', 'en_US\n', 'en_US\r', 'en_US\u2028',
+      ]) {
+        assert.equal(isValidOpenGraphProperty(property, value), false, `${property}: ${JSON.stringify(value)}`);
+      }
+    }
+  });
+
+  it('filters invalid locales only in strict mode and retains valid alternatives', async function () {
+    const html = `
+      <meta property="og:locale" content="en-US">
+      <meta property="og:locale" content="en_US">
+      <meta property="og:locale:alternate" content="fr_FR">
+      <meta property="og:locale:alternate" content="en">
+      <meta property="og:locale:alternate" content="eng_US">
+    `;
+    const defaults = await ogs({ html, onlyGetOpenGraphInfo: true });
+    const disabled = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: false } });
+    assert.deepEqual(disabled.result, defaults.result);
+    assert.equal(defaults.result.ogLocale, 'en-US');
+    assert.deepEqual(defaults.result.ogLocaleAlternate, ['fr_FR', 'en', 'eng_US']);
+
+    const strict = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: true } });
+    assert.equal(strict.result.ogLocale, 'en_US');
+    assert.deepEqual(strict.result.ogLocaleAlternate, ['fr_FR', 'eng_US']);
+
+    const fallback = await ogs({
+      html: '<html lang="en"><head><meta property="og:locale" content="en-US"></head></html>',
+      openGraphValidation: { strict: true },
+    });
+    assert.equal(fallback.result.ogLocale, 'en');
   });
 
   it('validates every supported enum value during extraction', async function () {

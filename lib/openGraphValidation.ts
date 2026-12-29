@@ -88,6 +88,9 @@ export function isValidOpenGraphProperty(property: string, value: string): boole
   if (Object.hasOwn(enumValues, property)) return isEnum(value, enumValues[property]);
   if (urlProperties.has(property)) return isURL(value);
   if (dateProperties.has(property)) return isDateTime(value);
+  if (property === 'og:locale' || property === 'og:locale:alternate') {
+    return /^[A-Za-z]{2,3}_[A-Za-z]{2}(?![\s\S])/.test(value);
+  }
   if (durationProperties.has(property)) return isInteger(value) && Number(value) >= 1;
   if (property === 'payment:amount') return isFloat(value);
   return true;

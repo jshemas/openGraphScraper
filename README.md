@@ -113,12 +113,13 @@ By default metadata values are returned as strings without literal validation. O
 If a scalar has multiple tags, the first valid non-empty value is used. The empty `og:determiner`
 enum value is also accepted in strict mode.
 
-Strict validation covers `og:determiner`, `profile:gender`, `payment:status`, `payment:amount`,
+Strict validation covers `og:determiner`, `og:locale`, `og:locale:alternate`, `profile:gender`, `payment:status`, `payment:amount`,
 `payment:expires_at`, `payment:success_url`, `music:duration`, `video:duration` (and the
 `og:video:duration` alias), article published/modified/expiration times (including `og:article`
 aliases), music/book/video release dates (including the `music:album` and `og:video` aliases),
 and Open Graph image, video and audio root and secure URLs. Durations must be positive 32-bit
-integers. Built-in values also reject malformed Unicode and the escape character.
+integers. Locales must contain two or three ASCII letters, an underscore, and two ASCII letters
+(for example, `en_US`). Built-in values also reject malformed Unicode and the escape character.
 Custom metadata and non-Open-Graph fallbacks are not validated; disable fallbacks with
 `onlyGetOpenGraphInfo` to exclude them. Strict mode does not validate the types of other fields.
 
