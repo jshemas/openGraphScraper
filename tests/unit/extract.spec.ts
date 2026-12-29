@@ -554,6 +554,31 @@ describe('extract meta tags', function () {
       { url: 'second' },
       { url: 'third' },
     ]);
+    assert.strictEqual(result.ogAudioURL, 'first');
+    assert.strictEqual(result.ogAudioSecureURL, 'orphan secure');
+    assert.strictEqual(result.ogAudioType, 'orphan type');
+  });
+
+  it('reuses audio aliases only for the current root and retains repeated roots', function () {
+    const result = extractMetaTags(`
+      <meta property="og:audio:url" content="first">
+      <meta property="og:audio:type" content="audio/first">
+      <meta property="og:audio" content="first">
+      <meta property="og:audio" content="second">
+      <meta property="og:audio:url" content="first">
+      <meta property="og:audio:secure_url" content="first secure again">
+      <meta property="og:audio" content="first">
+      <meta property="og:audio:url" content="first">
+      <meta property="og:audio:url" content="first">
+      <meta property="og:audio:type" content="audio/repeated">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.deepStrictEqual(result.ogAudio, [
+      { url: 'first', type: 'audio/first' },
+      { url: 'second' },
+      { url: 'first', secureUrl: 'first secure again' },
+      { url: 'first', type: 'audio/repeated' },
+    ]);
   });
 
   it('uses a secure-only audio URL as a fallback without orphaned type metadata', function () {
@@ -566,6 +591,7 @@ describe('extract meta tags', function () {
       url: 'https://example.com/audio',
       secureUrl: 'https://example.com/audio',
     }]);
+    assert.strictEqual(result.ogAudioType, 'audio/orphan');
     assert.strictEqual(extractMetaTags('<meta property="og:audio:type" content="audio/orphan">', {}).ogAudio, undefined);
   });
 

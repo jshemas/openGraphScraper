@@ -222,10 +222,6 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
     }
   });
 
-  if (!ogObject.ogAudio && ogObject.ogAudioSecureURL) {
-    ogObject.ogAudio = [{ url: ogObject.ogAudioSecureURL, secureUrl: ogObject.ogAudioSecureURL }];
-  }
-
   // formats the multiple media values
   ogObject = mediaSetup(ogObject);
 

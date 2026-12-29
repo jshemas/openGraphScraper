@@ -125,6 +125,14 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     .map(mediaMapper)
     .filter((value:VideoObject) => value.url !== '');
 
+  if (!ogObject.ogAudio && ogObject.ogAudioSecureURL) {
+    ogObject.ogAudio = [{ url: ogObject.ogAudioSecureURL, secureUrl: ogObject.ogAudioSecureURL }];
+  }
+  if (ogObject.ogAudio) {
+    ogObject.ogAudio = ogObject.ogAudio.filter((audio) => audio.url !== '');
+    if (!ogObject.ogAudio.length) delete ogObject.ogAudio;
+  }
+
   // sets twitter image src/property/width/height/alt to empty array if one these exists
   if (
     ogObject.twitterImageSrc

@@ -393,6 +393,9 @@ OgObjectInternal,
 'musicSongProperty' |
 'musicSongTrack' |
 'musicSongUrl' |
+'ogAudioSecureURL' |
+'ogAudioType' |
+'ogAudioURL' |
 'ogImageAlt' |
 'ogImageHeight' |
 'ogImageProperty' |
@@ -415,4 +418,11 @@ OgObjectInternal,
 'twitterPlayerProperty' |
 'twitterPlayerStream' |
 'twitterPlayerWidth'
->;
+> & {
+  /** @deprecated Use ogAudio[].secureUrl instead. */
+  ogAudioSecureURL?: string;
+  /** @deprecated Use ogAudio[].type instead. */
+  ogAudioType?: string;
+  /** @deprecated Use ogAudio[].url instead. */
+  ogAudioURL?: string;
+};

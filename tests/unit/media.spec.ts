@@ -50,6 +50,37 @@ describe('media', function () {
     assert.deepStrictEqual(result.musicSong?.map(({ url }) => url), [duplicateUrl, duplicateUrl]);
   });
 
+  it('preserves audio entries and legacy scalars while filtering empty URLs', function () {
+    const result = mediaSetup({
+      ogAudio: [
+        { url: '', type: 'audio/orphan' },
+        { url: 'first', secureUrl: 'first secure', type: 'audio/first' },
+        { url: 'second' },
+        { url: 'first', type: 'audio/repeated' },
+      ],
+      ogAudioURL: 'first',
+      ogAudioSecureURL: 'legacy secure',
+      ogAudioType: 'audio/legacy',
+    });
+
+    assert.deepStrictEqual(result.ogAudio, [
+      { url: 'first', secureUrl: 'first secure', type: 'audio/first' },
+      { url: 'second' },
+      { url: 'first', type: 'audio/repeated' },
+    ]);
+    assert.strictEqual(result.ogAudioURL, 'first');
+    assert.strictEqual(result.ogAudioSecureURL, 'legacy secure');
+    assert.strictEqual(result.ogAudioType, 'audio/legacy');
+    assert.strictEqual(mediaSetup({ ogAudio: [{ url: '' }] }).ogAudio, undefined);
+  });
+
+  it('uses a secure-only audio URL without attaching an orphan type', function () {
+    const result = mediaSetup({ ogAudioSecureURL: 'secure', ogAudioType: 'audio/orphan' });
+    assert.deepStrictEqual(result.ogAudio, [{ url: 'secure', secureUrl: 'secure' }]);
+    assert.strictEqual(result.ogAudioType, 'audio/orphan');
+    assert.strictEqual(mediaSetup({ ogAudioType: 'audio/orphan' }).ogAudio, undefined);
+  });
+
   it('filters empty URLs without shifting adjacent structured fields', function () {
     const ogMedia = mediaSetup({
       ogImageProperty: ['', 'https://test.com/second.png'],

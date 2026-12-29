@@ -367,4 +367,11 @@ export interface OgObjectInternal {
     updatedTime?: string;
     videoSeries?: string;
 }
-export type OgObject = Omit<OgObjectInternal, 'musicAlbumDisc' | 'musicAlbumTrack' | 'musicAlbumUrl' | 'musicSongDisc' | 'musicSongProperty' | 'musicSongTrack' | 'musicSongUrl' | 'ogImageAlt' | 'ogImageHeight' | 'ogImageProperty' | 'ogImageSecureURL' | 'ogImageType' | 'ogImageURL' | 'ogImageWidth' | 'ogVideoAlt' | 'ogVideoHeight' | 'ogVideoProperty' | 'ogVideoSecureURL' | 'ogVideoType' | 'ogVideoWidth' | 'twitterImageAlt' | 'twitterImageHeight' | 'twitterImageProperty' | 'twitterImageSrc' | 'twitterImageWidth' | 'twitterPlayerHeight' | 'twitterPlayerProperty' | 'twitterPlayerStream' | 'twitterPlayerWidth'>;
+export type OgObject = Omit<OgObjectInternal, 'musicAlbumDisc' | 'musicAlbumTrack' | 'musicAlbumUrl' | 'musicSongDisc' | 'musicSongProperty' | 'musicSongTrack' | 'musicSongUrl' | 'ogAudioSecureURL' | 'ogAudioType' | 'ogAudioURL' | 'ogImageAlt' | 'ogImageHeight' | 'ogImageProperty' | 'ogImageSecureURL' | 'ogImageType' | 'ogImageURL' | 'ogImageWidth' | 'ogVideoAlt' | 'ogVideoHeight' | 'ogVideoProperty' | 'ogVideoSecureURL' | 'ogVideoType' | 'ogVideoWidth' | 'twitterImageAlt' | 'twitterImageHeight' | 'twitterImageProperty' | 'twitterImageSrc' | 'twitterImageWidth' | 'twitterPlayerHeight' | 'twitterPlayerProperty' | 'twitterPlayerStream' | 'twitterPlayerWidth'> & {
+    /** @deprecated Use ogAudio[].secureUrl instead. */
+    ogAudioSecureURL?: string;
+    /** @deprecated Use ogAudio[].type instead. */
+    ogAudioType?: string;
+    /** @deprecated Use ogAudio[].url instead. */
+    ogAudioURL?: string;
+};
