@@ -120,6 +120,16 @@ describe('extract meta tags', function () {
     assert.strictEqual(Object.hasOwn((result), 'author'), false);
   });
 
+  it('does not require the basic Open Graph properties, even in strict mode', async function () {
+    const { result } = await ogs({
+      html: '<meta property="og:title" content="Optional title">',
+      onlyGetOpenGraphInfo: true,
+      openGraphValidation: { strict: true },
+    });
+
+    assert.deepStrictEqual(result, { success: true, ogTitle: 'Optional title' });
+  });
+
   it('uses the first non-empty value for repeated scalar properties, regardless of case', function () {
     const result = extractMetaTags(`
       <html><head>

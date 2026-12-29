@@ -42,6 +42,12 @@ For built-in scalar metadata, the first non-empty value wins when tags are repea
 
 For Open Graph images and videos, `url` contains the primary URL and `secureUrl` contains the optional secure alternative. Images with only a secure URL return it in both fields; videos require an `og:video` or `og:video:url` root. Video structured properties, including `alt`, apply to the preceding video root.
 
+## Required properties and fallbacks
+
+The Open Graph protocol identifies `og:title`, `og:type`, `og:image`, and `og:url` as required metadata, but this scraper does not enforce that checklist. Extraction succeeds when any or all of these properties are missing; fields without an extracted or fallback value are simply absent.
+
+With fallback processing enabled (the default), `og:type` defaults to `website` only when no `og:type` tag is present. An empty or valueless `og:type` tag suppresses that fallback. Set `onlyGetOpenGraphInfo: true` to disable fallbacks, including the `og:type` default.
+
 ### Successful result
 
 ```javascript
@@ -112,6 +118,7 @@ By default metadata values are returned as strings without literal validation. O
 `openGraphValidation: { strict: true }` to omit invalid supported values; valid values remain strings.
 If a scalar has multiple tags, the first valid non-empty value is used. The empty `og:determiner`
 enum value is also accepted in strict mode.
+Strict mode validates supported literal values only; it does not require protocol properties to be present or reject extraction when they are missing.
 
 Strict validation covers `og:determiner`, `og:locale`, `og:locale:alternate`, `profile:gender`, `payment:status`, `payment:amount`,
 `payment:expires_at`, `payment:success_url`, `music:duration`, `video:duration` (and the
