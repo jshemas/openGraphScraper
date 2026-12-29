@@ -19,6 +19,40 @@ describe('Open Graph literal validation', function () {
     }
   });
 
+  it('validates image and video dimensions as positive 32-bit integers', function () {
+    for (const property of ['og:image:width', 'og:image:height', 'og:video:width', 'og:video:height']) {
+      for (const value of ['1', '42', '+12', '001', '2147483647']) {
+        assert.equal(isValidOpenGraphProperty(property, value), true, `${property}: ${value}`);
+      }
+      for (const value of ['', '0', '-0', '-1', '1.5', '1.0', 'abc', '1e2', '2147483648', '1\n']) {
+        assert.equal(isValidOpenGraphProperty(property, value), false, `${property}: ${JSON.stringify(value)}`);
+      }
+    }
+  });
+
+  it('filters invalid media dimensions only in strict mode without shifting them to other roots', async function () {
+    const dimensions = ['0', '-1', '1.5', 'abc', '640'];
+    const html = ['image', 'video'].flatMap((media) => dimensions.map((value, index) => `
+      <meta property="og:${media}" content="https://example.com/${media}/${index}">
+      <meta property="og:${media}:width" content="${value}">
+      <meta property="og:${media}:height" content="${value}">
+    `)).join('');
+    const defaults = await ogs({ html, onlyGetOpenGraphInfo: true });
+    const disabled = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: false } });
+    const strict = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: true } });
+    assert.deepEqual(disabled.result, defaults.result);
+    for (const media of ['image', 'video'] as const) {
+      const field = media === 'image' ? 'ogImage' : 'ogVideo';
+      assert.deepEqual(defaults.result[field], dimensions.map((value, index) => ({
+        url: `https://example.com/${media}/${index}`, width: value, height: value,
+      })));
+      assert.deepEqual(strict.result[field], dimensions.map((value, index) => ({
+        url: `https://example.com/${media}/${index}`,
+        ...(value === '640' ? { width: value, height: value } : {}),
+      })));
+    }
+  });
+
   it('validates finite decimal and exponent floats', function () {
     for (const value of ['1.234', '-1.234', '1.2e3', '-1.2e3', '7E-10', '.5', '1.', '+0']) {
       assert.equal(isFloat(value), true, value);

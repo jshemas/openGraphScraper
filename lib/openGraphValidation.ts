@@ -20,6 +20,8 @@ export const isInteger = (value: string): boolean => (
   && Number(value) >= -2147483648 && Number(value) <= 2147483647
 );
 
+const isPositiveInteger = (value: string): boolean => isInteger(value) && Number(value) >= 1;
+
 export const isFloat = (value: string): boolean => (
   typeof value === 'string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?(?![\s\S])/i.test(value)
   && Number.isFinite(Number(value))
@@ -81,7 +83,10 @@ const dateProperties = new Set([
   'music:release_date', 'music:album:release_date', 'book:release_date',
   'video:release_date', 'og:video:release_date', 'payment:expires_at',
 ]);
-const durationProperties = new Set(['music:duration', 'video:duration', 'og:video:duration']);
+const positiveIntegerProperties = new Set([
+  'music:duration', 'video:duration', 'og:video:duration',
+  'og:image:width', 'og:image:height', 'og:video:width', 'og:video:height',
+]);
 
 export function isValidOpenGraphProperty(property: string, value: string): boolean {
   if (!isString(value)) return false;
@@ -91,7 +96,7 @@ export function isValidOpenGraphProperty(property: string, value: string): boole
   if (property === 'og:locale' || property === 'og:locale:alternate') {
     return /^[A-Za-z]{2,3}_[A-Za-z]{2}(?![\s\S])/.test(value);
   }
-  if (durationProperties.has(property)) return isInteger(value) && Number(value) >= 1;
+  if (positiveIntegerProperties.has(property)) return isPositiveInteger(value);
   if (property === 'payment:amount') return isFloat(value);
   return true;
 }
