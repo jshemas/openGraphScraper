@@ -34,28 +34,6 @@ const mediaMapper = (item: MediaValues) => ({
   secureUrl: item[5],
 });
 
-const mediaSorter = (
-  a: ImageObject | TwitterImageObject | VideoObject | TwitterPlayerObject,
-  b: ImageObject | TwitterImageObject | VideoObject | TwitterPlayerObject,
-) => {
-  if (!(a.url && b.url)) {
-    return 0;
-  }
-
-  const aRes = /\.(\w{2,5})$/.exec(a.url);
-  const aExt = (aRes?.[1].toLowerCase()) ?? null;
-  const bRes = /\.(\w{2,5})$/.exec(b.url);
-  const bExt = (bRes?.[1].toLowerCase()) ?? null;
-
-  if (aExt === 'gif' && bExt !== 'gif') {
-    return -1;
-  } if (aExt !== 'gif' && bExt === 'gif') {
-    return 1;
-  }
-  return Math.max(Number(b.width ?? 0), Number(b.height ?? 0))
-    - Math.max(Number(a.width ?? 0), Number(a.height ?? 0));
-};
-
 const mediaSorterMusicSong = (a: MusicSongObject, b: MusicSongObject) => {
   if (!(a.track && b.track)) {
     return 0;
@@ -115,8 +93,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageSecureURL,
   )
     .map(mediaMapper)
-    .filter((value:ImageObject) => value.url !== '')
-    .sort(mediaSorter);
+    .filter((value:ImageObject) => value.url !== '');
 
   // sets ogVideo property/width/height/type to empty array if one these exists
   if (
@@ -146,8 +123,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogVideoSecureURL,
   )
     .map(mediaMapper)
-    .filter((value:VideoObject) => value.url !== '')
-    .sort(mediaSorter);
+    .filter((value:VideoObject) => value.url !== '');
 
   // sets twitter image src/property/width/height/alt to empty array if one these exists
   if (
@@ -172,8 +148,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterImageAlt,
   )
     .map(mediaMapperTwitterImage)
-    .filter((value:TwitterImageObject) => value.url !== '')
-    .sort(mediaSorter);
+    .filter((value:TwitterImageObject) => value.url !== '');
 
   // sets twitter property/width/height/stream to empty array if one these exists
   if (ogObject.twitterPlayerProperty
@@ -194,8 +169,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterPlayerHeight,
     ogObject.twitterPlayerStream,
   ).map(mediaMapperTwitterPlayer)
-    .filter((value:TwitterPlayerObject) => value.url !== '')
-    .sort(mediaSorter);
+    .filter((value:TwitterPlayerObject) => value.url !== '');
 
   if (ogObject.musicSong) {
     ogObject.musicSong = ogObject.musicSong.filter((song) => song.url !== '').sort(mediaSorterMusicSong);

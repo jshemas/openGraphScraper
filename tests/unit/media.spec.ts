@@ -255,41 +255,64 @@ describe('media', function () {
     }]);
   });
 
-  it('has a .gif images and twitter images', function () {
+  it('keeps images in input order regardless of extension or dimensions', function () {
     const ogMedia = mediaSetup({
-      ogImageProperty: ['http://test.com/logo_one.png', 'http://test.com/logo_two.gif'],
-      ogImageType: ['image/png', 'image/gif'],
-      ogImageWidth: ['300', '600'],
-      ogImageHeight: ['300', '600'],
-      twitterImageProperty: ['http://test.com/logo_two.gif', 'http://test.com/logo_one.png'],
-      twitterImageAlt: ['image/gif', 'image/png'],
-      twitterImageWidth: ['300', '600'],
-      twitterImageHeight: ['300', '600'],
+      ogImageProperty: ['http://test.com/first.png', 'http://test.com/large.jpg', 'http://test.com/small.gif'],
+      ogImageWidth: ['300', '1200', '20'],
+      ogImageHeight: ['300', '600', '20'],
+      twitterImageProperty: ['http://test.com/first.png', 'http://test.com/large.jpg', 'http://test.com/small.gif'],
+      twitterImageWidth: ['300', '1200', '20'],
+      twitterImageHeight: ['300', '600', '20'],
     });
 
     assert.deepStrictEqual((ogMedia.ogImage), [{
-      url: 'http://test.com/logo_two.gif',
-      type: 'image/gif',
-      width: '600',
-      height: '600',
-    }, {
-      url: 'http://test.com/logo_one.png',
-      type: 'image/png',
+      url: 'http://test.com/first.png',
       width: '300',
       height: '300',
+    }, {
+      url: 'http://test.com/large.jpg',
+      width: '1200',
+      height: '600',
+    }, {
+      url: 'http://test.com/small.gif',
+      width: '20',
+      height: '20',
     }]);
 
     assert.deepStrictEqual((ogMedia.twitterImage), [{
-      url: 'http://test.com/logo_two.gif',
-      alt: 'image/gif',
+      url: 'http://test.com/first.png',
       width: '300',
       height: '300',
     }, {
-      url: 'http://test.com/logo_one.png',
-      alt: 'image/png',
-      width: '600',
+      url: 'http://test.com/large.jpg',
+      width: '1200',
       height: '600',
+    }, {
+      url: 'http://test.com/small.gif',
+      width: '20',
+      height: '20',
     }]);
+  });
+
+  it('keeps videos and Twitter players in input order regardless of dimensions', function () {
+    const urls = ['http://test.com/first.mp4', 'http://test.com/large.mp4', 'http://test.com/small.mp4'];
+    const ogMedia = mediaSetup({
+      ogVideoProperty: urls,
+      ogVideoWidth: ['300', '1200', '20'],
+      twitterPlayerProperty: urls,
+      twitterPlayerWidth: ['300', '1200', '20'],
+    });
+
+    assert.deepStrictEqual(ogMedia.ogVideo, [
+      { url: urls[0], width: '300' },
+      { url: urls[1], width: '1200' },
+      { url: urls[2], width: '20' },
+    ]);
+    assert.deepStrictEqual(ogMedia.twitterPlayer, [
+      { url: urls[0], width: '300' },
+      { url: urls[1], width: '1200' },
+      { url: urls[2], width: '20' },
+    ]);
   });
 
   it('has no image or video', function () {

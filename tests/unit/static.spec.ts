@@ -494,10 +494,6 @@ describe('static check meta tags', function () {
         assert.deepStrictEqual((data.result.success), true);
         assert.deepStrictEqual((data.result.requestUrl), 'http://www.test.com');
         assert.deepStrictEqual((data.result.ogImage), [{
-          url: 'https://example.com/rock3.jpg',
-          type: 'jpg',
-          height: '1000',
-        },{
           url: 'https://example.com/rock.jpg',
           type: 'jpg',
           width: '300',
@@ -505,6 +501,10 @@ describe('static check meta tags', function () {
         }, {
           url: 'https://example.com/rock2.jpg',
           type: 'jpg',
+        }, {
+          url: 'https://example.com/rock3.jpg',
+          type: 'jpg',
+          height: '1000',
         }]);
         assert.deepStrictEqual((data.html), metaHTML);
         assert.ok(((data.response)) instanceof Response);

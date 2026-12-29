@@ -4,6 +4,30 @@ import { describe, it } from 'node:test';
 import ogs from '../../index';
 
 describe('image', function () {
+  it('returns declared images in document order without ranking', async function () {
+    const { error, result } = await ogs({
+      html: `<html><head>
+        <meta property="og:image" content="https://example.com/first.png">
+        <meta property="og:image:width" content="100">
+        <meta property="og:image:height" content="50">
+        <meta property="og:image" content="https://example.com/large.jpg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="600">
+        <meta property="og:image" content="https://example.com/small.gif">
+        <meta property="og:image:width" content="20">
+        <meta property="og:image:height" content="10">
+      </head></html>`,
+      onlyGetOpenGraphInfo: true,
+    });
+
+    assert.strictEqual(error, false);
+    assert.deepStrictEqual(result.ogImage, [
+      { url: 'https://example.com/first.png', width: '100', height: '50' },
+      { url: 'https://example.com/large.jpg', width: '1200', height: '600' },
+      { url: 'https://example.com/small.gif', width: '20', height: '10' },
+    ]);
+  });
+
   it('returns every Open Graph image from supplied HTML', async function () {
     const tags = Array.from({ length: 50 }, (_, index) => (
       `<meta property="og:image" content="https://example.com/image-${index}.png">`

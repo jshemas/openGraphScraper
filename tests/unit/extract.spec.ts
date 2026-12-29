@@ -412,22 +412,27 @@ describe('extract meta tags', function () {
         <meta property="og:image:width" content="200">
         <meta property="og:image:height" content="100">
         <meta property="og:image:alt" content="Second">
+        <meta property="og:image" content="https://example.com/third.gif">
+        <meta property="og:image:width" content="20">
+        <meta property="og:image:alt" content="Third">
       </head></html>
     `, { onlyGetOpenGraphInfo: true });
 
-    assert.strictEqual((result.ogImage).length, 2);
-    assert.partialDeepStrictEqual((result.ogImage.find((image) => image.url === 'https://example.com/first.jpg')), {
+    assert.deepStrictEqual(result.ogImage, [{
       url: 'https://example.com/first.jpg',
       width: '100',
       height: '50',
       alt: 'First',
-    });
-    assert.partialDeepStrictEqual((result.ogImage.find((image) => image.url === 'https://example.com/second.jpg')), {
+    }, {
       url: 'https://example.com/second.jpg',
       width: '200',
       height: '100',
       alt: 'Second',
-    });
+    }, {
+      url: 'https://example.com/third.gif',
+      width: '20',
+      alt: 'Third',
+    }]);
   });
 
   it('does not associate structured image metadata before an image root', function () {
@@ -463,13 +468,13 @@ describe('extract meta tags', function () {
     `, { onlyGetOpenGraphInfo: true });
 
     assert.deepStrictEqual(result.ogImage, [
-      { url: 'http://example.com/two.jpg', secureUrl: 'https://example.com/two.jpg', width: '200' },
       { url: 'http://example.com/one.jpg', width: '100' },
+      { url: 'http://example.com/two.jpg', secureUrl: 'https://example.com/two.jpg', width: '200' },
       { url: 'http://example.com/three.jpg', secureUrl: 'https://example.com/three.jpg' },
     ]);
     assert.deepStrictEqual(result.ogVideo, [
-      { url: 'http://example.com/two.mp4', secureUrl: 'https://example.com/two.mp4', width: '200' },
       { url: 'http://example.com/one.mp4', width: '100' },
+      { url: 'http://example.com/two.mp4', secureUrl: 'https://example.com/two.mp4', width: '200' },
       { url: 'http://example.com/three.mp4', secureUrl: 'https://example.com/three.mp4' },
     ]);
   });
@@ -507,8 +512,8 @@ describe('extract meta tags', function () {
     `, { onlyGetOpenGraphInfo: true });
 
     assert.deepStrictEqual(result.ogVideo, [
-      { url: 'second', height: '200', type: 'video/mp4', alt: 'Second video', secureUrl: 'second secure' },
       { url: 'first', width: '100', alt: 'First video' },
+      { url: 'second', height: '200', type: 'video/mp4', alt: 'Second video', secureUrl: 'second secure' },
       { url: 'third', alt: 'Third video' },
     ]);
     assert.strictEqual(Object.hasOwn(result, 'ogVideoAlt'), false);
