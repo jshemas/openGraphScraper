@@ -3,6 +3,7 @@ import { load } from 'cheerio';
 import fallback from './fallback';
 import fields from './fields';
 import mediaSetup from './media';
+import { isValidOpenGraphProperty } from './openGraphValidation';
 import { unescapeScriptText } from './utils';
 
 import type { OgObjectInternal, OpenGraphScraperOptions } from './types';
@@ -22,7 +23,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
   let ogObject: OgObjectInternal = { success: true };
   const $ = load(body);
   const metaFields = fields;
-  const mediaRoots: Record<'image' | 'video', { index: number; lastProperty?: string }> = {
+  const mediaRoots: Record<'image' | 'video', { index: number; lastProperty?: string; invalid?: boolean }> = {
     image: { index: -1 },
     video: { index: -1 },
   };
@@ -30,6 +31,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
   let lastSongRoot: string | undefined;
   let lastAlbumSongRoot: string | undefined;
   let lastAudioRoot: string | undefined;
+  let invalidAudioRoot = false;
 
   // find all of the open graph info in the meta tags
   $('meta').each((index, meta) => {
@@ -42,10 +44,24 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
       ? meta.attribs.value
       : undefined;
     const content = contentAttribute ?? valueAttribute;
-    if (content === undefined || content === '') return;
+    if (content === undefined || (content === '' && !(options.openGraphValidation?.strict
+      && /^(og:determiner|og:(image|video|audio)(:url)?)$/i.test(property)))) return;
     metaFields.forEach((item) => {
       if (property.toLowerCase() === item.property.toLowerCase()) {
         const normalizedProperty = property.toLowerCase();
+        if (options.openGraphValidation?.strict && !isValidOpenGraphProperty(normalizedProperty, content)) {
+          if (normalizedProperty === 'og:image' || normalizedProperty === 'og:image:url') {
+            mediaRoots.image.invalid = true;
+            mediaRoots.image.lastProperty = undefined;
+          } else if (normalizedProperty === 'og:video' || normalizedProperty === 'og:video:url') {
+            mediaRoots.video.invalid = true;
+            mediaRoots.video.lastProperty = undefined;
+          } else if (normalizedProperty === 'og:audio' || normalizedProperty === 'og:audio:url') {
+            invalidAudioRoot = true;
+            lastAudioRoot = undefined;
+          }
+          return;
+        }
         const isImageRoot = item.fieldName === 'ogImageProperty' || item.fieldName === 'ogImageURL';
         const isVideoRoot = item.fieldName === 'ogVideoProperty';
         const isImageStructuredProperty = item.fieldName === 'ogImageAlt'
@@ -60,13 +76,16 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           || item.fieldName === 'ogVideoSecureURL';
 
         if (normalizedProperty === 'og:audio' || normalizedProperty === 'og:audio:url') {
+          const startsAfterInvalidRoot = invalidAudioRoot;
+          invalidAudioRoot = false;
           const audio = ogObject.ogAudio ??= [];
-          if (audio.at(-1)?.url !== content || lastAudioRoot === normalizedProperty) {
+          if (startsAfterInvalidRoot || audio.at(-1)?.url !== content || lastAudioRoot === normalizedProperty) {
             audio.push({ url: content });
           }
           lastAudioRoot = normalizedProperty;
           if (normalizedProperty === 'og:audio:url') ogObject.ogAudioURL ??= content;
         } else if (normalizedProperty === 'og:audio:secure_url' || normalizedProperty === 'og:audio:type') {
+          if (invalidAudioRoot) return;
           const audio = ogObject.ogAudio?.at(-1);
           if (normalizedProperty === 'og:audio:secure_url') {
             if (audio) audio.secureUrl = content;
@@ -120,6 +139,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           }
         } else if (isImageRoot || isVideoRoot) {
           const root = mediaRoots[isImageRoot ? 'image' : 'video'];
+          root.invalid = false;
           const fieldName = isImageRoot ? 'ogImageProperty' : 'ogVideoProperty';
           const values = ogObject[fieldName] ?? [];
           const isAlias = root.lastProperty !== undefined
@@ -133,6 +153,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           ogObject[fieldName] = values;
         } else if (isImageStructuredProperty || isVideoStructuredProperty) {
           const root = mediaRoots[isImageStructuredProperty ? 'image' : 'video'];
+          if (root.invalid) return;
           const fieldName = item.fieldName as OgMediaStructuredField;
           const values = ogObject[fieldName] ?? [];
           if (root.index >= 0) {
@@ -184,7 +205,7 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
       }
     });
 
-    if (options.customMetaTags) {
+    if (options.customMetaTags && content !== '') {
       options.customMetaTags.forEach((item) => {
         ogObject.customMetaTags ??= {};
         if (property.toLowerCase() === item.property.toLowerCase()) {

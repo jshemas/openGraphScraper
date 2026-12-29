@@ -240,7 +240,17 @@ const fields: Fields = [
   },
   {
     multiple: false,
+    property: 'video:duration',
+    fieldName: 'ogVideoDuration',
+  },
+  {
+    multiple: false,
     property: 'og:video:release_date',
+    fieldName: 'ogVideoReleaseDate',
+  },
+  {
+    multiple: false,
+    property: 'video:release_date',
     fieldName: 'ogVideoReleaseDate',
   },
   {

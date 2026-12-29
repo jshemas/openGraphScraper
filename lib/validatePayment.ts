@@ -1,4 +1,4 @@
-import { defaultUrlValidatorSettings, validateAndFormatURL } from './utils';
+import { isEnum, isFloat, isURL } from './openGraphValidation';
 import type { OgObject } from './types';
 
 type PaymentValidationField = 'paymentCurrency' | 'paymentAmount' | 'paymentStatus' | 'paymentSuccessUrl';
@@ -13,15 +13,6 @@ PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD 
 TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS VED VES VND VUV WST XAD XAF XAG XAU XBA XBB XBC XBD XCD XCG XDR
 XOF XPD XPF XPT XSU XTS XUA XXX YER ZAR ZMW ZWG`.split(/\s+/));
 
-const paymentUrlValidatorSettings = {
-  ...defaultUrlValidatorSettings,
-  allow_trailing_dot: true,
-  allow_underscores: true,
-  require_protocol: true,
-  require_tld: false,
-  validate_length: false,
-};
-
 /** Returns the names of invalid, present beta payment fields without modifying the result. */
 export default function validatePayment(result: OgObject): PaymentValidationField[] {
   const invalid: PaymentValidationField[] = [];
@@ -29,16 +20,14 @@ export default function validatePayment(result: OgObject): PaymentValidationFiel
     invalid.push('paymentCurrency');
   }
   if (result.paymentAmount !== undefined
-    && (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(result.paymentAmount)
-      || !Number.isFinite(Number(result.paymentAmount)))) {
+    && !isFloat(result.paymentAmount)) {
     invalid.push('paymentAmount');
   }
-  if (result.paymentStatus !== undefined && !['PENDING', 'PAID', 'FAILED', 'EXPIRED'].includes(result.paymentStatus)) {
+  if (result.paymentStatus !== undefined && !isEnum(result.paymentStatus, ['PENDING', 'PAID', 'FAILED', 'EXPIRED'])) {
     invalid.push('paymentStatus');
   }
   if (result.paymentSuccessUrl !== undefined
-    && (!/^https?:\/\//i.test(result.paymentSuccessUrl)
-      || validateAndFormatURL(result.paymentSuccessUrl, paymentUrlValidatorSettings).url === null)) {
+    && !isURL(result.paymentSuccessUrl)) {
     invalid.push('paymentSuccessUrl');
   }
   return invalid;

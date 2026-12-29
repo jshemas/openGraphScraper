@@ -98,12 +98,42 @@ For Open Graph images and videos, `url` contains the primary URL and `secureUrl`
 | customMetaTags       | Here you can define custom meta tags you want to scrape.                                                                                  | []                                                                                  |          |
 | urlValidatorSettings | Overrides URL validation settings such as allowed protocols, host/TLD requirements, port requirements, fragments, query components, underscores, trailing dots, and length limits. | HTTP(S) protocols; host and TLD required; protocol not required; fragments and query components allowed |          |
 | jsonLDOptions        | Controls JSON-LD parse errors with `throwOnJSONParseError` and `logOnJSONParseError`.                                                     | `{ throwOnJSONParseError: false, logOnJSONParseError: false }`                        |          |
+| openGraphValidation  | Set `strict: true` to omit invalid supported Open Graph metadata literals.                                                                | `{ strict: false }`                                                                 |          |
 
 Note: `open-graph-scraper` uses the [Fetch API](https://nodejs.org/docs/latest/api/globals.html#fetch) for requests and most of [Fetch's options](https://developer.mozilla.org/en-US/docs/Web/API/fetch#options) should work as `open-graph-scraper`'s `fetchOptions` options.
 
 Fetched response bodies are limited to 10 MiB, and responses with a non-text content type are rejected before the body is read.
 
 For SSRF protection, requests are limited to HTTP(S) destinations whose resolved IP addresses are public. Redirect destinations are checked before they are requested. Redirect handling cannot be overridden, and custom Undici dispatchers supplied in `fetchOptions` or configured globally are ignored because they could bypass these protections.
+
+## Open Graph literal validation
+
+By default metadata values are returned as strings without literal validation. Opt in with
+`openGraphValidation: { strict: true }` to omit invalid supported values; valid values remain strings.
+If a scalar has multiple tags, the first valid non-empty value is used. The empty `og:determiner`
+enum value is also accepted in strict mode.
+
+Strict validation covers `og:determiner`, `profile:gender`, `payment:status`, `payment:amount`,
+`payment:expires_at`, `payment:success_url`, `music:duration`, `video:duration` (and the
+`og:video:duration` alias), article published/modified/expiration times (including `og:article`
+aliases), music/book/video release dates (including the `music:album` and `og:video` aliases),
+and Open Graph image, video and audio root and secure URLs. Durations must be positive 32-bit
+integers. Built-in values also reject malformed Unicode and the escape character.
+Custom metadata and non-Open-Graph fallbacks are not validated; disable fallbacks with
+`onlyGetOpenGraphInfo` to exclude them. Strict mode does not validate the types of other fields.
+
+For manual validation, import `isBoolean`, `isInteger`, `isFloat`, `isDateTime`, `isURL`,
+`isString`, and `isEnum` from `open-graph-scraper/validation`. Each returns a boolean and
+does not coerce its argument. `isEnum(value, allowedValues)` takes an array of allowed strings.
+`isDateTime` accepts ISO 8601 calendar dates in basic or extended form, optionally followed by
+`T` and hours/minutes, optional seconds and fractions, and an optional UTC offset or `Z`.
+URLs must be absolute HTTP(S) URLs.
+
+```javascript
+const { isInteger, isEnum } = require('open-graph-scraper/validation');
+isInteger('42'); // true
+isEnum('auto', ['a', 'an', 'the', '', 'auto']); // true
+```
 
 ## Types and Import Example
 

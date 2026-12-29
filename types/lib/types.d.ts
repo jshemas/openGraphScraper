@@ -24,6 +24,7 @@ export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'description' | 'loca
  * @typeParam {number} [timeout] - Number of seconds before the fetch request ends. (default is 10 seconds)
  * @typeParam {ValidatorSettings} [urlValidatorSettings] - Sets the options used by validator.js for testing the URL
  * @typeParam {JSONLDOptions} [jsonLDOptions] - Controls JSON-LD parsing errors.
+ * @typeParam {object} [openGraphValidation] - Opt into strict validation of supported Open Graph literals.
  */
 export interface OpenGraphScraperOptions {
     blacklist?: string[];
@@ -35,6 +36,9 @@ export interface OpenGraphScraperOptions {
     url?: string;
     urlValidatorSettings?: ValidatorSettings;
     jsonLDOptions?: JSONLDOptions;
+    openGraphValidation?: {
+        strict?: boolean;
+    };
 }
 /**
  * Options for isURL method in Validator.js

@@ -12,7 +12,12 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js"
     },
-    "./types": "./types/lib/types.d.ts"
+    "./types": "./types/lib/types.d.ts",
+    "./validation": {
+      "types": "./types/lib/openGraphValidation.d.ts",
+      "import": "./dist/esm/lib/openGraphValidation.js",
+      "require": "./dist/cjs/lib/openGraphValidation.js"
+    }
   },
   "scripts": {
     "build:cjs": "tsc --project tsconfig.build.json --module commonjs --outDir dist/cjs/",

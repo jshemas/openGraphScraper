@@ -16,6 +16,7 @@ import type { ErrorResult, OpenGraphScraperOptions, SuccessResult } from './lib/
  * @param {number} [options.timeout] - Number of seconds before the fetch request ends. (default is 10 seconds)
  * @param {object} [options.jsonLDOptions] - Controls JSON-LD parsing with throwOnJSONParseError and
  * logOnJSONParseError.
+ * @param {object} [options.openGraphValidation] - Set strict to omit invalid supported Open Graph literals.
  * @param {string} [options.url] - URL of the site. (Required unless options.html is provided)
  * @returns {Promise} Promise Object with the Open Graph results
  */

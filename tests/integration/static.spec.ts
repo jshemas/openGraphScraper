@@ -2987,6 +2987,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogTitle), '8 TED Talks to form better habits');
         assert.deepStrictEqual((result.ogDescription), "There's never a bad time to start a good habit. Let these talks set the framework for a healthier, happier life.");
         assert.deepStrictEqual((result.ogType), 'video.other');
+        assert.deepStrictEqual((result.ogVideoDuration), '5861');
+        assert.deepStrictEqual((result.ogVideoReleaseDate), '1454517695');
         assert.deepStrictEqual((result.ogVideoTag), ['happiness', 'health', 'life', 'personal growth', 'psychology']);
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterSite), '@tedtalks');
@@ -3032,6 +3034,8 @@ describe('static', function () {
             'ogTitle',
             'ogType',
             'ogUrl',
+            'ogVideoDuration',
+            'ogVideoReleaseDate',
             'ogVideoTag',
             'requestUrl',
             'success',
