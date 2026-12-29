@@ -20,12 +20,14 @@ describe('html', function () {
       assert.deepStrictEqual((error), false);
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual((result.ogTitle), 'Test page');
+      assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual((result.charset), 'ASCII');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
           'charset',
           'ogTitle',
+          'ogType',
           'success',
         ].sort(),
       );;

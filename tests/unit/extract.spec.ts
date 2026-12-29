@@ -582,6 +582,7 @@ describe('extract meta tags', function () {
     `, { onlyGetOpenGraphInfo: true });
 
     assert.strictEqual((result.ogTitle), undefined);
+    assert.strictEqual((result.ogType), undefined);
     assert.strictEqual((result.jsonLD), undefined);
   });
 
@@ -594,6 +595,7 @@ describe('extract meta tags', function () {
     `, { onlyGetOpenGraphInfo: ['image'] });
 
     assert.strictEqual((result.ogTitle), 'Fallback title');
+    assert.strictEqual((result.ogType), 'website');
     assert.deepStrictEqual((result.jsonLD), [{ name: 'Example' }]);
   });
 

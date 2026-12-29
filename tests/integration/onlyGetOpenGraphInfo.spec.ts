@@ -13,6 +13,7 @@ describe('onlyGetOpenGraphInfo', function () {
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
       assert.deepStrictEqual((result.ogTitle), undefined);
+      assert.deepStrictEqual((result.ogType), undefined);
       assert.deepStrictEqual((result.ogDescription), undefined);
       assert.deepStrictEqual((result.ogImage), undefined);
       assert.deepStrictEqual((result.requestUrl), 'https://justinjackson.ca/words.html');
@@ -41,9 +42,11 @@ describe('onlyGetOpenGraphInfo', function () {
       assert.deepStrictEqual((result.requestUrl), 'https://justinjackson.ca/words.html');
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'ogType',
           'charset',
           'ogLocale',
           'ogTitle',

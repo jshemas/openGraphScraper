@@ -3,9 +3,37 @@ import { describe, it } from 'node:test';
 
 import { load } from 'cheerio';
 
+import ogs from '../../index';
+import extractMetaTags from '../../lib/extract';
 import { fallback } from '../../lib/fallback';
 
 describe('fallback', function () {
+  describe('ogType', function () {
+    it('defaults to website without Open Graph metadata', function () {
+      const result = extractMetaTags('<html><body></body></html>', {});
+      assert.strictEqual(result.ogType, 'website');
+    });
+
+    it('preserves explicit article, vertical, and custom types', function () {
+      for (const type of ['article', 'video.movie', 'music.song', 'custom:object']) {
+        const result = extractMetaTags(`<meta property="og:type" content="${type}">`, {});
+        assert.strictEqual(result.ogType, type);
+      }
+    });
+
+    it('does not default when an empty or valueless type tag is present', function () {
+      for (const tag of ['<meta property="OG:TYPE" content="">', '<meta name="og:type">']) {
+        const result = extractMetaTags(tag, {});
+        assert.strictEqual(result.ogType, undefined);
+      }
+    });
+
+    it('defaults to website for supplied HTML', async function () {
+      const { result } = await ogs({ html: '<html><body><h1>Example</h1></body></html>' });
+      assert.strictEqual(result.ogType, 'website');
+    });
+  });
+
   describe('onlyGetOpenGraphInfo', function () {
     it('disables all fallback fields when set to true', function () {
       const $ = load(`
@@ -45,6 +73,7 @@ describe('fallback', function () {
       assert.strictEqual((ogObject.ogTitle), undefined);
       assert.strictEqual((ogObject.ogDescription), undefined);
       assert.strictEqual((ogObject.ogLocale), 'en');
+      assert.strictEqual((ogObject.ogType), 'website');
       assert.deepStrictEqual((ogObject.ogImage), [{
         url: 'https://example.com/image.png',
         type: 'png',
@@ -61,6 +90,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -74,6 +104,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -87,6 +118,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -99,6 +131,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -111,6 +144,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -123,6 +157,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -135,6 +170,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -147,6 +183,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogTitle',
         ].sort(),
       );;
@@ -155,26 +192,26 @@ describe('fallback', function () {
     it('when there is no title', function () {
       const $ = load('<html><body></body></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
 
     it('when there is a title tag but it is empty', function () {
       const data = {};
       const $ = load('<html><body><title></title></body></html>');
       const ogObject = fallback(data, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
 
     it('when there is a meta title tag but the content is empty', function () {
       const $ = load('<html><head><meta name="title" content=""></head></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
 
     it('when there is a meta title tag but the content is missing', function () {
       const $ = load('<html><head><meta name="title"></head></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 
@@ -187,6 +224,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDescription',
         ].sort(),
       );;
@@ -199,6 +237,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDescription',
         ].sort(),
       );;
@@ -211,6 +250,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDescription',
         ].sort(),
       );;
@@ -223,6 +263,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDescription',
         ].sort(),
       );;
@@ -231,7 +272,7 @@ describe('fallback', function () {
     it('when there is no description', function () {
       const $ = load('<html><body></body></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 
@@ -255,6 +296,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogImage',
         ].sort(),
       );;
@@ -285,6 +327,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogImage',
         ].sort(),
       );;
@@ -299,6 +342,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogImage',
         ].sort(),
       );;
@@ -313,6 +357,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogImage',
         ].sort(),
       );;
@@ -321,7 +366,7 @@ describe('fallback', function () {
     it('when there is no og images found and no fallback images', function () {
       const $ = load('<html></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
 
     it('when there is a og image already found but it has no type', function () {
@@ -332,6 +377,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogImage',
         ].sort(),
       );;
@@ -345,6 +391,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogImage',
         ].sort(),
       );;
@@ -360,6 +407,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogAudioURL',
         ].sort(),
       );;
@@ -373,6 +421,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogAudioSecureURL',
         ].sort(),
       );;
@@ -386,6 +435,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogAudio',
           'ogAudioURL',
         ].sort(),
@@ -401,6 +451,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogAudio',
           'ogAudioSecureURL',
           'ogAudioType',
@@ -417,6 +468,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogAudio',
           'ogAudioURL',
           'ogAudioType',
@@ -432,6 +484,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogAudio',
           'ogAudioSecureURL',
         ].sort(),
@@ -441,7 +494,7 @@ describe('fallback', function () {
     it('when there is no', function () {
       const $ = load('<html><body><audio></body></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 
@@ -454,6 +507,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogLocale',
         ].sort(),
       );;
@@ -466,6 +520,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogLocale',
         ].sort(),
       );;
@@ -478,6 +533,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogLocale',
         ].sort(),
       );;
@@ -486,7 +542,7 @@ describe('fallback', function () {
     it('when there is no ogLocale', function () {
       const $ = load('<html><body></body></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 
@@ -499,6 +555,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogLogo',
         ].sort(),
       );;
@@ -511,6 +568,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogLogo',
         ].sort(),
       );;
@@ -523,6 +581,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogLogo',
         ].sort(),
       );;
@@ -531,7 +590,7 @@ describe('fallback', function () {
     it('when there is no ogLogo', function () {
       const $ = load('<html><body></body></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 
@@ -544,6 +603,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogUrl',
         ].sort(),
       );;
@@ -556,6 +616,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogUrl',
         ].sort(),
       );;
@@ -568,6 +629,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogUrl',
         ].sort(),
       );;
@@ -576,7 +638,7 @@ describe('fallback', function () {
     it('when there is no ogUrl', function () {
       const $ = load('<html><body></body></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 
@@ -589,6 +651,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDate',
         ].sort(),
       );;
@@ -601,6 +664,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDate',
         ].sort(),
       );;
@@ -613,6 +677,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDate',
         ].sort(),
       );;
@@ -625,6 +690,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDate',
         ].sort(),
       );;
@@ -637,6 +703,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDate',
         ].sort(),
       );;
@@ -649,6 +716,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDate',
         ].sort(),
       );;
@@ -661,6 +729,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'ogDate',
         ].sort(),
       );;
@@ -669,7 +738,7 @@ describe('fallback', function () {
     it('when there is no ogDate', function () {
       const $ = load('<html><body></body></html>');
       const ogObject = fallback({}, {}, $, '');
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 
@@ -682,6 +751,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -694,6 +764,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -706,6 +777,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -718,6 +790,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -730,6 +803,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -742,6 +816,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -754,6 +829,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -766,6 +842,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -779,6 +856,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'favicon',
         ].sort(),
       );;
@@ -793,6 +871,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'charset',
         ].sort(),
       );;
@@ -805,6 +884,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'charset',
         ].sort(),
       );;
@@ -817,6 +897,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'charset',
         ].sort(),
       );;
@@ -830,6 +911,7 @@ describe('fallback', function () {
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
         [
+          'ogType',
           'charset',
         ].sort(),
       );;
@@ -839,7 +921,7 @@ describe('fallback', function () {
       const body = '';
       const $ = load(body);
       const ogObject = fallback({}, {}, $, body);
-      assert.deepStrictEqual((ogObject), {});
+      assert.deepStrictEqual((ogObject), { ogType: 'website' });
     });
   });
 });

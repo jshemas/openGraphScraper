@@ -104,9 +104,11 @@ describe('twitter', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '1401488693436528');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'fbAppId',
             'ogDescription',

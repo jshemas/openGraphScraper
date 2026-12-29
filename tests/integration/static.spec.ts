@@ -262,9 +262,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/bjango');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'ogTitle',
             'ogLocale',
@@ -378,9 +380,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.fbAppId), '50576790299');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'fbAppId',
             'jsonLD',
@@ -844,9 +848,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'jsonLD',
             'ogDescription',
@@ -1221,9 +1227,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'jsonLD',
             'ogDescription',
@@ -1767,9 +1775,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '116556461780510');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'fbAppId',
             'ogDate',
             'ogDescription',
@@ -2071,9 +2081,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/learnxinyminutes');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'ogImage',
             'ogTitle',
             'ogUrl',
@@ -2491,9 +2503,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/newegg');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'ogDescription',
             'ogImage',
@@ -2533,9 +2547,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'jsonLD',
             'ogDescription',
@@ -2636,9 +2652,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/reddit');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'ogDate',
             'ogDescription',
@@ -2869,9 +2887,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/smile');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'ogDescription',
             'ogImage',
             'ogTitle',
@@ -3183,9 +3203,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/w3');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'ogDate',
             'ogImage',
             'ogTitle',
@@ -3210,9 +3232,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/xkcd');
         assert.deepStrictEqual((result.charset), 'ASCII');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'favicon',
             'ogTitle',
             'requestUrl',

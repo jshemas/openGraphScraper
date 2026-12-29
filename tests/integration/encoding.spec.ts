@@ -89,9 +89,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/360');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'charset',
               'ogImage',
@@ -200,9 +202,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/baidu');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'charset',
               'ogImage',
@@ -232,9 +236,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/csdn');
           assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'jsonLD',
               'charset',
@@ -383,9 +389,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/qq');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'charset',
               'ogDescription',
@@ -412,9 +420,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/sohu');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'charset',
               'ogImage',
@@ -471,9 +481,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/taobao');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'charset',
               'ogDescription',
@@ -516,9 +528,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'gbk');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/tmall');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'charset',
               'ogDescription',
@@ -547,9 +561,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/weibo');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'favicon',
               'charset',
               'ogDescription',
@@ -605,9 +621,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/xinhuanet');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'charset',
               'ogDescription',
               'ogImage',
@@ -632,9 +650,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/zhanqi');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'charset',
               'ogImage',
               'ogTitle',
@@ -657,9 +677,11 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'Shift_JIS');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/abehiroshi');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+              'ogType',
               'charset',
               'ogTitle',
               'requestUrl',

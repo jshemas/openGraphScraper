@@ -20,9 +20,11 @@ describe('fetch', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://www.whatsmyua.info/');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'ogType',
             'ogTitle',
             'ogDescription',
             'requestUrl',

@@ -35,6 +35,11 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     return !options.onlyGetOpenGraphInfo.includes(key);
   };
 
+  if (ogObject.ogType === undefined && options.onlyGetOpenGraphInfo !== true
+    && !$('meta').toArray().some((meta) => (meta.attribs.property || meta.attribs.name || '').toLowerCase() === 'og:type')) {
+    ogObject.ogType = 'website';
+  }
+
   // title fallback
   if (!ogObject.ogTitle && shouldFallback('title')) {
     if ($('title').text() && $('title').text().length > 0) {

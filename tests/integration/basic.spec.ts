@@ -186,9 +186,11 @@ describe('basic', function () {
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'ogType',
           'jsonLD',
           'favicon',
           'ogTitle',
@@ -367,9 +369,11 @@ describe('basic', function () {
       assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/mozilla');
       assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'ogType',
           'favicon',
           'charset',
           'ogDate',

@@ -122,9 +122,11 @@ describe('image', function () {
           type: 'jpg',
         },
       ]);
+      assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'ogType',
           'favicon',
           'ogDescription',
           'ogImage',
