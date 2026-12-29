@@ -105,7 +105,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageAlt = ogObject.ogImageAlt ?? [];
   }
 
-  // format images and limit to 10
+  // format images
   const ogImages: ImageObject[] = zip(
     ogObject.ogImageProperty,
     ogObject.ogImageWidth,
@@ -116,7 +116,6 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   )
     .map(mediaMapper)
     .filter((value:ImageObject) => value.url !== '')
-    .filter((value:ImageObject, index:number) => index < 10)
     .sort(mediaSorter);
 
   // sets ogVideo property/width/height/type to empty array if one these exists
@@ -137,7 +136,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogVideoAlt = ogObject.ogVideoAlt ?? [];
   }
 
-  // format videos and limit to 10
+  // format videos
   const ogVideos: VideoObject[] = zip(
     ogObject.ogVideoProperty,
     ogObject.ogVideoWidth,
@@ -148,7 +147,6 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   )
     .map(mediaMapper)
     .filter((value:VideoObject) => value.url !== '')
-    .filter((value:VideoObject, index:number) => index < 10)
     .sort(mediaSorter);
 
   // sets twitter image src/property/width/height/alt to empty array if one these exists
@@ -166,7 +164,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterImageAlt = ogObject.twitterImageAlt ?? [];
   }
 
-  // format twitter images and limit to 10
+  // format twitter images
   const twitterImages: TwitterImageObject[] = zip(
     ogObject.twitterImageProperty,
     ogObject.twitterImageWidth,
@@ -175,7 +173,6 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   )
     .map(mediaMapperTwitterImage)
     .filter((value:TwitterImageObject) => value.url !== '')
-    .filter((value:TwitterImageObject, index:number) => index < 10)
     .sort(mediaSorter);
 
   // sets twitter property/width/height/stream to empty array if one these exists
@@ -190,7 +187,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterPlayerStream = ogObject.twitterPlayerStream ?? [];
   }
 
-  // format twitter player and limit to 10
+  // format twitter player
   const twitterPlayers: TwitterPlayerObject[] = zip(
     ogObject.twitterPlayerProperty,
     ogObject.twitterPlayerWidth,
@@ -198,16 +195,15 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterPlayerStream,
   ).map(mediaMapperTwitterPlayer)
     .filter((value:TwitterPlayerObject) => value.url !== '')
-    .filter((value:TwitterPlayerObject, index:number) => index < 10)
     .sort(mediaSorter);
 
   if (ogObject.musicSong) {
-    ogObject.musicSong = ogObject.musicSong.filter((song) => song.url !== '').slice(0, 10).sort(mediaSorterMusicSong);
+    ogObject.musicSong = ogObject.musicSong.filter((song) => song.url !== '').sort(mediaSorterMusicSong);
     if (!ogObject.musicSong.length) delete ogObject.musicSong;
   }
   ogObject.musicAlbum?.forEach((album) => {
     if (album.songs) {
-      album.songs = album.songs.filter((song) => song.url !== '').slice(0, 10).sort(mediaSorterMusicSong);
+      album.songs = album.songs.filter((song) => song.url !== '').sort(mediaSorterMusicSong);
       if (!album.songs.length) delete album.songs;
     }
   });

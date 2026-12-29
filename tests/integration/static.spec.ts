@@ -2458,7 +2458,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogUrl), 'http://www.newegg.com/Product/Product.aspx?Item=N82E16828840014');
         assert.deepStrictEqual((result.ogTitle), 'XYZprinting da Vinci 2.0 Duo FFF (Fused Filament Fabrication) ABS/PLA Dual Nozzle 3D Printer-Newegg.com');
         assert.deepStrictEqual((result.ogDescription), 'Buy XYZprinting da Vinci 2.0 Duo FFF &#40;Fused Filament Fabrication&#41; ABS&#47;PLA Dual Nozzle 3D Printer with fast shipping and top-rated customer service.Once you know, you Newegg&#33;');
-        assert.deepStrictEqual((result.ogImage), [
+        assert.deepStrictEqual((result.ogImage?.slice(0, 10)), [
           {
             url: 'http://images10.newegg.com/WebResource/Themes/2005/Nest/logo_424x210.png',
             type: 'png',
@@ -2500,6 +2500,7 @@ describe('static', function () {
             type: 'gif',
           },
         ]);
+        assert.ok((result.ogImage?.length ?? 0) > 10);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/newegg');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
@@ -2761,7 +2762,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterSite), '@rottentomatoes');
         assert.deepStrictEqual((result.twitterTitle), 'Inception');
         assert.deepStrictEqual((result.ogLocale), 'en');
-        assert.deepStrictEqual((result.ogImage), [
+        assert.deepStrictEqual((result.ogImage?.slice(0, 10)), [
           {
             url: 'https://staticv2.rottentomatoes.com/static/images/logos/rtlogo.png',
             type: 'png',
@@ -2803,6 +2804,7 @@ describe('static', function () {
             type: 'gif',
           },
         ]);
+        assert.ok((result.ogImage?.length ?? 0) > 10);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/rottentomatoes');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '326803741017');
@@ -2841,7 +2843,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogUrl), 'https://www.amazon.com/Node-js-Right-Way-Server-Side-JavaScript/dp/1937785734');
         assert.deepStrictEqual((result.ogTitle), 'Node.js the Right Way: Practical, Server-Side JavaScript That Scales: Jim Wilson: 9781937785734: Amazon.com: Books');
         assert.deepStrictEqual((result.ogDescription), 'Node.js the Right Way: Practical, Server-Side JavaScript That Scales [Jim Wilson] on Amazon.com. *FREE* shipping on qualifying offers. Get to the forefront of server-side JavaScript programming by writing compact, robust, fast, networked Node applications that scale. Ready to take JavaScript beyond the browser');
-        assert.deepStrictEqual((result.ogImage), [
+        assert.deepStrictEqual((result.ogImage?.slice(0, 10)), [
           {
             url: 'https://images-na.ssl-images-amazon.com/images/G/01/gno/sprites/global-sprite_bluebeacon-32-v1._CB295592523_.png',
             type: 'png',
@@ -2884,6 +2886,7 @@ describe('static', function () {
             type: 'jpg',
           },
         ]);
+        assert.ok((result.ogImage?.length ?? 0) > 10);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/smile');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.success), true);

@@ -4,33 +4,50 @@ import { describe, it } from 'node:test';
 import { mediaSetup } from '../../lib/media';
 
 describe('media', function () {
-  it('limits each formatted media collection to 10 entries', function () {
-    const urls = Array.from({ length: 12 }, (_, index) => `https://test.com/image-${index}.png`);
+  it('preserves all media entries beyond the 10th, 15th, and 50th positions', function () {
+    for (const count of [11, 15, 50]) {
+      const urls = Array.from({ length: count }, (_, index) => `https://test.com/media-${index}.png`);
+      const ogMedia = mediaSetup({
+        ogImageProperty: urls,
+        ogVideoProperty: urls,
+        twitterImageProperty: urls,
+        twitterPlayerProperty: urls,
+        musicSong: urls.map((url) => ({ url })),
+      });
 
-    const ogMedia = mediaSetup({
-      ogImageProperty: urls,
-      ogVideoProperty: urls,
-      twitterImageProperty: urls,
-      twitterPlayerProperty: urls,
-      musicSong: urls.map((url) => ({ url })),
-    });
-
-    assert.strictEqual((ogMedia.ogImage).length, 10);
-    assert.strictEqual((ogMedia.ogVideo).length, 10);
-    assert.strictEqual((ogMedia.twitterImage).length, 10);
-    assert.strictEqual((ogMedia.twitterPlayer).length, 10);
-    assert.strictEqual((ogMedia.musicSong).length, 10);
+      assert.strictEqual(ogMedia.ogImage?.length, count);
+      assert.strictEqual(ogMedia.ogImage?.at(-1)?.url, urls.at(-1));
+      assert.strictEqual(ogMedia.ogVideo?.length, count);
+      assert.strictEqual(ogMedia.ogVideo?.at(-1)?.url, urls.at(-1));
+      assert.strictEqual(ogMedia.twitterImage?.length, count);
+      assert.strictEqual(ogMedia.twitterImage?.at(-1)?.url, urls.at(-1));
+      assert.strictEqual(ogMedia.twitterPlayer?.length, count);
+      assert.strictEqual(ogMedia.twitterPlayer?.at(-1)?.url, urls.at(-1));
+      assert.strictEqual(ogMedia.musicSong?.length, count);
+      assert.strictEqual(ogMedia.musicSong?.at(-1)?.url, urls.at(-1));
+    }
   });
 
-  it('limits each album song collection independently', function () {
+  it('preserves every song in each album independently', function () {
     const songs = Array.from({ length: 12 }, (_, index) => ({ url: `song-${index}` }));
     const result = mediaSetup({
       musicAlbum: [{ url: 'first', songs }, { url: 'second', songs }],
     });
 
-    assert.strictEqual(result.musicAlbum?.[0].songs?.length, 10);
-    assert.strictEqual(result.musicAlbum?.[1].songs?.length, 10);
-    assert.strictEqual(result.musicAlbum?.[1].songs?.[9].url, 'song-9');
+    assert.strictEqual(result.musicAlbum?.[0].songs?.length, 12);
+    assert.strictEqual(result.musicAlbum?.[1].songs?.length, 12);
+    assert.strictEqual(result.musicAlbum?.[1].songs?.[11].url, 'song-11');
+  });
+
+  it('keeps duplicate media entries while filtering empty URLs', function () {
+    const duplicateUrl = 'https://test.com/duplicate.png';
+    const result = mediaSetup({
+      ogImageProperty: [duplicateUrl, '', duplicateUrl],
+      musicSong: [{ url: duplicateUrl }, { url: '' }, { url: duplicateUrl }],
+    });
+
+    assert.deepStrictEqual(result.ogImage?.map(({ url }) => url), [duplicateUrl, duplicateUrl]);
+    assert.deepStrictEqual(result.musicSong?.map(({ url }) => url), [duplicateUrl, duplicateUrl]);
   });
 
   it('filters empty URLs without shifting adjacent structured fields', function () {
@@ -422,75 +439,4 @@ describe('media', function () {
     }]);
   });
 
-  it('has more than 10 images', function () {
-    const ogMedia = mediaSetup({
-      ogImageProperty: ['http://test.com/logo1.png', 'http://test.com/logo2.png', 'http://test.com/logo3.png', 'http://test.com/logo4.png', 'http://test.com/logo5.png', 'http://test.com/logo6.png', 'http://test.com/logo7.png', 'http://test.com/logo8.png', 'http://test.com/logo9.png', 'http://test.com/logo10.png', 'http://test.com/logo11.png'],
-      ogImageType: ['image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png', 'image/png'],
-      ogImageWidth: ['300', '300', '300', '300', '300', '300', '300', '300', '300', '300', '300'],
-      ogImageHeight: ['300', '300', '300', '300', '300', '300', '300', '300', '300', '300', '300'],
-    });
-
-    assert.deepStrictEqual((ogMedia.ogImage), [
-      {
-        url: 'http://test.com/logo1.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo2.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo3.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo4.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo5.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo6.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo7.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo8.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo9.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-      {
-        url: 'http://test.com/logo10.png',
-        width: '300',
-        height: '300',
-        type: 'image/png',
-      },
-    ]);
-  });
 });
