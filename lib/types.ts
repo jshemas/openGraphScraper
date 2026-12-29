@@ -378,6 +378,7 @@ export interface OgObjectInternal {
   twitterTitle?: string;
   twitterUrl?: string;
   updatedTime?: string;
+  videoSeries?: string;
 }
 
 // Omit values from mediaMapperProperties

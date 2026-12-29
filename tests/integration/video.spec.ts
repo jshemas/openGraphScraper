@@ -1,9 +1,32 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
+import undici = require('undici');
 
 import ogs from '../../index';
 
 describe('video', function () {
+  it('returns an episode series from supplied and fetched HTML', async function () {
+    const html = `<html><head>
+      <meta property="og:type" content="video.episode">
+      <meta property="video:series" content="https://example.com/series">
+    </head></html>`;
+    const supplied = await ogs({ html });
+    assert.strictEqual(supplied.result.ogType, 'video.episode');
+    assert.strictEqual(supplied.result.videoSeries, 'https://example.com/series');
+
+    const fetchStub = mock.method(undici, 'fetch', async () => new undici.Response(html, {
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    }));
+    try {
+      const fetched = await ogs({ url: 'http://1.1.1.1/episode' });
+      assert.strictEqual(fetchStub.mock.callCount(), 1);
+      assert.strictEqual(fetched.result.ogType, 'video.episode');
+      assert.strictEqual(fetched.result.videoSeries, 'https://example.com/series');
+    } finally {
+      fetchStub.mock.restore();
+    }
+  });
+
   it('Test Youtube Video - Should Return correct Open Graph Info', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/youtube.html' }).then(function ({ error, result, response }) {
       console.log('error:', error);

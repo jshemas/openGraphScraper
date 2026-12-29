@@ -259,6 +259,11 @@ const fields: Fields = [
     fieldName: 'ogVideoSeries',
   },
   {
+    multiple: false,
+    property: 'video:series',
+    fieldName: 'videoSeries',
+  },
+  {
     multiple: true,
     property: 'og:video:width',
     fieldName: 'ogVideoWidth',

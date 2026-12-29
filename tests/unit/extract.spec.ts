@@ -144,6 +144,22 @@ describe('extract meta tags', function () {
     assert.strictEqual(result.twitterTitle, 'First Twitter title');
   });
 
+  it('extracts video series case-insensitively while preserving the legacy field', function () {
+    const result = extractMetaTags(`
+      <meta property="video:series" content="https://example.com/series">
+      <meta property="VIDEO:SERIES" content="https://example.com/other">
+      <meta property="OG:VIDEO:SERIES" content="https://example.com/legacy">
+    `, { onlyGetOpenGraphInfo: true });
+
+    assert.strictEqual(result.videoSeries, 'https://example.com/series');
+    assert.strictEqual(result.ogVideoSeries, 'https://example.com/legacy');
+    const uppercase = extractMetaTags('<meta property="VIDEO:SERIES" content="uppercase">', {});
+    assert.strictEqual(uppercase.videoSeries, 'uppercase');
+    const absent = extractMetaTags('', {});
+    assert.strictEqual(Object.hasOwn(absent, 'videoSeries'), false);
+    assert.strictEqual(Object.hasOwn(absent, 'ogVideoSeries'), false);
+  });
+
   it('preserves repeated array properties in document order', function () {
     const result = extractMetaTags(`
       <html><head>

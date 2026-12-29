@@ -361,5 +361,6 @@ export interface OgObjectInternal {
     twitterTitle?: string;
     twitterUrl?: string;
     updatedTime?: string;
+    videoSeries?: string;
 }
 export type OgObject = Omit<OgObjectInternal, 'musicAlbumDisc' | 'musicAlbumTrack' | 'musicAlbumUrl' | 'musicSongDisc' | 'musicSongProperty' | 'musicSongTrack' | 'musicSongUrl' | 'ogImageAlt' | 'ogImageHeight' | 'ogImageProperty' | 'ogImageSecureURL' | 'ogImageType' | 'ogImageURL' | 'ogImageWidth' | 'ogVideoAlt' | 'ogVideoHeight' | 'ogVideoProperty' | 'ogVideoSecureURL' | 'ogVideoType' | 'ogVideoWidth' | 'twitterImageAlt' | 'twitterImageHeight' | 'twitterImageProperty' | 'twitterImageSrc' | 'twitterImageWidth' | 'twitterPlayerHeight' | 'twitterPlayerProperty' | 'twitterPlayerStream' | 'twitterPlayerWidth'>;
