@@ -30,6 +30,50 @@ describe('Open Graph literal validation', function () {
     }
   });
 
+  it('validates MIME type names for all media types', function () {
+    const valid = [
+      'image/jpeg', 'video/mp4', 'audio/mpeg', 'APPLICATION/VND.Example+JSON',
+      'application/x-example', 'a!#$&^_.+-/b!#$&^_.+-', `${'a'.repeat(127)}/${'b'.repeat(127)}`,
+    ];
+    const invalid = [
+      '', 'jpeg', 'image', 'image/', '/jpeg', 'image//jpeg', 'image/jpeg/extra',
+      ' image/jpeg', 'image/jpeg ', 'image /jpeg', 'image/jp eg', 'image/jpeg\n',
+      'image/jpeg\r', 'image/jpeg\t', 'image/jpeg\u0000', 'image/jpeg\u007f',
+      'image/jpeg\u2028', 'image/jpeg; charset=utf-8', 'image/*', '.image/jpeg', 'image/+jpeg',
+      `${'a'.repeat(128)}/jpeg`, `image/${'b'.repeat(128)}`,
+    ];
+    for (const property of ['og:image:type', 'og:video:type', 'og:audio:type']) {
+      for (const value of valid) assert.equal(isValidOpenGraphProperty(property, value), true, `${property}: ${value}`);
+      for (const value of invalid) {
+        assert.equal(isValidOpenGraphProperty(property, value), false, `${property}: ${JSON.stringify(value)}`);
+      }
+    }
+  });
+
+  it('filters invalid media MIME types only in strict mode without shifting them to other roots', async function () {
+    const types = ['jpeg', 'image/', 'video/mp4', 'application/vnd.example+json'];
+    const html = ['image', 'video', 'audio'].flatMap((media) => types.map((value, index) => `
+      <meta property="og:${media}" content="https://example.com/${media}/${index}">
+      <meta property="og:${media}:type" content="${value}">
+    `)).join('');
+    const defaults = await ogs({ html, onlyGetOpenGraphInfo: true });
+    const disabled = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: false } });
+    const strict = await ogs({ html, onlyGetOpenGraphInfo: true, openGraphValidation: { strict: true } });
+    assert.deepEqual(disabled.result, defaults.result);
+    for (const media of ['image', 'video', 'audio'] as const) {
+      const field = media === 'image' ? 'ogImage' : media === 'video' ? 'ogVideo' : 'ogAudio';
+      assert.deepEqual(defaults.result[field], types.map((type, index) => ({
+        url: `https://example.com/${media}/${index}`, type,
+      })));
+      assert.deepEqual(strict.result[field], types.map((type, index) => ({
+        url: `https://example.com/${media}/${index}`,
+        ...(index >= 2 ? { type } : {}),
+      })));
+    }
+    assert.equal(defaults.result.ogAudioType, 'jpeg');
+    assert.equal(strict.result.ogAudioType, 'video/mp4');
+  });
+
   it('validates music disc and track numbers as positive 32-bit integers', function () {
     for (const root of ['music:album', 'music:song', 'music:album:song']) {
       for (const part of ['disc', 'track']) {

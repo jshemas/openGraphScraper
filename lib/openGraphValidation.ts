@@ -89,6 +89,7 @@ const positiveIntegerProperties = new Set([
   'music:album:song:disc', 'music:album:song:track',
   'og:image:width', 'og:image:height', 'og:video:width', 'og:video:height',
 ]);
+const mediaTypeProperties = new Set(['og:image:type', 'og:video:type', 'og:audio:type']);
 
 export function isValidOpenGraphProperty(property: string, value: string): boolean {
   if (!isString(value)) return false;
@@ -99,6 +100,9 @@ export function isValidOpenGraphProperty(property: string, value: string): boole
     return /^[A-Za-z]{2,3}_[A-Za-z]{2}(?![\s\S])/.test(value);
   }
   if (positiveIntegerProperties.has(property)) return isPositiveInteger(value);
+  if (mediaTypeProperties.has(property)) {
+    return /^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}(?![\s\S])/i.test(value);
+  }
   if (property === 'payment:amount') return isFloat(value);
   return true;
 }
