@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
-import { encode } from 'iconv-lite';
+import iconv from 'iconv-lite';
 
 import undici = require('undici');
 import {
@@ -863,7 +863,7 @@ describe('static check meta tags', function () {
       <meta name="twitter:image:src" content="https://r.r10s.jp/com/img/home/top/ogp.png">
     </head></html>`;
     /* eslint-enable max-len */
-    const metaHTMLBuffer = encode(metaHTML, 'sjis');
+    const metaHTMLBuffer = iconv.encode(metaHTML, 'sjis');
 
     mockAgent.get('http://www.test.com')
       .intercept({ path: '/' })
@@ -911,7 +911,7 @@ describe('static check meta tags', function () {
       <meta name="twitter:image:src" content="https://r.r10s.jp/com/img/home/top/ogp.png">
     </head></html>`;
     /* eslint-enable max-len */
-    const metaHTMLBuffer = encode(metaHTML, 'euc-jp');
+    const metaHTMLBuffer = iconv.encode(metaHTML, 'euc-jp');
 
     mockAgent.get('http://www.test.com')
       .intercept({ path: '/' })

@@ -7,7 +7,7 @@ import undici = require('undici');
 import {
   getGlobalDispatcher, MockAgent, setGlobalDispatcher,
 } from 'undici';
-import { encode } from 'iconv-lite';
+import iconv from 'iconv-lite';
 import ogs from '../../index';
 
 const basicHTML = `
@@ -1036,7 +1036,7 @@ describe('return ogs', function () {
         </body>
       </html>
       `;
-      const htmlBuffer = encode(html, 'shift_jis');
+      const htmlBuffer = iconv.encode(html, 'shift_jis');
       mockAgent.get('http://www.test.com')
         .intercept({ path: '/' })
         .reply(200, htmlBuffer);
@@ -1069,7 +1069,7 @@ describe('return ogs', function () {
         </body>
       </html>
       `;
-      const htmlBuffer = encode(html, 'shift_jis');
+      const htmlBuffer = iconv.encode(html, 'shift_jis');
       mockAgent.get('http://www.test.com')
         .intercept({ path: '/' })
         .reply(200, htmlBuffer);

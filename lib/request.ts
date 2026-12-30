@@ -2,7 +2,7 @@ import { lookup as dnsLookup } from 'node:dns';
 import {
   Agent, fetch, Headers, type RequestInit, type Response as UndiciResponse,
 } from 'undici';
-import { decode } from 'iconv-lite';
+import iconv from 'iconv-lite';
 import { load, type CheerioAPI } from 'cheerio';
 import chardet from 'chardet';
 import type { OpenGraphScraperOptions } from './types';
@@ -247,7 +247,7 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
     if (charset.toLowerCase() === 'utf-8') {
       body = bodyText;
     } else {
-      body = decode(Buffer.from(bodyArrayBuffer), charset);
+      body = iconv.decode(Buffer.from(bodyArrayBuffer), charset);
     }
 
     if (response.status && (response.status.toString().startsWith('4') || response.status.toString().startsWith('5'))) {
