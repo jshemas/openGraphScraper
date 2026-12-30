@@ -94,7 +94,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   )
     .map(mediaMapper)
     .filter((value:ImageObject) => value.url !== '')
-    .filter((value:ImageObject, index:number) => index < 10);
+    .filter((value:ImageObject, index) => index < 10);
 
   // sets ogVideo property/width/height/type to empty array if one these exists
   if (
@@ -125,7 +125,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   )
     .map(mediaMapper)
     .filter((value:VideoObject) => value.url !== '')
-    .filter((value:VideoObject, index:number) => index < 10);
+    .filter((value:VideoObject, index) => index < 10);
 
   if (!ogObject.ogAudio && ogObject.ogAudioSecureURL) {
     ogObject.ogAudio = [{ url: ogObject.ogAudioSecureURL, secureUrl: ogObject.ogAudioSecureURL }];
@@ -159,7 +159,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
   )
     .map(mediaMapperTwitterImage)
     .filter((value:TwitterImageObject) => value.url !== '')
-    .filter((value:TwitterImageObject, index:number) => index < 10);
+    .filter((value:TwitterImageObject, index) => index < 10);
 
   // sets twitter property/width/height/stream to empty array if one these exists
   if (ogObject.twitterPlayerProperty
@@ -181,7 +181,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterPlayerStream,
   ).map(mediaMapperTwitterPlayer)
     .filter((value:TwitterPlayerObject) => value.url !== '')
-    .filter((value:TwitterPlayerObject, index:number) => index < 10);
+    .filter((value:TwitterPlayerObject, index) => index < 10);
 
   if (ogObject.musicSong) {
     ogObject.musicSong = ogObject.musicSong.filter((song) => song.url !== '').slice(0, 10).sort(mediaSorterMusicSong);
