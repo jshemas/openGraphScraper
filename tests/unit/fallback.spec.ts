@@ -277,15 +277,15 @@ describe('fallback', function () {
   });
 
   describe('ogImage', function () {
-    it('returns all valid fallback images beyond the 10th item', function () {
-      const images = Array.from({ length: 15 }, (_, index) => (
+    it('limits fallback images to 10', function () {
+      const images = Array.from({ length: 12 }, (_, index) => (
         `<img src="https://example.com/image-${index}.png">`
       )).join('');
       const $ = load(`<html><body>${images}</body></html>`);
       const ogObject = fallback({}, {}, $, '');
 
-      assert.strictEqual(ogObject.ogImage?.length, 15);
-      assert.strictEqual(ogObject.ogImage?.[14].url, 'https://example.com/image-14.png');
+      assert.strictEqual(ogObject.ogImage?.length, 10);
+      assert.strictEqual(ogObject.ogImage?.[9].url, 'https://example.com/image-9.png');
     });
 
     it('when there is a og image already found', function () {

@@ -2500,7 +2500,6 @@ describe('static', function () {
             type: 'gif',
           },
         ]);
-        assert.ok((result.ogImage?.length ?? 0) > 10);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/newegg');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
@@ -2804,7 +2803,6 @@ describe('static', function () {
             type: 'gif',
           },
         ]);
-        assert.ok((result.ogImage?.length ?? 0) > 10);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/rottentomatoes');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '326803741017');
@@ -2886,7 +2884,6 @@ describe('static', function () {
             type: 'jpg',
           },
         ]);
-        assert.ok((result.ogImage?.length ?? 0) > 10);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/smile');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.success), true);

@@ -28,32 +28,6 @@ describe('image', function () {
     ]);
   });
 
-  it('returns every Open Graph image from supplied HTML', async function () {
-    const tags = Array.from({ length: 50 }, (_, index) => (
-      `<meta property="og:image" content="https://example.com/image-${index}.png">`
-    )).join('');
-    const { error, result } = await ogs({ html: `<html><head>${tags}</head></html>` });
-
-    assert.strictEqual(error, false);
-    assert.strictEqual(result.ogImage?.length, 50);
-    assert.strictEqual(result.ogImage?.[10].url, 'https://example.com/image-10.png');
-    assert.strictEqual(result.ogImage?.[14].url, 'https://example.com/image-14.png');
-    assert.strictEqual(result.ogImage?.[49].url, 'https://example.com/image-49.png');
-  });
-
-  it('returns every valid fallback image from supplied HTML', async function () {
-    const images = Array.from({ length: 15 }, (_, index) => (
-      `<img src="https://example.com/image-${index}.png">`
-    )).join('');
-    const { error, result } = await ogs({
-      html: `<html><body>${images}<img src=""><img src="https://example.com/not-image.txt"></body></html>`,
-    });
-
-    assert.strictEqual(error, false);
-    assert.strictEqual(result.ogImage?.length, 15);
-    assert.strictEqual(result.ogImage?.[14].url, 'https://example.com/image-14.png');
-  });
-
   it('Test Flickr Image - Should Return correct Open Graph Info', function () {
     return ogs({ url: 'https://jshemas.github.io/openGraphScraperPages/flickr' }).then(function ({ error, result, response }) {
       console.log('error:', error);
@@ -172,7 +146,6 @@ describe('image', function () {
           type: 'jpg',
         },
       ]);
-      assert.ok((result.ogImage?.length ?? 0) > 10);
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),

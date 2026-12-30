@@ -4,39 +4,32 @@ import { describe, it } from 'node:test';
 import { mediaSetup } from '../../lib/media';
 
 describe('media', function () {
-  it('preserves all media entries beyond the 10th, 15th, and 50th positions', function () {
-    for (const count of [11, 15, 50]) {
-      const urls = Array.from({ length: count }, (_, index) => `https://test.com/media-${index}.png`);
-      const ogMedia = mediaSetup({
-        ogImageProperty: urls,
-        ogVideoProperty: urls,
-        twitterImageProperty: urls,
-        twitterPlayerProperty: urls,
-        musicSong: urls.map((url) => ({ url })),
-      });
+  it('limits each formatted media collection to 10 entries', function () {
+    const urls = Array.from({ length: 12 }, (_, index) => `https://test.com/media-${index}.png`);
+    const ogMedia = mediaSetup({
+      ogImageProperty: urls,
+      ogVideoProperty: urls,
+      twitterImageProperty: urls,
+      twitterPlayerProperty: urls,
+      musicSong: urls.map((url) => ({ url })),
+    });
 
-      assert.strictEqual(ogMedia.ogImage?.length, count);
-      assert.strictEqual(ogMedia.ogImage?.at(-1)?.url, urls.at(-1));
-      assert.strictEqual(ogMedia.ogVideo?.length, count);
-      assert.strictEqual(ogMedia.ogVideo?.at(-1)?.url, urls.at(-1));
-      assert.strictEqual(ogMedia.twitterImage?.length, count);
-      assert.strictEqual(ogMedia.twitterImage?.at(-1)?.url, urls.at(-1));
-      assert.strictEqual(ogMedia.twitterPlayer?.length, count);
-      assert.strictEqual(ogMedia.twitterPlayer?.at(-1)?.url, urls.at(-1));
-      assert.strictEqual(ogMedia.musicSong?.length, count);
-      assert.strictEqual(ogMedia.musicSong?.at(-1)?.url, urls.at(-1));
-    }
+    assert.strictEqual(ogMedia.ogImage?.length, 10);
+    assert.strictEqual(ogMedia.ogVideo?.length, 10);
+    assert.strictEqual(ogMedia.twitterImage?.length, 10);
+    assert.strictEqual(ogMedia.twitterPlayer?.length, 10);
+    assert.strictEqual(ogMedia.musicSong?.length, 10);
   });
 
-  it('preserves every song in each album independently', function () {
+  it('limits each album song collection independently', function () {
     const songs = Array.from({ length: 12 }, (_, index) => ({ url: `song-${index}` }));
     const result = mediaSetup({
       musicAlbum: [{ url: 'first', songs }, { url: 'second', songs }],
     });
 
-    assert.strictEqual(result.musicAlbum?.[0].songs?.length, 12);
-    assert.strictEqual(result.musicAlbum?.[1].songs?.length, 12);
-    assert.strictEqual(result.musicAlbum?.[1].songs?.[11].url, 'song-11');
+    assert.strictEqual(result.musicAlbum?.[0].songs?.length, 10);
+    assert.strictEqual(result.musicAlbum?.[1].songs?.length, 10);
+    assert.strictEqual(result.musicAlbum?.[1].songs?.[9].url, 'song-9');
   });
 
   it('keeps duplicate media entries while filtering empty URLs', function () {

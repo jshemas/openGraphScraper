@@ -340,7 +340,6 @@ describe('spotify', function () {
         track: '10',
         url: 'https://open.spotify.com/track/15YteXcgC1tRTDrKKclPOp',
       }]);
-      assert.ok((result.musicSong?.length ?? 0) > 10);
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/spotifyPlayList');
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.fbAppId), '174829003346');

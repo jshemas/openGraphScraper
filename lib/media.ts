@@ -83,7 +83,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageAlt = ogObject.ogImageAlt ?? [];
   }
 
-  // format images
+  // format images and limit to 10
   const ogImages: ImageObject[] = zip(
     ogObject.ogImageProperty,
     ogObject.ogImageWidth,
@@ -93,7 +93,8 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageSecureURL,
   )
     .map(mediaMapper)
-    .filter((value:ImageObject) => value.url !== '');
+    .filter((value:ImageObject) => value.url !== '')
+    .filter((value:ImageObject, index:number) => index < 10);
 
   // sets ogVideo property/width/height/type to empty array if one these exists
   if (
@@ -113,7 +114,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogVideoAlt = ogObject.ogVideoAlt ?? [];
   }
 
-  // format videos
+  // format videos and limit to 10
   const ogVideos: VideoObject[] = zip(
     ogObject.ogVideoProperty,
     ogObject.ogVideoWidth,
@@ -123,7 +124,8 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogVideoSecureURL,
   )
     .map(mediaMapper)
-    .filter((value:VideoObject) => value.url !== '');
+    .filter((value:VideoObject) => value.url !== '')
+    .filter((value:VideoObject, index:number) => index < 10);
 
   if (!ogObject.ogAudio && ogObject.ogAudioSecureURL) {
     ogObject.ogAudio = [{ url: ogObject.ogAudioSecureURL, secureUrl: ogObject.ogAudioSecureURL }];
@@ -148,7 +150,7 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterImageAlt = ogObject.twitterImageAlt ?? [];
   }
 
-  // format twitter images
+  // format twitter images and limit to 10
   const twitterImages: TwitterImageObject[] = zip(
     ogObject.twitterImageProperty,
     ogObject.twitterImageWidth,
@@ -156,7 +158,8 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterImageAlt,
   )
     .map(mediaMapperTwitterImage)
-    .filter((value:TwitterImageObject) => value.url !== '');
+    .filter((value:TwitterImageObject) => value.url !== '')
+    .filter((value:TwitterImageObject, index:number) => index < 10);
 
   // sets twitter property/width/height/stream to empty array if one these exists
   if (ogObject.twitterPlayerProperty
@@ -170,22 +173,23 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.twitterPlayerStream = ogObject.twitterPlayerStream ?? [];
   }
 
-  // format twitter player
+  // format twitter player and limit to 10
   const twitterPlayers: TwitterPlayerObject[] = zip(
     ogObject.twitterPlayerProperty,
     ogObject.twitterPlayerWidth,
     ogObject.twitterPlayerHeight,
     ogObject.twitterPlayerStream,
   ).map(mediaMapperTwitterPlayer)
-    .filter((value:TwitterPlayerObject) => value.url !== '');
+    .filter((value:TwitterPlayerObject) => value.url !== '')
+    .filter((value:TwitterPlayerObject, index:number) => index < 10);
 
   if (ogObject.musicSong) {
-    ogObject.musicSong = ogObject.musicSong.filter((song) => song.url !== '').sort(mediaSorterMusicSong);
+    ogObject.musicSong = ogObject.musicSong.filter((song) => song.url !== '').slice(0, 10).sort(mediaSorterMusicSong);
     if (!ogObject.musicSong.length) delete ogObject.musicSong;
   }
   ogObject.musicAlbum?.forEach((album) => {
     if (album.songs) {
-      album.songs = album.songs.filter((song) => song.url !== '').sort(mediaSorterMusicSong);
+      album.songs = album.songs.filter((song) => song.url !== '').slice(0, 10).sort(mediaSorterMusicSong);
       if (!album.songs.length) delete album.songs;
     }
   });

@@ -87,7 +87,9 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       if ($(imageElement).attr('height') && Number($(imageElement).attr('height'))) fallbackImage.height = Number($(imageElement).attr('height'));
       ogObject.ogImage?.push(fallbackImage);
     });
-    ogObject.ogImage = ogObject.ogImage.filter((value) => value.url !== '');
+    ogObject.ogImage = ogObject.ogImage
+      .filter((value) => value.url !== '')
+      .filter((value, index) => index < 10);
     if (ogObject.ogImage.length === 0) delete ogObject.ogImage;
   } else if (ogObject.ogImage) {
     ogObject.ogImage.map((image) => {
