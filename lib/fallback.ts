@@ -71,13 +71,14 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   // Get all of images if there is no og:image info
   if (!ogObject.ogImage && shouldFallback('image')) {
     ogObject.ogImage = [];
-    $('img').map((index, imageElement) => {
+    // use .each(), Cheerio's .map() is quadratic in the number of matched elements
+    $('img').each((index, imageElement) => {
       const source: string = $(imageElement).attr('src') ?? '';
-      if (!source) return false;
+      if (!source) return;
       const type = findImageTypeFromUrl(source);
       if (
         !isUrlValid(source, (options.urlValidatorSettings ?? defaultUrlValidatorSettings)) || !isImageTypeValid(type)
-      ) return false;
+      ) return;
       const fallbackImage: ImageObject = {
         url: source,
         type,
@@ -85,7 +86,6 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       if ($(imageElement).attr('width') && Number($(imageElement).attr('width'))) fallbackImage.width = Number($(imageElement).attr('width'));
       if ($(imageElement).attr('height') && Number($(imageElement).attr('height'))) fallbackImage.height = Number($(imageElement).attr('height'));
       ogObject.ogImage?.push(fallbackImage);
-      return false;
     });
     ogObject.ogImage = ogObject.ogImage.filter((value) => value.url !== '');
     if (ogObject.ogImage.length === 0) delete ogObject.ogImage;
