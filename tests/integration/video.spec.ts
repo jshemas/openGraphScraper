@@ -40,6 +40,7 @@ describe('video', function () {
       assert.deepStrictEqual((result.alIosUrl), 'vnd.youtube://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=applinks');
       assert.ok(['https://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=applinks', 'http://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=applinks'].includes((result.alWebUrl)));
       assert.deepStrictEqual((result.ogSiteName), 'YouTube');
+      assert.deepStrictEqual((result.author), 'Rick Astley');
       assert.deepStrictEqual((result.ogUrl), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
       assert.deepStrictEqual((result.ogTitle), 'Rick Astley - Never Gonna Give You Up (Official Music Video)');
       assert.ok(typeof ((result.ogDescription)) === 'string' && Object.keys((result.ogDescription)).length > 0);
@@ -109,6 +110,7 @@ describe('video', function () {
           'alIosAppStoreId',
           'alIosUrl',
           'alWebUrl',
+          'author',
           'ogDate',
           'ogDescription',
           'ogImage',
@@ -157,6 +159,7 @@ describe('video', function () {
       assert.deepStrictEqual((result.alIosUrl), 'vnd.youtube://www.youtube.com/watch?v=nFbKMg4E3JM&feature=applinks');
       assert.ok(['https://www.youtube.com/watch?v=nFbKMg4E3JM&feature=applinks', 'http://www.youtube.com/watch?v=nFbKMg4E3JM&feature=applinks'].includes((result.alWebUrl)));
       assert.deepStrictEqual((result.ogSiteName), 'YouTube');
+      assert.deepStrictEqual((result.author), 'Vedantu- CBSE Topper');
       assert.deepStrictEqual((result.ogUrl), 'https://www.youtube.com/watch?v=nFbKMg4E3JM');
       assert.deepStrictEqual((result.ogTitle), 'Force Class 10 in One Shot (Full Chapter) | ICSE 10 Physics Chapter 1 - Abhishek Sir |Vedantu 9 & 10');
       assert.ok(typeof ((result.ogDescription)) === 'string' && Object.keys((result.ogDescription)).length > 0);
@@ -225,6 +228,7 @@ describe('video', function () {
           'alIosAppStoreId',
           'alIosUrl',
           'alWebUrl',
+          'author',
           'ogDate',
           'ogDescription',
           'ogImage',

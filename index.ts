@@ -25,7 +25,7 @@ class OpenGraphScraperError extends Error implements ErrorResult {
  *
  * @param {object} [options] - The options used by Open Graph Scraper
  * @param {boolean|string[]} [options.onlyGetOpenGraphInfo] - Only fetch Open Graph info and don't use fallbacks.
- * Use true to disable all fallbacks, or an array containing image, title, description, locale, logo, url,
+ * Use true to disable all fallbacks, or an array containing image, title, author, description, locale, logo, url,
  * favicon, audioUrl, or date to disable fallbacks for specific properties.
  * @param {object[]} [options.customMetaTags] - Custom meta tags to scrape. Each tag requires fieldName,
  * multiple, and property properties.

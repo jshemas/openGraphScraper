@@ -57,6 +57,23 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
+  if (!ogObject.author && shouldFallback('author')) {
+    for (const selector of ['[class*="user-info" i]', '[itemprop="author"] [itemprop="name"]']) {
+      $(selector).each((index, element) => {
+        const content = $(element).attr('content')?.trim();
+        const text = $(element).text().trim();
+        if (content) ogObject.author = content;
+        else if (text) ogObject.author = text;
+        if (ogObject.author) {
+          ogObject.author = ogObject.author.replace(/\s+/g, ' ');
+          return false;
+        }
+        return undefined;
+      });
+      if (ogObject.author) break;
+    }
+  }
+
   // Get meta description tag if og description was not provided
   if (!ogObject.ogDescription && shouldFallback('description')) {
     if (doesElementExist('head > meta[name="description"]', 'content', $)) {
@@ -165,6 +182,8 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       ogObject.ogDate = $('[itemprop*="datemodified" i]').attr('content');
     } else if (doesElementExist('[itemprop="datepublished" i]', 'content', $)) {
       ogObject.ogDate = $('[itemprop="datepublished" i]').attr('content');
+    } else if (doesElementExist('[itemprop="uploaddate" i]', 'content', $)) {
+      ogObject.ogDate = $('[itemprop="uploaddate" i]').attr('content');
     } else if (doesElementExist('[itemprop*="date" i]', 'content', $)) {
       ogObject.ogDate = $('[itemprop*="date" i]').attr('content');
     } else if (doesElementExist('time[itemprop*="date" i]', 'datetime', $)) {

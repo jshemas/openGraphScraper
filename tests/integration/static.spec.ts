@@ -1062,6 +1062,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.favicon), 'https://assets.entrepreneur.com/favicon.ico');
         assert.deepStrictEqual((result.ogSiteName), 'Entrepreneur');
         assert.deepStrictEqual((result.articleAuthor), ['Matthew Humphries']);
+        assert.deepStrictEqual((result.author), 'Matthew Humphries');
         assert.deepStrictEqual((result.ogTitle), 'Origami-Inspired Robot Gripper Could Pack Your Groceries');
         assert.deepStrictEqual((result.ogDescription), 'By taking inspiration from origami, this robot gripper can safely pick up and hold delicate objects while at the same time lift more than 100x its own weight.');
         assert.deepStrictEqual((result.ogUrl), 'https://www.entrepreneur.com/article/330171');
@@ -1100,6 +1101,7 @@ describe('static', function () {
             'articlePublishedTime',
             'articlePublisher',
             'articleTag',
+            'author',
             'ogDate',
             'ogDescription',
             'ogLocale',
@@ -1780,6 +1782,7 @@ describe('static', function () {
           Object.keys((result)).sort(),
           [
             'ogType',
+            'author',
             'fbAppId',
             'ogDate',
             'ogDescription',
@@ -2023,6 +2026,7 @@ describe('static', function () {
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.favicon), 'https://content.cdntwrk.com/files/aHViPTYzMTAyJmNtZD1mYXZpY29uJnZlcnNpb249MTU5MTgxMDAyOSZleHQ9cG5nJnNpemU9MTYmc2lnPWJkNzFjYjE1YWZlOTUzODUwNTBkNTE1ODc5Y2U1Y2M4/favicon.png');
         assert.deepStrictEqual((result.ogType), 'article');
+        assert.deepStrictEqual((result.author), 'Adam Regent');
         assert.deepStrictEqual((result.ogDate), '2020-06-10');
         assert.deepStrictEqual((result.ogTitle), 'Accelerate Growth with Revenue Operations ');
         assert.deepStrictEqual((result.ogUrl), 'https://learn.leandata.com/routing-rules-leandatas-sales-and-marketing-blog/accelerate-growth-with-revenue-operations');
@@ -2044,6 +2048,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'ogDate',
             'ogDescription',
@@ -2552,6 +2557,7 @@ describe('static', function () {
           Object.keys((result)).sort(),
           [
             'ogType',
+            'author',
             'favicon',
             'jsonLD',
             'ogDescription',

@@ -94,6 +94,7 @@ describe('encoding', function () {
             Object.keys((result)).sort(),
             [
               'ogType',
+              'author',
               'favicon',
               'charset',
               'ogImage',
@@ -241,6 +242,7 @@ describe('encoding', function () {
             Object.keys((result)).sort(),
             [
               'ogType',
+              'author',
               'favicon',
               'jsonLD',
               'charset',

@@ -215,6 +215,38 @@ describe('fallback', function () {
     });
   });
 
+  describe('author', function () {
+    it('uses the first non-empty user-info text before nested author markup', function () {
+      const result = extractMetaTags(`
+        <div class="USER-INFO">  </div>
+        <div class="video-user-info"> Channel <span>Name</span> </div>
+        <div itemprop="author"><meta itemprop="name" content="Another author"></div>
+      `, {});
+      assert.strictEqual(result.author, 'Channel Name');
+    });
+
+    it('uses nested author name content or text when user-info is unavailable', function () {
+      for (const name of [
+        '<meta itemprop="name" content="Channel Name">',
+        '<span itemprop="name"> Channel Name </span>',
+        '<span itemprop="name" content=" ">Channel Name</span>',
+      ]) {
+        const result = extractMetaTags(`<div itemprop="author">${name}</div>`, {});
+        assert.strictEqual(result.author, 'Channel Name');
+      }
+      assert.strictEqual(extractMetaTags('<div class="user-info"> </div>', {}).author, undefined);
+    });
+
+    it('preserves metadata and respects disabled fallbacks for supplied HTML', async function () {
+      const html = '<meta name="author" content="Metadata author"><div class="user-info">Channel Name</div>';
+      assert.strictEqual((await ogs({ html })).result.author, 'Metadata author');
+      const fallbackHtml = '<div class="user-info">Channel Name</div>';
+      assert.strictEqual((await ogs({ html: fallbackHtml })).result.author, 'Channel Name');
+      assert.strictEqual((await ogs({ html: fallbackHtml, onlyGetOpenGraphInfo: true })).result.author, undefined);
+      assert.strictEqual((await ogs({ html: fallbackHtml, onlyGetOpenGraphInfo: ['author'] })).result.author, undefined);
+    });
+  });
+
   describe('ogDescription', function () {
     it('when there is a og description already found', function () {
       const data = { ogDescription: 'bar' };
@@ -643,6 +675,17 @@ describe('fallback', function () {
   });
 
   describe('ogDate', function () {
+    it('prefers uploadDate over generic date itemprops but not existing date sources', function () {
+      const html = `
+        <meta itemprop="expirationDate" content="2030-01-01">
+        <meta itemprop="UploadDate" content="2020-01-01">
+      `;
+      assert.strictEqual(extractMetaTags(html, {}).ogDate, '2020-01-01');
+      assert.strictEqual(extractMetaTags(`<meta itemprop="datePublished" content="2019-01-01">${html}`, {}).ogDate, '2019-01-01');
+      assert.strictEqual(extractMetaTags(`<meta property="og:date" content="2018-01-01">${html}`, {}).ogDate, '2018-01-01');
+      assert.strictEqual(extractMetaTags(html, { onlyGetOpenGraphInfo: ['date'] }).ogDate, undefined);
+    });
+
     it('when there is a og date already found', function () {
       const data = { ogDate: 'bar' };
       const $ = load('<html><head><meta name="date" content="foo"></head></html>');
