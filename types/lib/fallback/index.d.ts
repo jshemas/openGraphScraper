@@ -1,5 +1,5 @@
 import type { CheerioAPI } from 'cheerio';
-import type { OpenGraphScraperOptions, OgObjectInternal } from './types';
+import type { OpenGraphScraperOptions, OgObjectInternal } from '../types';
 /**
  * Applies Open Graph, HTML, X, and JSON-LD fallback values to an extracted object.
  *
