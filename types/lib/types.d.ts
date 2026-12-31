@@ -11,7 +11,7 @@ export interface ErrorResult extends Error {
     response: undefined;
     result: OgObject;
 }
-export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'date';
+export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'videoUrl' | 'date';
 /**
  * The options used by Open Graph Scraper
  *

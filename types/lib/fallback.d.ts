@@ -1,13 +1,13 @@
 import type { CheerioAPI } from 'cheerio';
 import type { OpenGraphScraperOptions, OgObjectInternal } from './types';
 /**
- * ogs fallbacks
+ * Applies Open Graph, HTML, X, and JSON-LD fallback values to an extracted object.
  *
- * @param {object} ogObject - the current ogObject
- * @param {object} options - options for ogs
- * @param {object} $ - cheerio.load() of the current html
- * @return {object} object with ogs results with updated fallback values
- *
+ * @param ogObject - Current extracted Open Graph object.
+ * @param options - Open Graph scraper options.
+ * @param $ - Loaded Cheerio document.
+ * @param body - Original HTML body text.
+ * @returns The object with fallback values applied.
  */
 export declare function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOptions, $: CheerioAPI, body: string): OgObjectInternal;
 export default fallback;

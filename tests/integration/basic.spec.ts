@@ -327,6 +327,7 @@ describe('basic', function () {
           'ogTitle',
           'ogType',
           'ogUrl',
+          'ogVideo',
           'requestUrl',
           'success',
           'charset',

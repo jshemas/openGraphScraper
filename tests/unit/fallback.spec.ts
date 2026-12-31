@@ -530,6 +530,80 @@ describe('fallback', function () {
     });
   });
 
+  describe('video fallbacks', function () {
+    it('falls back to video, source, and iframe elements', function () {
+      const $ = load(`
+        <video src="/movie.mp4" width="1280" height="720" type="video/mp4"></video>
+        <video><source src="https://example.com/playlist.m3u8" type="application/vnd.apple.mpegurl"></video>
+        <iframe src="/embed/player" width="640" height="360"></iframe>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.deepStrictEqual(ogObject.ogVideo, [
+        {
+          url: 'https://example.com/movie.mp4',
+          secureUrl: 'https://example.com/movie.mp4',
+          width: 1280,
+          height: 720,
+          type: 'video/mp4',
+        },
+        {
+          url: 'https://example.com/playlist.m3u8',
+          secureUrl: 'https://example.com/playlist.m3u8',
+          type: 'application/vnd.apple.mpegurl',
+        },
+        {
+          url: 'https://example.com/embed/player',
+          secureUrl: 'https://example.com/embed/player',
+          width: 640,
+          height: 360,
+          type: 'text/html',
+        },
+      ]);
+      assert.deepStrictEqual(ogObject.twitterPlayer, [
+        { url: 'https://example.com/embed/player', width: 640, height: 360 },
+      ]);
+    });
+
+    it('falls back to JSON-LD VideoObject contentUrl and embedUrl', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"@type":"VideoObject","contentUrl":"https://example.com/video.mp4","embedUrl":"https://example.com/embed"}
+        </script>
+      `);
+      const ogObject = fallback({}, {}, $, '');
+      assert.deepStrictEqual(ogObject.ogVideo, [
+        { url: 'https://example.com/video.mp4', secureUrl: 'https://example.com/video.mp4' },
+        { url: 'https://example.com/embed', secureUrl: 'https://example.com/embed' },
+      ]);
+    });
+
+    it('uses video poster as an image fallback', function () {
+      const $ = load('<video poster="/poster.jpg"></video>');
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.deepStrictEqual(ogObject.ogImage, [
+        { url: 'https://example.com/poster.jpg', type: 'jpg' },
+      ]);
+    });
+
+    it('can disable video fallbacks independently', function () {
+      const $ = load('<video src="/movie.mp4"></video><iframe src="/embed"></iframe>');
+      const ogObject = fallback({}, { onlyGetOpenGraphInfo: ['videoUrl'], url: 'https://example.com/page' }, $, '');
+      assert.strictEqual(ogObject.ogVideo, undefined);
+      assert.strictEqual(ogObject.twitterPlayer, undefined);
+    });
+
+    it('ignores malformed JSON-LD while continuing DOM fallbacks', function () {
+      const $ = load(`
+        <script type="application/ld+json">{bad json</script>
+        <video src="/movie.mp4"></video>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.deepStrictEqual(ogObject.ogVideo, [
+        { url: 'https://example.com/movie.mp4', secureUrl: 'https://example.com/movie.mp4' },
+      ]);
+    });
+  });
+
   describe('ogLocale', function () {
     it('when there is a og locale already found', function () {
       const data = { ogLocale: 'bar' };

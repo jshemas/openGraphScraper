@@ -8,9 +8,17 @@ import {
   isUrlValid,
 } from './utils';
 import type {
-  OpenGraphScraperOptions, ImageObject, OgObjectInternal, OnlyGetOpenGraphInfoItem,
+  OpenGraphScraperOptions, ImageObject, OgObjectInternal, OnlyGetOpenGraphInfoItem, VideoObject,
 } from './types';
 
+/**
+ * Checks whether an element has a non-empty attribute value.
+ *
+ * @param selector - Cheerio selector for the element.
+ * @param attribute - Attribute name to inspect.
+ * @param $ - Loaded Cheerio document.
+ * @returns True when the attribute exists and contains characters.
+ */
 const doesElementExist = (selector:string, attribute:string, $: CheerioAPI) => (
   $(selector).attr(attribute) && ($(selector).attr(attribute)?.length ?? 0) > 0
 );
@@ -18,6 +26,12 @@ const doesElementExist = (selector:string, attribute:string, $: CheerioAPI) => (
 const X_DOMAINS = new Set(['twitter.com', 'x.com']);
 const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/;
 
+/**
+ * Determines whether a URL belongs to Twitter or X.
+ *
+ * @param url - URL to inspect.
+ * @returns True when the URL hostname is twitter.com or x.com.
+ */
 const isXUrl = (url: string | undefined): boolean => {
   if (!url) return false;
   try {
@@ -28,6 +42,12 @@ const isXUrl = (url: string | undefined): boolean => {
   }
 };
 
+/**
+ * Extracts a username from an X or Twitter profile URL.
+ *
+ * @param url - Profile URL to inspect.
+ * @returns The username when present and valid.
+ */
 const getProfileUsername = (url: string | undefined): string | undefined => {
   if (!url) return undefined;
   const { pathname } = new URL(url);
@@ -36,18 +56,35 @@ const getProfileUsername = (url: string | undefined): string | undefined => {
   return username;
 };
 
+/**
+ * Extracts an author name from an X page title.
+ *
+ * @param title - Page title to inspect.
+ * @returns The author name before the X title suffix.
+ */
 const getAuthorName = (title: string | undefined): string | undefined => {
   if (!title) return undefined;
   const name = title.split(' on X:')[0].split(' (@')[0].trim();
   return name ? name : undefined;
 };
 
+/**
+ * Parses JSON-LD script contents into an array of objects.
+ *
+ * @param $ - Loaded Cheerio document.
+ * @returns Successfully parsed JSON-LD top-level objects.
+ */
 const getJsonLdObjects = ($: CheerioAPI): unknown[] => {
   const objects: unknown[] = [];
   $('script[type="application/ld+json"]').each((index, script) => {
     const text = $(script).text().trim();
     if (!text) return;
-    const parsed: unknown = JSON.parse(text.replace(/(\r\n|\n|\r)/gm, ''));
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text.replace(/(\r\n|\n|\r)/gm, ''));
+    } catch {
+      return;
+    }
     if (Array.isArray(parsed)) {
       parsed.forEach((item: unknown) => objects.push(item));
     } else {
@@ -57,6 +94,13 @@ const getJsonLdObjects = ($: CheerioAPI): unknown[] => {
   return objects;
 };
 
+/**
+ * Gets a description or image value from supported X JSON-LD structures.
+ *
+ * @param objects - Parsed JSON-LD objects.
+ * @param key - JSON-LD value to retrieve.
+ * @returns The matching JSON-LD string value.
+ */
 const getJsonLdValue = (objects: unknown[], key: 'description' | 'contentUrl'): string | undefined => {
   for (const object of objects) {
     if (!object || typeof object !== 'object') continue;
@@ -81,15 +125,122 @@ const getJsonLdValue = (objects: unknown[], key: 'description' | 'contentUrl'): 
 };
 
 /**
- * ogs fallbacks
+ * Finds video content URLs and embed URLs in nested JSON-LD data.
  *
- * @param {object} ogObject - the current ogObject
- * @param {object} options - options for ogs
- * @param {object} $ - cheerio.load() of the current html
- * @return {object} object with ogs results with updated fallback values
+ * @param objects - Parsed JSON-LD objects.
+ * @returns A deduplicated list of video URLs.
+ */
+const getJsonLdVideoUrls = (objects: unknown[]): string[] => {
+  const urls = new Set<string>();
+
+  /**
+   * Recursively visits nested JSON-LD values.
+   *
+   * @param value - Current JSON-LD array or object.
+   * @returns Nothing.
+   */
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    const object = value as Record<string, unknown>;
+    const type = object['@type'];
+    const types = Array.isArray(type) ? type : [type];
+    const isVideo = types.some((item) => typeof item === 'string'
+      && /(?:^|\/)VideoObject$/i.test(item));
+    for (const key of ['contentUrl', 'embedUrl']) {
+      const candidate = object[key];
+      const candidates = Array.isArray(candidate) ? candidate : [candidate];
+      candidates.forEach((item) => {
+        let url: string | undefined;
+        if (typeof item === 'string') url = item;
+        else if (item && typeof item === 'object') {
+          const nestedUrl = (item as Record<string, unknown>).url;
+          if (typeof nestedUrl === 'string') url = nestedUrl;
+        }
+        if (url && (isVideo || /\.(?:mp4|m4v|mov|webm|ogv|m3u8|mpd|f4m)(?:$|[?#])/i.test(url))) {
+          urls.add(url);
+        }
+      });
+    }
+    Object.values(object).forEach(visit);
+  };
+  objects.forEach(visit);
+  return [...urls];
+};
+
+/**
+ * Resolves a media URL against the page URL.
  *
+ * @param value - Relative or absolute media URL.
+ * @param pageUrl - Optional URL of the page containing the media.
+ * @returns An absolute URL when resolution succeeds.
+ */
+const normalizeMediaUrl = (value: string | undefined, pageUrl: string | undefined): string | undefined => {
+  if (!value) return undefined;
+  if (!pageUrl) return value;
+  try {
+    return new URL(value, pageUrl).toString();
+  } catch {
+    return value;
+  }
+};
+
+/**
+ * Converts a valid positive HTML dimension to a number.
+ *
+ * @param value - Dimension attribute value.
+ * @returns A positive integer dimension, or undefined.
+ */
+const positiveDimension = (value: string | undefined): number | undefined => {
+  if (!value) return undefined;
+  const dimension = Number(value);
+  return Number.isInteger(dimension) && dimension > 0 ? dimension : undefined;
+};
+
+/**
+ * Determines whether an iframe URL is likely a known media player.
+ *
+ * @param value - Iframe source URL.
+ * @returns True for known player hosts or embed/player paths.
+ */
+const isPlayerIframe = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase().replace(/^www\./, '');
+    const embedHosts = new Set([
+      'player.twitch.tv',
+      'player.vimeo.com',
+      'youtube.com',
+      'youtube-nocookie.com',
+      'dailymotion.com',
+      'geo.dailymotion.com',
+    ]);
+    return embedHosts.has(hostname)
+      || /(?:^|\/)(?:embed|e|player)(?:\/|$)/i.test(url.pathname);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Applies Open Graph, HTML, X, and JSON-LD fallback values to an extracted object.
+ *
+ * @param ogObject - Current extracted Open Graph object.
+ * @param options - Open Graph scraper options.
+ * @param $ - Loaded Cheerio document.
+ * @param body - Original HTML body text.
+ * @returns The object with fallback values applied.
  */
 export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOptions, $: CheerioAPI, body: string) {
+  /**
+   * Determines whether a fallback field should run.
+   *
+   * @param key - Fallback field to evaluate.
+   * @returns True when the fallback is enabled for the field.
+   */
   const shouldFallback = (key: OnlyGetOpenGraphInfoItem): boolean => {
     if (!options.onlyGetOpenGraphInfo) {
       return true;
@@ -100,7 +251,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     return !options.onlyGetOpenGraphInfo.includes(key);
   };
   const isX = isXUrl(options.url);
-  const jsonLdObjects = isX ? getJsonLdObjects($) : [];
+  const jsonLdObjects = getJsonLdObjects($);
 
   if (ogObject.ogType === undefined && options.onlyGetOpenGraphInfo !== true
     && !$('meta').toArray().some((meta) => (meta.attribs.property || meta.attribs.name || '').toLowerCase() === 'og:type')) {
@@ -205,6 +356,15 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   } else if (!ogObject.ogImage && shouldFallback('image')) {
     ogObject.ogImage = [];
     // use .each(), Cheerio's .map() is quadratic in the number of matched elements
+    $('video[poster]').each((index, videoElement) => {
+      const poster = normalizeMediaUrl($(videoElement).attr('poster'), options.url);
+      if (!poster) return;
+      const type = findImageTypeFromUrl(poster);
+      ogObject.ogImage?.push({
+        url: poster,
+        ...(isImageTypeValid(type) ? { type } : {}),
+      });
+    });
     $('img').each((index, imageElement) => {
       const source: string = $(imageElement).attr('src') ?? '';
       if (!source) return;
@@ -260,6 +420,92 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       const audioSourceElementTypeValue: string = $('audio > source').attr('type') ?? '';
       if (audioSourceElementTypeValue) ogObject.ogAudio[0].type = audioSourceElementTypeValue;
       if (!ogObject.ogAudioType && doesElementExist('audio > source', 'type', $)) ogObject.ogAudioType = audioSourceElementTypeValue;
+    }
+  }
+
+  // video fallback
+  if (!ogObject.ogVideo && shouldFallback('videoUrl')) {
+    const videos: VideoObject[] = [];
+
+    // JSON-LD VideoObject fallback
+    getJsonLdVideoUrls(jsonLdObjects).forEach((source) => {
+      const url = normalizeMediaUrl(source, options.url);
+      if (!url || !/^https?:\/\//i.test(url) || videos.some((item) => item.url === url)) return;
+      videos.push({
+        url,
+        ...(url.startsWith('https://') ? { secureUrl: url } : {}),
+      });
+    });
+
+    // DOM video element fallback
+    $('video').each((index, videoElement) => {
+      const width = positiveDimension($(videoElement).attr('width'));
+      const height = positiveDimension($(videoElement).attr('height'));
+      const type = $(videoElement).attr('type');
+      const videoElementValue = $(videoElement).attr('src');
+      if (videoElementValue) {
+        const url = normalizeMediaUrl(videoElementValue, options.url);
+        if (url && /^https?:\/\//i.test(url) && !videos.some((item) => item.url === url)) {
+          videos.push({
+            url,
+            ...(url.startsWith('https://') ? { secureUrl: url } : {}),
+            ...(width ? { width } : {}),
+            ...(height ? { height } : {}),
+            ...(type ? { type } : {}),
+          });
+        }
+      }
+      $(videoElement).find('source').each((sourceIndex, sourceElement) => {
+        const source = $(sourceElement).attr('src');
+        const url = normalizeMediaUrl(source, options.url);
+        if (!url || !/^https?:\/\//i.test(url) || videos.some((item) => item.url === url)) return;
+        const sourceType = $(sourceElement).attr('type');
+        videos.push({
+          url,
+          ...(url.startsWith('https://') ? { secureUrl: url } : {}),
+          ...(width ? { width } : {}),
+          ...(height ? { height } : {}),
+          ...(sourceType ? { type: sourceType } : type ? { type } : {}),
+        });
+      });
+    });
+
+    // DOM iframe element fallback
+    $('iframe[src]').each((index, iframeElement) => {
+      const width = positiveDimension($(iframeElement).attr('width'));
+      const height = positiveDimension($(iframeElement).attr('height'));
+      if (width === 1 && height === 1) return;
+      const url = normalizeMediaUrl($(iframeElement).attr('src'), options.url);
+      if (!url || videos.some((item) => item.url === url)) return;
+      if (!/^https?:\/\//i.test(url)) return;
+      if (!isPlayerIframe(url)) return;
+      videos.push({
+        url,
+        ...(url.startsWith('https://') ? { secureUrl: url } : {}),
+        ...(width ? { width } : {}),
+        ...(height ? { height } : {}),
+        type: 'text/html',
+      });
+    });
+
+    // Assign videos to ogObject if any were found
+    if (videos.length) {
+      ogObject.ogVideo = videos.slice(0, 10);
+      if (!ogObject.twitterPlayer) {
+        const players = $('iframe[src]').toArray().slice(0, 10).map((iframeElement) => {
+          const url = normalizeMediaUrl($(iframeElement).attr('src'), options.url);
+          const width = positiveDimension($(iframeElement).attr('width'));
+          const height = positiveDimension($(iframeElement).attr('height'));
+          if (!url || (width === 1 && height === 1) || !/^https?:\/\//i.test(url)) return undefined;
+          if (!isPlayerIframe(url)) return undefined;
+          return {
+            url,
+            ...(width ? { width } : {}),
+            ...(height ? { height } : {}),
+          };
+        }).filter((player): player is { url: string; width?: number; height?: number } => Boolean(player));
+        if (players.length) ogObject.twitterPlayer = players;
+      }
     }
   }
 
