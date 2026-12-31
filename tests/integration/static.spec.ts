@@ -2276,11 +2276,11 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.author), 'Adam Regent');
         assert.deepStrictEqual((result.ogDate), '2020-06-10');
-        assert.deepStrictEqual((result.ogTitle), 'Accelerate Growth with Revenue Operations ');
+        assert.deepStrictEqual((result.ogTitle), 'Accelerate Growth with Revenue Operations');
         assert.deepStrictEqual((result.ogUrl), 'https://learn.leandata.com/routing-rules-leandatas-sales-and-marketing-blog/accelerate-growth-with-revenue-operations');
         assert.deepStrictEqual((result.ogDescription), 'Thinking in terms of revenue operations can dramatically accelerate growth. Here are four companies that have leveraged revenue operations for revenue growth.');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
-        assert.deepStrictEqual((result.twitterTitle), 'Accelerate Growth with Revenue Operations ');
+        assert.deepStrictEqual((result.twitterTitle), 'Accelerate Growth with Revenue Operations');
         assert.deepStrictEqual((result.twitterDescription), 'Thinking in terms of revenue operations can dramatically accelerate growth. Here are four companies that have leveraged revenue operations for revenue growth.');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://content.cdntwrk.com/files/aHViPTYzMTAyJmNtZD1pdGVtZWRpdG9yaW1hZ2UmZmlsZW5hbWU9aXRlbWVkaXRvcmltYWdlXzVlZTBmZjM3ODNiOTUucG5nJnZlcnNpb249MDAwMCZzaWc9MjYxMjQxMTVmOGViODcwMzE4YzVkYjkyZTUzNWRiZDE%253D',

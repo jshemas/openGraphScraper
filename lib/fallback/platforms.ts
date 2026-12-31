@@ -197,10 +197,14 @@ export const isXUrl = (url: string | undefined): boolean => {
  */
 export const getProfileUsername = (url: string | undefined): string | undefined => {
   if (!url) return undefined;
-  const { pathname } = new URL(url);
-  const [, username = ''] = pathname.split('/');
-  if (!USERNAME_REGEX.test(username)) return undefined;
-  return username;
+  try {
+    const { pathname } = new URL(url);
+    const [, username = ''] = pathname.split('/');
+    if (!USERNAME_REGEX.test(username)) return undefined;
+    return username;
+  } catch {
+    return undefined;
+  }
 };
 
 /**

@@ -556,7 +556,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
-          assert.deepStrictEqual((result.ogTitle), '\n中共中央办公厅转发《中央宣传部、中央组织部关于认真组织学习〈习近平谈治国理政〉第三卷的通知》-新华网\n');
+          assert.deepStrictEqual((result.ogTitle), '中共中央办公厅转发《中央宣传部、中央组织部关于认真组织学习〈习近平谈治国理政〉第三卷的通知》-新华网');
           assert.deepStrictEqual((result.ogDescription), '中共中央办公厅转发《中央宣传部、中央组织部关于认真组织学习〈习近平谈治国理政〉第三卷的通知》\n---近日，中共中央办公厅转发了《中央宣传部、中央组织部关于认真组织学习〈习近平谈治国理政〉第三卷的通知》，并发出通知，要求各地区各部门结合实际认真贯彻落实。');
           assert.ok(Array.isArray(result.ogImage));
           assert.ok((result.ogImage?.length ?? 0) > 0);

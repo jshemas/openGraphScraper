@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 import undici = require('undici');
-import requestAndResultsFormatter, { fetchPublicUrlJson } from '../../lib/request';
+import requestAndResultsFormatter, {
+  fetchPublicUrlJson,
+  fetchPublicUrlText,
+} from '../../lib/request';
 import { MAX_HTML_LENGTH } from '../../lib/utils';
 
 const sandbox = sinon.createSandbox();
@@ -165,6 +168,78 @@ describe('request and results formatter', function () {
     }
 
     assert.strictEqual((error), cause);
+  });
+
+  it('returns text and merges custom oEmbed headers', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('{"title":"Example"}', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+
+    const text = await fetchPublicUrlText(
+      'http://1.1.1.1/oembed',
+      {
+        timeout: 2,
+        fetchOptions: { headers: { 'x-api-key': 'test-key' } },
+      },
+      1024,
+    );
+
+    assert.strictEqual(text, '{"title":"Example"}');
+    const [, options] = fetchStub.firstCall.args;
+    const headers = new Headers(options?.headers);
+    assert.strictEqual(headers.get('accept'), 'application/json, application/xml, text/xml');
+    assert.strictEqual(headers.get('x-api-key'), 'test-key');
+  });
+
+  it('rejects non-successful oEmbed responses', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('missing', {
+      status: 404,
+    }));
+
+    await assert.rejects(
+      fetchPublicUrlText('http://1.1.1.1/oembed', {}, 1024),
+      /oEmbed request returned 404/,
+    );
+  });
+
+  it('rejects oEmbed bodies declared larger than the configured maximum', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('too large', {
+      status: 200,
+      headers: { 'content-length': '1025' },
+    }));
+
+    await assert.rejects(
+      fetchPublicUrlText('http://1.1.1.1/oembed', {}, 1024),
+      /Page response exceeds the 1024-byte limit/,
+    );
+  });
+
+  it('parses valid JSON oEmbed responses', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('{"title":"Example"}', {
+      status: 200,
+    }));
+
+    const parsed = await fetchPublicUrlJson(
+      'http://1.1.1.1/oembed',
+      {},
+      1024,
+    );
+
+    assert.deepStrictEqual(parsed, { title: 'Example' });
+  });
+
+  it('rejects blacklisted hostnames before fetching', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch');
+
+    await assert.rejects(
+      requestAndResultsFormatter({
+        url: 'http://blocked.example/page',
+        blacklist: ['blocked.example'],
+      }),
+      /Host name has been black listed/,
+    );
+    assert.strictEqual(fetchStub.called, false);
   });
 
   it('returns a redirect response when redirect mode is manual', async function () {

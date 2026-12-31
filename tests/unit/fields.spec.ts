@@ -51,4 +51,59 @@ describe('meta field definitions', function () {
       assert.ok(fields.find((field) => field.property.toLowerCase() === property && field.multiple));
     });
   });
+
+  it('keeps Open Graph video aliases mapped to the same result field', function () {
+    assert.deepStrictEqual(
+      fields
+        .filter((field) => field.property === 'og:video' || field.property === 'og:video:url')
+        .map((field) => ({ property: field.property, fieldName: field.fieldName, multiple: field.multiple })),
+      [
+        { property: 'og:video', fieldName: 'ogVideoProperty', multiple: true },
+        { property: 'og:video:url', fieldName: 'ogVideoProperty', multiple: true },
+      ],
+    );
+  });
+
+  it('maps payment and app-link fields without changing their namespaces', function () {
+    const expectedFields = [
+      ['payment:description', 'paymentDescription', false],
+      ['payment:expires_at', 'paymentExpiresAt', false],
+      ['al:ios:url', 'alIosUrl', false],
+      ['al:android:package', 'alAndroidPackage', false],
+      ['al:web:should_fallback', 'alWebShouldFallback', false],
+    ] as const;
+
+    expectedFields.forEach(([property, fieldName, multiple]) => {
+      assert.ok(fields.find((field) => (
+        field.property === property
+        && field.fieldName === fieldName
+        && field.multiple === multiple
+      )), `missing field definition for ${property}`);
+    });
+  });
+
+  it('maps media metadata variants to their collection fields', function () {
+    const imageFields = [
+      ['og:image:url', 'ogImageURL'],
+      ['og:image:secure_url', 'ogImageSecureURL'],
+      ['og:image:width', 'ogImageWidth'],
+      ['og:image:height', 'ogImageHeight'],
+      ['og:image:type', 'ogImageType'],
+      ['og:image:alt', 'ogImageAlt'],
+    ] as const;
+
+    imageFields.forEach(([property, fieldName]) => {
+      assert.ok(fields.find((field) => (
+        field.property === property
+        && field.fieldName === fieldName
+        && field.multiple
+      )), `missing multiple image field definition for ${property}`);
+    });
+
+    assert.ok(fields.find((field) => (
+      field.property === 'twitter:player:stream'
+      && field.fieldName === 'twitterPlayerStream'
+      && field.multiple
+    )));
+  });
 });

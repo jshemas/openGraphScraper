@@ -291,6 +291,11 @@ export const getJsonLdAuthor = (objects: unknown[]): string | undefined => {
 
     const object = value as Record<string, unknown>;
     if (typeof object[key] === 'string') return normalizeAuthor(object[key]);
+    for (const nested of Object.values(object)) {
+      if (nested === object[key]) continue;
+      const author = visitDirectStrings(nested, key);
+      if (author) return author;
+    }
     return undefined;
   };
 
@@ -356,7 +361,7 @@ export const getJsonLdHeadline = (objects: unknown[]): string | undefined => {
 
     const object = value as Record<string, unknown>;
     const headline = getTextTitle(object.headline);
-    if (headline) return headline;
+    if (headline) return headline.trim();
 
     for (const [key, nested] of Object.entries(object)) {
       if (key === 'headline') continue;

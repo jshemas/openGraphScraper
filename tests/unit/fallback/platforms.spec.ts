@@ -2,6 +2,104 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { load } from 'cheerio';
 import { fallback } from '../../../lib/fallback';
+import {
+  getAmazonLocale,
+  getInstagramDescriptionDate,
+  getInstagramFirstImage,
+  getProfileUsername,
+  getTikTokCreateTime,
+  getTikTokTimestampFromId,
+  getTikTokUsername,
+  isAmazonUrl,
+  isInstagramUrl,
+  isRedditUrl,
+  isSoundCloudUrl,
+  isSpotifyUrl,
+  isTikTokUrl,
+  isXUrl,
+} from '../../../lib/fallback/platforms';
+
+describe('platform helpers', function () {
+  it('recognizes platform domains without matching lookalike hosts', function () {
+    assert.strictEqual(isAmazonUrl('https://shop.amazon.co.uk/dp/example'), true);
+    assert.strictEqual(isAmazonUrl('https://amazon.co.uk.example.com/dp/example'), false);
+    assert.strictEqual(isAmazonUrl('not a URL'), false);
+    assert.strictEqual(isAmazonUrl(undefined), false);
+
+    assert.strictEqual(isInstagramUrl('https://www.instagram.com/p/example'), true);
+    assert.strictEqual(isInstagramUrl('https://instagram.example.com/p/example'), false);
+    assert.strictEqual(isSpotifyUrl('https://spotify.link/example'), true);
+    assert.strictEqual(isSpotifyUrl('https://spotify.link.example.com/example'), false);
+    assert.strictEqual(isSoundCloudUrl('https://m.soundcloud.com/example'), true);
+    assert.strictEqual(isRedditUrl('https://redd.it/example'), true);
+    assert.strictEqual(isXUrl('https://www.x.com/ada'), true);
+    assert.strictEqual(isTikTokUrl('https://m.tiktok.com/@ada'), true);
+  });
+
+  it('returns Amazon locales only for recognized storefront suffixes', function () {
+    assert.strictEqual(getAmazonLocale('https://www.amazon.co.uk/dp/example'), 'en');
+    assert.strictEqual(getAmazonLocale('https://amazon.com.mx/dp/example'), 'es');
+    assert.strictEqual(getAmazonLocale('https://amazon.example/dp/example'), undefined);
+    assert.strictEqual(getAmazonLocale('not a URL'), undefined);
+    assert.strictEqual(getAmazonLocale(undefined), undefined);
+  });
+
+  it('extracts and validates profile usernames safely', function () {
+    assert.strictEqual(getProfileUsername('https://x.com/ada/status/123'), 'ada');
+    assert.strictEqual(getProfileUsername('https://x.com/this_name_is_too_long/status/123'), undefined);
+    assert.strictEqual(getProfileUsername('not a URL'), undefined);
+    assert.strictEqual(getProfileUsername(undefined), undefined);
+    assert.strictEqual(getTikTokUsername('https://www.tiktok.com/@ada/video/123'), 'ada');
+    assert.strictEqual(getTikTokUsername('https://www.tiktok.com/video/123'), undefined);
+    assert.strictEqual(getTikTokUsername('not a URL'), undefined);
+  });
+
+  it('parses Instagram dates and embedded image candidates', function () {
+    assert.strictEqual(
+      getInstagramDescriptionDate('Photo shared on Jun 19, 2016'),
+      '2016-06-19T00:00:00.000Z',
+    );
+    assert.strictEqual(getInstagramDescriptionDate('No date in this description'), undefined);
+    assert.strictEqual(getInstagramDescriptionDate('Posted on Notamonth 99, 9999'), undefined);
+    assert.strictEqual(getInstagramDescriptionDate(undefined), undefined);
+
+    const $ = load('<script>{"ignored":true}</script>');
+    const body = '<html><body><script>{"image_versions2":{"candidates":[{"url":"https://cdninstagram.com/feed.jpg","width":1080}]}}</script></body></html>';
+    assert.strictEqual(getInstagramFirstImage(body, $), 'https://cdninstagram.com/feed.jpg');
+
+    const noImage = load('<script>not json</script>');
+    assert.strictEqual(getInstagramFirstImage('{"unrelated":true}', noImage), undefined);
+  });
+
+  it('handles TikTok timestamps and rehydration create times safely', function () {
+    const videoId = '7100000000000000000';
+    const expectedIdDate = new Date(Number(BigInt(videoId) >> 32n) * 1000).toISOString();
+    assert.strictEqual(
+      getTikTokTimestampFromId(`https://www.tiktok.com/@ada/video/${videoId}`),
+      expectedIdDate,
+    );
+    assert.strictEqual(getTikTokTimestampFromId('https://www.tiktok.com/@ada'), undefined);
+    assert.strictEqual(getTikTokTimestampFromId('not a URL'), undefined);
+
+    const $ = load(`
+      <script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">
+        ${JSON.stringify({
+          __DEFAULT_SCOPE__: {
+            'webapp.video-detail': {
+              itemInfo: {
+                itemStruct: { createTime: '1704164645' },
+              },
+            },
+          },
+        })}
+      </script>
+    `);
+    assert.strictEqual(getTikTokCreateTime($), '2024-01-02T03:04:05.000Z');
+
+    assert.strictEqual(getTikTokCreateTime(load('<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">{bad json}</script>')), undefined);
+    assert.strictEqual(getTikTokCreateTime(load('<html></html>')), undefined);
+  });
+});
 
 describe('fallback', function () {
   describe('Amazon', function () {
@@ -47,6 +145,19 @@ describe('fallback', function () {
       assert.strictEqual(result.publisher, undefined);
       assert.strictEqual(result.ogLocale, undefined);
       assert.strictEqual(result.ogImage, undefined);
+    });
+
+    it('uses the Amazon landing image src when a high-resolution source is unavailable', function () {
+      const $ = load(`
+        <img id="landingImage" src="/images/product.jpg">
+      `);
+
+      const result = fallback({}, { url: 'https://www.amazon.com/dp/B000000001' }, $, '');
+
+      assert.deepStrictEqual(result.ogImage, [{
+        url: 'https://www.amazon.com/images/product.jpg',
+        type: 'jpg',
+      }]);
     });
   });
 
@@ -246,6 +357,16 @@ describe('fallback', function () {
         type: 'png',
       }]);
       assert.strictEqual(result.ogDate, expectedDate);
+    });
+
+    it('uses video poster fallbacks when TikTok JSON-LD candidates are unavailable', function () {
+      const $ = load('<video poster="/poster.jpg"></video>');
+      const result = fallback({}, { url: 'https://www.tiktok.com/@ada/video/7100000000000000000' }, $, '');
+
+      assert.deepStrictEqual(result.ogImage, [{
+        url: 'https://www.tiktok.com/poster.jpg',
+        type: 'jpg',
+      }]);
     });
 
     it('honors selective fallback options for TikTok metadata', function () {

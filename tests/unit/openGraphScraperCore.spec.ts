@@ -4,6 +4,7 @@ import sinon from 'sinon';
 
 import setOptionsAndReturnOpenGraphResults from '../../lib/openGraphScraper';
 import * as extractModule from '../../lib/extract';
+import * as iframeModule from '../../lib/iframe';
 import * as requestModule from '../../lib/request';
 import * as utils from '../../lib/utils';
 
@@ -25,6 +26,24 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
     assert.deepStrictEqual((result.response), { body: html });
     assert.strictEqual((result.html), html);
     assert.strictEqual((requestStub.called), false);
+  });
+
+  it('passes HTML, extracted metadata, and options to iframe enrichment', async function () {
+    const html = '<html><head><meta property="og:title" content="Test"></head></html>';
+    const ogObject = { success: true, ogTitle: 'Test' };
+    sandbox.stub(extractModule, 'default').returns(ogObject as never);
+    const iframeStub = sandbox.stub(iframeModule, 'addIframe').resolves(ogObject as never);
+
+    const result = await setOptionsAndReturnOpenGraphResults({
+      html,
+      customMetaTags: [{ fieldName: 'foo', multiple: false, property: 'og:foo' }],
+    });
+
+    assert.strictEqual((iframeStub.calledOnce), true);
+    assert.strictEqual((iframeStub.firstCall.args[0]), html);
+    assert.strictEqual((iframeStub.firstCall.args[1]), ogObject);
+    assert.strictEqual((iframeStub.firstCall.args[2].customMetaTags?.[0].fieldName), 'foo');
+    assert.strictEqual((result.ogObject), ogObject);
   });
 
   it('rejects when URL and HTML are both specified', async function () {
@@ -144,6 +163,24 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
   it('rethrows existing Error instances unchanged', async function () {
     const originalError = new Error('request rejected');
     sandbox.stub(requestModule, 'default').rejects(originalError);
+
+    let error: Error | undefined;
+    try {
+      await setOptionsAndReturnOpenGraphResults({ url: 'https://example.com' });
+    } catch (caught) {
+      error = caught as Error;
+    }
+
+    assert.strictEqual((error), originalError);
+  });
+
+  it('rethrows errors raised while extracting successful response HTML', async function () {
+    const originalError = new Error('extract rejected');
+    sandbox.stub(requestModule, 'default').resolves({
+      body: '<html></html>',
+      response: { status: 200 },
+    });
+    sandbox.stub(extractModule, 'default').throws(originalError);
 
     let error: Error | undefined;
     try {

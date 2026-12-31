@@ -45,14 +45,18 @@ export const getArticleFallback = ($: CheerioAPI): ArticleFallback => {
         const key = meta.attribs.property || meta.attribs.name;
         return typeof key === 'string' && key.toLowerCase() === 'og:site_name';
       })
-      .map((meta) => meta.attribs.content.replace(/\s+/g, ' ').trim())
+      .map((meta) => typeof meta.attribs.content === 'string'
+        ? meta.attribs.content.replace(/\s+/g, ' ').trim()
+        : '')
       .filter((value): value is string => Boolean(value)),
     ...$('meta').toArray()
       .filter((meta) => {
         const key = meta.attribs.property || meta.attribs.name;
         return typeof key === 'string' && key.toLowerCase() === 'og:article:publisher';
       })
-      .map((meta) => meta.attribs.content.replace(/\s+/g, ' ').trim())
+      .map((meta) => typeof meta.attribs.content === 'string'
+        ? meta.attribs.content.replace(/\s+/g, ' ').trim()
+        : '')
       .filter((value): value is string => Boolean(value)),
   ][0];
   const inLanguage = normalizeLocale($('meta[itemprop="inLanguage"]').attr('content'));

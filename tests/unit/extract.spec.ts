@@ -651,6 +651,36 @@ describe('extract meta tags', function () {
     assert.deepStrictEqual(result.ogAudio, [{ url: 'metadata' }]);
   });
 
+  it('supports value attributes and resolves relative logo and page URLs', function () {
+    const result = extractMetaTags(`
+      <meta property="og:logo" value="/assets/logo.png">
+      <meta property="og:url" value="../article">
+      <meta name="twitter:url" value="/social/article">
+    `, {
+      onlyGetOpenGraphInfo: true,
+      url: 'https://example.com/news/page/',
+    });
+
+    assert.strictEqual(result.ogLogo, 'https://example.com/assets/logo.png');
+    assert.strictEqual(result.ogUrl, 'https://example.com/news/article');
+    assert.strictEqual(result.twitterUrl, 'https://example.com/social/article');
+  });
+
+  it('removes logo and page URLs with unsupported schemes', function () {
+    const result = extractMetaTags(`
+      <meta property="og:logo" content="javascript:alert(1)">
+      <meta property="og:url" content="javascript:alert(1)">
+      <meta name="twitter:url" content="ftp://example.com/article">
+    `, {
+      onlyGetOpenGraphInfo: true,
+      url: 'https://example.com/page',
+    });
+
+    assert.strictEqual(Object.hasOwn(result, 'ogLogo'), false);
+    assert.strictEqual(Object.hasOwn(result, 'ogUrl'), false);
+    assert.strictEqual(Object.hasOwn(result, 'twitterUrl'), false);
+  });
+
   it('skips fallbacks and JSON-LD when onlyGetOpenGraphInfo is true', function () {
     const result = extractMetaTags(`
       <html><head>

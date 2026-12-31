@@ -9,10 +9,12 @@ import {
   isImageTypeValid,
   isThisANonHTMLUrl,
   isUrlValid,
+  MAX_HTML_LENGTH,
   optionSetup,
   removeNestedUndefinedValues,
   unescapeScriptText,
   validateAndFormatURL,
+  validateHtmlInput,
 } from '../../lib/utils';
 
 const validateUrl = (urls, valid, message, urlValidatorSettings) => {
@@ -415,6 +417,55 @@ describe('utils', function () {
       assert.deepStrictEqual((unescapeScriptText('"\\x27"')), '"\'"');
       assert.deepStrictEqual((unescapeScriptText('"\\x26"')), '"&"');
       assert.deepStrictEqual((unescapeScriptText('"\\x22"')), '"\\""');
+    });
+  });
+
+  describe('validateHtmlInput', function () {
+    it('accepts normal HTML and empty input', function () {
+      assert.deepStrictEqual((validateHtmlInput('<html><body>Hello</body></html>')), undefined);
+      assert.deepStrictEqual((validateHtmlInput('')), undefined);
+    });
+
+    it('accepts HTML at the size limit', function () {
+      assert.deepStrictEqual((validateHtmlInput('a'.repeat(MAX_HTML_LENGTH))), undefined);
+    });
+
+    it('rejects HTML above the size limit', function () {
+      assert.deepStrictEqual(
+        (validateHtmlInput('a'.repeat(MAX_HTML_LENGTH + 1))),
+        `HTML input exceeds the ${String(MAX_HTML_LENGTH)}-character limit.`,
+      );
+    });
+
+    it('rejects PDF signatures regardless of case', function () {
+      assert.deepStrictEqual((validateHtmlInput('%PDF-1.7\n')), 'HTML input appears to be binary data.');
+      assert.deepStrictEqual((validateHtmlInput('%pdf-1.7\n')), 'HTML input appears to be binary data.');
+    });
+
+    it('rejects null characters', function () {
+      assert.deepStrictEqual((validateHtmlInput('<html>\0<body>')), 'HTML input appears to be binary data.');
+    });
+
+    it('rejects replacement characters in the HTML sample', function () {
+      assert.deepStrictEqual(
+        (validateHtmlInput('a'.repeat(50) + '\ufffd')),
+        'HTML input appears to be binary data.',
+      );
+    });
+
+    it('rejects excessive suspicious control characters', function () {
+      assert.deepStrictEqual(
+        (validateHtmlInput('a'.repeat(98) + '\x01\x02')),
+        'HTML input appears to be binary data.',
+      );
+    });
+
+    it('allows ordinary formatting control characters', function () {
+      assert.deepStrictEqual((validateHtmlInput('a\ta\nb\rcc\f')), undefined);
+    });
+
+    it('does not reject exactly one percent suspicious characters', function () {
+      assert.deepStrictEqual((validateHtmlInput('a'.repeat(99) + '\x01')), undefined);
     });
   });
 });

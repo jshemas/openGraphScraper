@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import dnsPromises = require('node:dns/promises');
+import { afterEach, describe, it } from 'node:test';
+import sinon from 'sinon';
 import { assertPublicUrl, isPublicAddress } from '../../lib/isPublicAddress';
 
+const sandbox = sinon.createSandbox();
+
 describe('public address validation', function () {
+  afterEach(function () {
+    sandbox.restore();
+  });
+
   it('allows addresses at public range boundaries', function () {
     [
       '100.63.255.255',
@@ -102,5 +110,45 @@ describe('public address validation', function () {
       .then(() => undefined, (error: Error) => error.message);
 
     assert.ok((privateLookupError).includes('non-public IP addresses'));
+  });
+
+  it('blocks the remaining reserved IPv4 and IPv6 ranges', function () {
+    [
+      '192.88.99.1',
+      '192.0.2.1',
+      '100.127.255.255',
+      '2001:2::1',
+      '3fff:0fff::1',
+      '3fff:1000::1',
+    ].forEach((address) => assert.strictEqual(isPublicAddress(address), address === '3fff:1000::1'));
+  });
+
+  it('allows hostnames only when every DNS result is public', async function () {
+    const lookupStub = sandbox.stub(dnsPromises, 'lookup').resolves([
+      { address: '8.8.8.8', family: 4 },
+      { address: '2606:4700:4700::1111', family: 6 },
+    ]);
+
+    await assertPublicUrl('https://example.com/path');
+    assert.strictEqual(lookupStub.calledOnce, true);
+
+    lookupStub.resolves([
+      { address: '8.8.8.8', family: 4 },
+      { address: '10.0.0.1', family: 4 },
+    ]);
+
+    const error = await assertPublicUrl('http://example.net/')
+      .then(() => undefined, (caught: Error) => caught.message);
+
+    assert.ok(error.includes('non-public IP addresses'));
+  });
+
+  it('rejects hostnames with no DNS results', async function () {
+    sandbox.stub(dnsPromises, 'lookup').resolves([]);
+
+    const error = await assertPublicUrl('http://missing.example/')
+      .then(() => undefined, (caught: Error) => caught.message);
+
+    assert.ok(error.includes('non-public IP addresses'));
   });
 });

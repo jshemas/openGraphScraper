@@ -449,6 +449,29 @@ describe('media', function () {
     }]);
   });
 
+  it('removes music songs and album songs when every URL is empty', function () {
+    const result = mediaSetup({
+      musicSong: [{ url: '' }],
+      musicAlbum: [{ url: 'album', songs: [{ url: '' }] }, { url: 'empty-songs' }],
+    });
+
+    assert.strictEqual(result.musicSong, undefined);
+    assert.strictEqual(Object.hasOwn(result.musicAlbum?.[0] ?? {}, 'songs'), false);
+    assert.strictEqual(Object.hasOwn(result.musicAlbum?.[1] ?? {}, 'songs'), false);
+  });
+
+  it('keeps music songs stable when track metadata is missing', function () {
+    const result = mediaSetup({
+      musicSong: [
+        { url: 'first' },
+        { url: 'second', disc: '2' },
+        { url: 'third', track: '3' },
+      ],
+    });
+
+    assert.deepStrictEqual(result.musicSong?.map(({ url }) => url), ['first', 'second', 'third']);
+  });
+
   it('has ogImageProperty/twitterImage/ogVideo/twitterPlayer', function () {
     const ogMedia = mediaSetup({
       ogImageProperty: ['http://test.com/logo.png'],

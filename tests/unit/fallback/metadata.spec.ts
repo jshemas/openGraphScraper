@@ -199,7 +199,117 @@ describe('fallback', function () {
     });
   });
 
+  describe('logo fallbacks', function () {
+    it('normalizes an existing logo and removes it when fallback data is disabled', function () {
+      const $ = load('<meta itemprop="logo" content="/logo.png">');
+      const normalized = fallback(
+        { ogLogo: '/existing.png' },
+        { url: 'https://example.com/articles/1' },
+        $,
+        '',
+      );
+      assert.strictEqual(normalized.ogLogo, 'https://example.com/existing.png');
+
+      const excluded = fallback({}, {
+        url: 'https://example.com/articles/1',
+        onlyGetOpenGraphInfo: ['logo'],
+      }, $, '');
+      assert.strictEqual(excluded.ogLogo, undefined);
+    });
+
+    it('supports itemprop, nested image, and square JSON-LD logos', function () {
+      const metaLogo = fallback({}, { url: 'https://example.com/' }, load(`
+        <meta itemprop="logo" content="/meta-logo.png">
+      `), '');
+      assert.strictEqual(metaLogo.ogLogo, 'https://example.com/meta-logo.png');
+
+      const nestedLogo = fallback({}, { url: 'https://example.com/' }, load(`
+        <div itemprop="logo"><img src="/nested-logo.png"></div>
+      `), '');
+      assert.strictEqual(nestedLogo.ogLogo, 'https://example.com/nested-logo.png');
+
+      const jsonLdLogo = fallback({}, { url: 'https://example.com/' }, load(`
+        <script type="application/ld+json">{
+          "@type": "Organization",
+          "logo": {"url": "/jsonld-logo.png", "width": 180, "height": 180}
+        }</script>
+      `), '');
+      assert.strictEqual(jsonLdLogo.ogLogo, 'https://example.com/jsonld-logo.png');
+    });
+  });
+
+  describe('URL validation', function () {
+    it('removes unsafe existing page and Twitter URLs', function () {
+      const $ = load('<html><body></body></html>');
+      const result = fallback({
+        ogUrl: 'javascript:alert(1)',
+        twitterUrl: 'javascript:alert(2)',
+      }, { url: 'https://example.com/articles/1' }, $, '');
+
+      assert.strictEqual(result.ogUrl, 'https://example.com/articles/1');
+      assert.strictEqual(result.twitterUrl, undefined);
+    });
+  });
+
+  describe('article fallbacks', function () {
+    it('fills missing article fields from a substantial article region', function () {
+      const $ = load(`
+        <html lang="en-US">
+          <head>
+            <meta name="author" content="Ada Lovelace">
+            <meta property="og:site_name" content="Example Journal">
+          </head>
+          <body>
+            <article>
+              <h1>Article title</h1>
+              <p>This article paragraph contains enough text to be selected as the readable
+                fallback description for the test.</p>
+              <p>${'Additional article content '.repeat(8)}</p>
+            </article>
+          </body>
+        </html>
+      `);
+      const result = fallback({}, { readability: true }, $, '');
+
+      assert.strictEqual(result.ogTitle, 'Article title');
+      assert.strictEqual(result.author, 'Ada Lovelace');
+      assert.match(result.ogDescription ?? '', /This article paragraph contains enough text/);
+      assert.strictEqual(result.ogLocale, 'en-US');
+      assert.strictEqual(result.ogSiteName, 'Example Journal');
+      assert.strictEqual(result.publisher, 'Example Journal');
+    });
+  });
+
   describe('ogDate', function () {
+    it('uses X status and profile page timestamps', function () {
+      const status = fallback({}, {
+        url: 'https://x.com/ada/status/123',
+      }, load(`
+        <a href="/ada/status/123"><time datetime="2024-02-03T04:05:06Z"></time></a>
+      `), '');
+      assert.strictEqual(status.ogDate, '2024-02-03T04:05:06Z');
+
+      const profile = fallback({}, {
+        url: 'https://twitter.com/ada',
+      }, load(`
+        <a href="/ada/status/100"><time datetime="2024-01-01T00:00:00Z"></time></a>
+        <a href="/ada/status/200"><time datetime="2024-03-01T00:00:00Z"></time></a>
+      `), '');
+      assert.strictEqual(profile.ogDate, '2024-03-01T00:00:00Z');
+    });
+
+    it('falls back to citation and Dublin Core date metadata', function () {
+      const citation = fallback({}, {}, load(`
+        <meta name="citation_publication_date" content="2024-04-05">
+      `), '');
+      assert.strictEqual(citation.ogDate, '2024-04-05');
+
+      const dublinCore = fallback({}, {}, load(`
+        <meta name="DCTERMS.issued" content="2024-06-07">
+      `), '');
+      assert.strictEqual(dublinCore.ogDate, '2024-06-07');
+    });
+
     it('falls back to JSON-LD dates in published, modified, and created order', function () {
       const $ = load(`
         <script type="application/ld+json">{

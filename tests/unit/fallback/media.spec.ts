@@ -50,6 +50,30 @@ describe('fallback', function () {
       assert.strictEqual(ogObject.ogImage?.some((image) => image.url === 'https://example.com/pixel.gif'), false);
     });
 
+    it('deduplicates itemprop, JSON-LD, poster, and document image URLs', function () {
+      const $ = load(`
+        <meta itemprop="image" content="/shared.jpg">
+        <img itemprop="image" data-src="/itemprop.jpg" src="/placeholder.png">
+        <script type="application/ld+json">
+          {"image":["/shared.jpg","https://example.com/jsonld.png"]}
+        </script>
+        <video poster="/shared.jpg"></video>
+        <img src="/itemprop.jpg">
+        <img src="/pixel.gif" width="1" height="1">
+      `);
+
+      const ogObject = fallback({}, { url: 'https://example.com/article' }, $, '');
+
+      assert.deepStrictEqual(
+        ogObject.ogImage?.map((image) => image.url),
+        [
+          'https://example.com/shared.jpg',
+          'https://example.com/itemprop.jpg',
+          'https://example.com/jsonld.png',
+        ],
+      );
+    });
+
     it('when there is a og image already found', function () {
       const data = { ogImage: [{ url: 'bar.png', type: 'png' }] };
       const $ = load('<html></html>');
@@ -161,6 +185,59 @@ describe('fallback', function () {
   });
 
   describe('ogAudioURL/ogAudioSecureURL', function () {
+    it('does not replace an existing ogAudio value', function () {
+      const data = {
+        ogAudio: [{ url: 'https://example.com/existing.mp3', type: 'audio/mpeg' }],
+      };
+      const $ = load('<audio src="/fallback.mp3" type="audio/mpeg"></audio>');
+      const ogObject = fallback(data, { url: 'https://example.com/page' }, $, '');
+
+      assert.deepStrictEqual(ogObject.ogAudio, [
+        { url: 'https://example.com/existing.mp3', type: 'audio/mpeg' },
+      ]);
+      assert.strictEqual(ogObject.ogAudioURL, undefined);
+      assert.strictEqual(ogObject.ogAudioSecureURL, undefined);
+    });
+
+    it('deduplicates audio URLs, rejects unsafe schemes, and limits fallback results', function () {
+      const links = Array.from({ length: 12 }, (_, index) => (
+        `<a href="/track-${index}.mp3">Track ${index}</a>`
+      ));
+      const $ = load(`
+        ${links.join('')}
+        <a href="/track-0.mp3">Duplicate</a>
+        <a href="javascript:alert('no')">Unsafe</a>
+        <a href="data:audio/mpeg;base64,AAAA">Unsafe data</a>
+        <a href="ftp://example.com/track.mp3">Unsafe FTP</a>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+
+      assert.strictEqual(ogObject.ogAudio?.length, 10);
+      assert.strictEqual(ogObject.ogAudio?.[0].url, 'https://example.com/track-0.mp3');
+      assert.strictEqual(ogObject.ogAudio?.[9].url, 'https://example.com/track-9.mp3');
+      assert.strictEqual(
+        ogObject.ogAudio?.some((audio) => /^(?:javascript|data|ftp):/i.test(audio.url)),
+        false,
+      );
+    });
+
+    it('accepts a MIME-typed audio source even without an audio file extension', function () {
+      const $ = load(`
+        <audio>
+          <source src="/stream?id=123" type="audio/mpeg">
+        </audio>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+
+      assert.deepStrictEqual(ogObject.ogAudio, [{
+        url: 'https://example.com/stream?id=123',
+        secureUrl: 'https://example.com/stream?id=123',
+        type: 'audio/mpeg',
+      }]);
+      assert.strictEqual(ogObject.ogAudioSecureURL, 'https://example.com/stream?id=123');
+      assert.strictEqual(ogObject.ogAudioType, 'audio/mpeg');
+    });
+
     it('when there is a og AudioURL already found', function () {
       const data = { ogAudioURL: 'bar.mp3' };
       const $ = load('<html><body><audio src="foo.png"></body></html>');
@@ -303,6 +380,82 @@ describe('fallback', function () {
   });
 
   describe('video fallbacks', function () {
+    it('does not replace an existing ogVideo value', function () {
+      const data = {
+        ogVideo: [{ url: 'https://example.com/existing.mp4', width: 640, height: 360 }],
+      };
+      const $ = load(`
+        <video src="/fallback.mp4"></video>
+        <iframe src="https://www.youtube.com/embed/fallback" width="640" height="360"></iframe>
+      `);
+      const ogObject = fallback(data, { url: 'https://example.com/page' }, $, '');
+
+      assert.deepStrictEqual(ogObject.ogVideo, [
+        { url: 'https://example.com/existing.mp4', width: 640, height: 360 },
+      ]);
+      assert.strictEqual(ogObject.twitterPlayer, undefined);
+    });
+
+    it('deduplicates video URLs and ignores unsafe or non-player iframe candidates', function () {
+      const $ = load(`
+        <video src="/movie.mp4" width="1280" height="720" type="video/mp4"></video>
+        <video src="/movie.mp4" width="640" height="360"></video>
+        <video src="javascript:alert('no')"></video>
+        <iframe src="https://example.com/article" width="640" height="360"></iframe>
+        <iframe src="https://www.youtube.com/embed/real" width="1" height="1"></iframe>
+        <iframe src="ftp://example.com/embed/player" width="640" height="360"></iframe>
+        <iframe src="https://player.vimeo.com/video/123" width="640" height="360"></iframe>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+
+      assert.deepStrictEqual(ogObject.ogVideo, [
+        {
+          url: 'https://example.com/movie.mp4',
+          secureUrl: 'https://example.com/movie.mp4',
+          width: 1280,
+          height: 720,
+          type: 'video/mp4',
+        },
+        {
+          url: 'https://player.vimeo.com/video/123',
+          secureUrl: 'https://player.vimeo.com/video/123',
+          width: 640,
+          height: 360,
+          type: 'text/html',
+        },
+      ]);
+      assert.deepStrictEqual(ogObject.twitterPlayer, [
+        { url: 'https://player.vimeo.com/video/123', width: 640, height: 360 },
+      ]);
+    });
+
+    it('applies video dimensions and source MIME types to source elements', function () {
+      const $ = load(`
+        <video width="960" height="540" type="video/mp4">
+          <source src="/playlist.m3u8" type="application/vnd.apple.mpegurl">
+          <source src="/fallback.mp4">
+        </video>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+
+      assert.deepStrictEqual(ogObject.ogVideo, [
+        {
+          url: 'https://example.com/playlist.m3u8',
+          secureUrl: 'https://example.com/playlist.m3u8',
+          width: 960,
+          height: 540,
+          type: 'application/vnd.apple.mpegurl',
+        },
+        {
+          url: 'https://example.com/fallback.mp4',
+          secureUrl: 'https://example.com/fallback.mp4',
+          width: 960,
+          height: 540,
+          type: 'video/mp4',
+        },
+      ]);
+    });
+
     it('falls back to video, source, and iframe elements', function () {
       const $ = load(`
         <video src="/movie.mp4" width="1280" height="720" type="video/mp4"></video>

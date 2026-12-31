@@ -9,7 +9,8 @@ import type { CheerioAPI } from 'cheerio';
  * @returns True when the attribute exists and contains characters.
  */
 export const doesElementExist = (selector:string, attribute:string, $: CheerioAPI) => (
-  $(selector).attr(attribute) && ($(selector).attr(attribute)?.length ?? 0) > 0
+  typeof $(selector).attr(attribute) === 'string'
+  && ($(selector).attr(attribute)?.trim().length ?? 0) > 0
 );
 
 /**
@@ -29,7 +30,8 @@ export const normalizeLocale = (value: string | undefined): string | undefined =
  */
 export const getTextTitle = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined;
-  return value.trim().length > 0 ? value : undefined;
+  const title = value.trim();
+  return title.length > 0 ? title : undefined;
 };
 
 /**
@@ -50,11 +52,13 @@ export const getTextDescription = (value: unknown): string | undefined => {
  */
 export const normalizeMediaUrl = (value: string | undefined, pageUrl: string | undefined): string | undefined => {
   if (!value) return undefined;
-  if (!pageUrl) return value;
+  const trimmedValue = value.trim();
+  if (!trimmedValue) return undefined;
+  if (!pageUrl) return trimmedValue;
   try {
-    return new URL(value, pageUrl).toString();
+    return new URL(trimmedValue, pageUrl).toString();
   } catch {
-    return value;
+    return trimmedValue;
   }
 };
 
@@ -66,6 +70,8 @@ export const normalizeMediaUrl = (value: string | undefined, pageUrl: string | u
  */
 export const positiveDimension = (value: string | undefined): number | undefined => {
   if (!value) return undefined;
-  const dimension = Number(value);
+  const trimmed = value.trim();
+  if (!/^\d+$/.test(trimmed)) return undefined;
+  const dimension = Number(trimmed);
   return Number.isInteger(dimension) && dimension > 0 ? dimension : undefined;
 };

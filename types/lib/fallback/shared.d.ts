@@ -7,7 +7,7 @@ import type { CheerioAPI } from 'cheerio';
  * @param $ - Loaded Cheerio document.
  * @returns True when the attribute exists and contains characters.
  */
-export declare const doesElementExist: (selector: string, attribute: string, $: CheerioAPI) => boolean | "" | undefined;
+export declare const doesElementExist: (selector: string, attribute: string, $: CheerioAPI) => boolean;
 /**
  * Trims a locale value and ignores values that contain only whitespace.
  *

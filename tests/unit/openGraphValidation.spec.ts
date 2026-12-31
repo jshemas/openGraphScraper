@@ -12,6 +12,35 @@ describe('Open Graph literal validation', function () {
     for (const value of ['', 'True', '2', ' true', '1\n']) assert.equal(isBoolean(value), false, value);
   });
 
+  it('rejects non-string values passed to string-based validators', function () {
+    const nonStrings = [null, undefined, 1, true, {}, []] as unknown as string[];
+    for (const value of nonStrings) {
+      assert.equal(isInteger(value), false);
+      assert.equal(isFloat(value), false);
+      assert.equal(isString(value), false);
+      assert.equal(isURL(value), false);
+      assert.equal(isDateTime(value), false);
+      assert.equal(isValidOpenGraphProperty('og:title', value), false);
+    }
+  });
+
+  it('routes property values through the appropriate direct validators', function () {
+    assert.equal(isValidOpenGraphProperty('og:determiner', 'auto'), true);
+    assert.equal(isValidOpenGraphProperty('og:determiner', 'something'), false);
+    assert.equal(isValidOpenGraphProperty('profile:gender', 'female'), true);
+    assert.equal(isValidOpenGraphProperty('profile:gender', 'unknown'), false);
+    assert.equal(isValidOpenGraphProperty('payment:status', 'PAID'), true);
+    assert.equal(isValidOpenGraphProperty('payment:status', 'paid'), false);
+
+    assert.equal(isValidOpenGraphProperty('og:url', 'https://example.com'), true);
+    assert.equal(isValidOpenGraphProperty('twitter:url', 'mailto:test@example.com'), false);
+    assert.equal(isValidOpenGraphProperty('article:published_time', '2000-02-29'), true);
+    assert.equal(isValidOpenGraphProperty('article:published_time', '1900-02-29'), false);
+    assert.equal(isValidOpenGraphProperty('payment:amount', '-12.5e2'), true);
+    assert.equal(isValidOpenGraphProperty('payment:amount', 'Infinity'), false);
+    assert.equal(isValidOpenGraphProperty('og:title', 'anything'), true);
+  });
+
   it('validates signed 32-bit integers', function () {
     for (const value of ['0', '-0', '+12', '-2147483648', '2147483647']) assert.equal(isInteger(value), true, value);
     for (const value of ['', '2147483648', '-2147483649', '1.0', '1e2', ' 1', '1\n']) {

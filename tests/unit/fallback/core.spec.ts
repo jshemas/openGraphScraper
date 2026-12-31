@@ -1,11 +1,55 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { load } from 'cheerio';
-import { fallback } from '../../../lib/fallback';
+import fallbackDefault, { fallback } from '../../../lib/fallback';
 import ogs from '../../../index';
 import extractMetaTags from '../../../lib/extract';
 
 describe('fallback', function () {
+  it('exposes the fallback function as the default export', function () {
+    assert.strictEqual(fallbackDefault, fallback);
+  });
+
+  it('mutates and returns the supplied object after applying all fallback stages', function () {
+    const ogObject = { ogTitle: 'Existing title' };
+    const $ = load(`
+      <meta name="description" content="Fallback description">
+      <script type="application/ld+json">
+        {"@graph":[{"publisher":{"name":"Fallback Publisher"}}]}
+      </script>
+      <link rel="canonical" href="/canonical">
+      <link type="application/rss+xml" href="/rss.xml">
+      <body><img src="/image.jpg"></body>
+    `);
+
+    const result = fallback(ogObject, { url: 'https://example.com/page' }, $, '');
+
+    assert.strictEqual(result, ogObject);
+    assert.strictEqual(result.ogTitle, 'Existing title');
+    assert.strictEqual(result.ogDescription, 'Fallback description');
+    assert.strictEqual(result.publisher, 'Fallback Publisher');
+    assert.strictEqual(result.ogUrl, 'https://example.com/canonical');
+    assert.strictEqual(result.feed, 'https://example.com/rss.xml');
+    assert.deepStrictEqual(result.ogImage, [{
+      url: 'https://example.com/image.jpg',
+      type: 'jpg',
+    }]);
+  });
+
+  it('ignores malformed and non-object JSON-LD while continuing other fallbacks', function () {
+    const $ = load(`
+      <script type="application/ld+json">{not valid JSON}</script>
+      <script type="application/ld+json">"not an object"</script>
+      <title>Fallback title</title>
+      <meta name="description" content="Fallback description">
+    `);
+
+    const result = fallback({}, { url: 'invalid-url' }, $, '');
+
+    assert.strictEqual(result.ogTitle, 'Fallback title');
+    assert.strictEqual(result.ogDescription, 'Fallback description');
+  });
+
   it('uses citation metadata for canonical title, author, date, and publisher fallbacks', function () {
     const $ = load(`
       <title>Document fallback title</title>
@@ -22,6 +66,49 @@ describe('fallback', function () {
     assert.strictEqual(result.author, 'Ada Lovelace');
     assert.strictEqual(result.ogDate, '2024-03-15');
     assert.strictEqual(result.publisher, 'Citation Press');
+  });
+
+  it('uses Dublin Core title and author metadata for content fallbacks', function () {
+    const $ = load(`
+      <meta name="dcterms.title" content="  Dublin Core Title  ">
+      <meta name="dcterms.creator" content="  Ada   Lovelace  ">
+    `);
+
+    const result = fallback({}, { url: 'https://example.com/article' }, $, '');
+
+    assert.strictEqual(result.ogTitle, 'Dublin Core Title');
+    assert.strictEqual(result.author, 'Ada Lovelace');
+  });
+
+  it('uses all supported Amazon title selectors', function () {
+    const cases = [
+      ['<span id="btAsinTitle">BT-ASIN Title</span>', 'BT-ASIN Title'],
+      ['<h1 class="a-size-large">Large Heading Title</h1>', 'Large Heading Title'],
+      ['<span id="item_name">Item Name Title</span>', 'Item Name Title'],
+    ] as const;
+
+    for (const [html, expected] of cases) {
+      const result = fallback({}, { url: 'https://www.amazon.com/dp/B000000001' }, load(html), '');
+      assert.strictEqual(result.ogTitle, expected);
+    }
+  });
+
+  it('normalizes Twitter creator whitespace and strips the Spotify description prefix', function () {
+    const twitter = fallback(
+      { twitterCreator: '  @ada   Lovelace  ' },
+      {},
+      load('<html><body></body></html>'),
+      '',
+    );
+    assert.strictEqual(twitter.author, '@ada Lovelace');
+
+    const spotify = fallback(
+      { ogDescription: 'Listen on Spotify:  A  track  description  ' },
+      { url: 'https://open.spotify.com/track/example' },
+      load('<html><body></body></html>'),
+      '',
+    );
+    assert.strictEqual(spotify.ogDescription, 'A  track  description');
   });
 
   describe('publisher', function () {

@@ -56,6 +56,7 @@ export const applyImageFallbacks = (
       $('video[poster]').each((index, videoElement) => {
         const poster = normalizeMediaUrl($(videoElement).attr('poster'), options.url);
         if (!poster) return;
+        if (ogObject.ogImage?.some((image) => image.url === poster)) return;
         const type = findImageTypeFromUrl(poster);
         ogObject.ogImage?.push({
           url: poster,
@@ -152,6 +153,7 @@ export const applyImageFallbacks = (
     $('video[poster]').each((index, videoElement) => {
       const poster = normalizeMediaUrl($(videoElement).attr('poster'), options.url);
       if (!poster) return;
+      if (ogObject.ogImage?.some((image) => image.url === poster)) return;
       const type = findImageTypeFromUrl(poster);
       ogObject.ogImage?.push({
         url: poster,
