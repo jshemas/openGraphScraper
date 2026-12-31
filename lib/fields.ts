@@ -990,6 +990,76 @@ const fields: Fields = [
   },
   {
     multiple: false,
+    property: 'citation_title',
+    fieldName: 'citationTitle',
+  },
+  {
+    multiple: true,
+    property: 'citation_author',
+    fieldName: 'citationAuthor',
+  },
+  {
+    multiple: false,
+    property: 'citation_publication_date',
+    fieldName: 'citationPublicationDate',
+  },
+  {
+    multiple: false,
+    property: 'citation_date',
+    fieldName: 'citationDate',
+  },
+  {
+    multiple: false,
+    property: 'citation_online_date',
+    fieldName: 'citationOnlineDate',
+  },
+  {
+    multiple: false,
+    property: 'citation_publisher',
+    fieldName: 'citationPublisher',
+  },
+  {
+    multiple: false,
+    property: 'citation_journal_title',
+    fieldName: 'citationJournalTitle',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.title',
+    fieldName: 'dctermsTitle',
+  },
+  {
+    multiple: true,
+    property: 'dcterms.creator',
+    fieldName: 'dctermsCreator',
+  },
+  {
+    multiple: true,
+    property: 'dcterms.contributor',
+    fieldName: 'dctermsContributor',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.issued',
+    fieldName: 'dctermsIssued',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.created',
+    fieldName: 'dctermsCreated',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.date',
+    fieldName: 'dctermsDate',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.publisher',
+    fieldName: 'dctermsPublisher',
+  },
+  {
+    multiple: false,
     property: 'al:ios:url',
     fieldName: 'alIosUrl',
   },

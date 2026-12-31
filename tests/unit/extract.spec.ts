@@ -13,6 +13,35 @@ describe('extract meta tags', function () {
     sandbox.restore();
   });
 
+  it('extracts citation and Dublin Core metadata case-insensitively', async function () {
+    const { result } = await ogs({
+      html: `
+        <meta name="citation_title" content="Citation Article">
+        <meta name="CITATION_AUTHOR" content="Ada Lovelace">
+        <meta name="citation_author" content="Grace Hopper">
+        <meta name="citation_publication_date" content="2024-03-15">
+        <meta name="citation_publisher" content="Citation Press">
+        <meta name="dcterms.title" content="Dublin Core Article">
+        <meta name="dcterms.creator" content="Alan Turing">
+        <meta name="dcterms.issued" content="2024-03-16">
+        <meta name="dcterms.publisher" content="Dublin Core Press">
+      `,
+      onlyGetOpenGraphInfo: true,
+    });
+
+    assert.deepStrictEqual(result, {
+      success: true,
+      citationTitle: 'Citation Article',
+      citationAuthor: ['Ada Lovelace', 'Grace Hopper'],
+      citationPublicationDate: '2024-03-15',
+      citationPublisher: 'Citation Press',
+      dctermsTitle: 'Dublin Core Article',
+      dctermsCreator: ['Alan Turing'],
+      dctermsIssued: '2024-03-16',
+      dctermsPublisher: 'Dublin Core Press',
+    });
+  });
+
   it('extracts all beta payment properties case-insensitively as strings', async function () {
     const { result } = await ogs({
       html: `

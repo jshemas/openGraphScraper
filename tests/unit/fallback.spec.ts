@@ -8,6 +8,24 @@ import extractMetaTags from '../../lib/extract';
 import { fallback } from '../../lib/fallback';
 
 describe('fallback', function () {
+  it('uses citation metadata for canonical title, author, date, and publisher fallbacks', function () {
+    const $ = load(`
+      <title>Document fallback title</title>
+      <meta name="citation_title" content="Citation Article">
+      <meta name="citation_author" content="Ada Lovelace">
+      <meta name="citation_author" content="Grace Hopper">
+      <meta name="citation_publication_date" content="2024-03-15">
+      <meta name="citation_publisher" content="Citation Press">
+    `);
+
+    const result = fallback({}, { url: 'https://example.com/article' }, $, '');
+
+    assert.strictEqual(result.ogTitle, 'Citation Article');
+    assert.strictEqual(result.author, 'Ada Lovelace');
+    assert.strictEqual(result.ogDate, '2024-03-15');
+    assert.strictEqual(result.publisher, 'Citation Press');
+  });
+
   describe('feed', function () {
     it('prefers RSS, then JSON Feed, then Atom discovery links', function () {
       const $ = load(`

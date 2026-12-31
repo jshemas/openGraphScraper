@@ -672,6 +672,11 @@ const getPublisherFallback = (
   if (jsonLdPublisher) return jsonLdPublisher;
 
   const metaPublisher = normalizePublisher(ogObject.ogSiteName)
+    ?? getMetaContent($, ['citation_publisher', 'citation_journal_title', 'dcterms.publisher', 'dc.publisher'])
+    ?? normalizePublisher(ogObject.citationPublisher)
+    ?? normalizePublisher(ogObject.citationJournalTitle)
+    ?? normalizePublisher(ogObject.dctermsPublisher)
+    ?? normalizePublisher(ogObject.dcPublisher)
     ?? getMetaContent($, ['og:site_name']);
   if (metaPublisher) return metaPublisher;
 
@@ -1260,12 +1265,19 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     const documentTitle = getTextTitle($('title').first().text());
     const headline = getJsonLdHeadline(jsonLdObjects);
     const metaTitle = getTextTitle($('head > meta[name="title"]').attr('content'));
+    const citationTitle = getTextTitle(
+      ogObject.citationTitle
+      ?? ogObject.dctermsTitle
+      ?? ogObject.dcTitle
+      ?? getMetaContent($, ['citation_title', 'dcterms.title', 'dc.title']),
+    );
     const postTitle = getTextTitle($('.post-title').first().text());
     const entryTitle = getTextTitle($('.entry-title').first().text());
     const h1LinkTitle = getTextTitle($('h1[class*="title" i] a').first().text());
     const h1Title = getTextTitle($('h1[class*="title" i]').first().text());
 
-    const resolvedTitle = documentTitle
+    const resolvedTitle = citationTitle
+      ?? documentTitle
       ?? headline
       ?? metaTitle
       ?? postTitle
@@ -1320,6 +1332,22 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // author fallback
+  if (!ogObject.author && shouldFallback('author')) {
+    const citationAuthor = ogObject.citationAuthor?.[0]
+      ?? ogObject.dctermsCreator?.[0]
+      ?? ogObject.dcCreator
+      ?? ogObject.dctermsContributor?.[0]
+      ?? ogObject.dcContributor
+      ?? getMetaContent($, [
+        'citation_author',
+        'dcterms.creator',
+        'dc.creator',
+        'dcterms.contributor',
+        'dc.contributor',
+      ]);
+    if (citationAuthor) ogObject.author = citationAuthor.replace(/\s+/g, ' ').trim();
+  }
+
   if (!ogObject.author && shouldFallback('author')) {
     for (const selector of ['[class*="user-info" i]', '[itemprop="author"] [itemprop="name"]']) {
       $(selector).each((index, element) => {
@@ -1790,7 +1818,6 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       ?? getMetaContent($, ['article:published_time', 'article:published_date', 'published_time'])
       ?? $('meta[property*="published_time" i], meta[name*="published_time" i]').attr('content');
     const dateCreated = getJsonLdDate(jsonLdObjects, ['dateCreated']);
-
     const genericDate = datePublished ?? dateModified ?? dateCreated;
     if (!ogObject.ogDate && genericDate) ogObject.ogDate = genericDate;
   }
@@ -1843,6 +1870,24 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
           ));
       if (visibleDate) ogObject.ogDate = visibleDate;
     }
+  }
+
+  if (!ogObject.ogDate && shouldFallback('date')) {
+    const citationDate = ogObject.citationPublicationDate
+      ?? ogObject.citationDate
+      ?? ogObject.citationOnlineDate
+      ?? ogObject.dctermsIssued
+      ?? ogObject.dctermsCreated
+      ?? ogObject.dctermsDate
+      ?? getMetaContent($, [
+        'citation_publication_date',
+        'citation_date',
+        'citation_online_date',
+        'dcterms.issued',
+        'dcterms.created',
+        'dcterms.date',
+      ]);
+    if (citationDate) ogObject.ogDate = citationDate;
   }
 
   // favicon fallback
