@@ -31,7 +31,7 @@ describe('fetch', function () {
             'requestUrl',
             'charset',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
         const $ = load(html || '');
@@ -61,7 +61,7 @@ describe('fetch', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -87,7 +87,7 @@ describe('fetch', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -115,7 +115,7 @@ describe('fetch', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });

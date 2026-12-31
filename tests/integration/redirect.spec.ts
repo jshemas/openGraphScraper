@@ -89,7 +89,8 @@ describe('redirect', function () {
             'twitterSite',
             'twitterTitle',
             'twitterUrl',
-          ].sort(),
+            'publisher',
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });
@@ -154,7 +155,8 @@ describe('redirect', function () {
             'twitterImage',
             'twitterSite',
             'twitterTitle',
-          ].sort(),
+            'publisher',
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });

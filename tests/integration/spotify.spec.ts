@@ -9,6 +9,7 @@ describe('spotify', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'Spotify');
       assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
       assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
       assert.deepStrictEqual((result.alAndroidUrl), 'spotify://album/5EBGCvO6upi3GNknMVe9x9');
@@ -106,7 +107,8 @@ describe('spotify', function () {
           'twitterImage',
           'twitterSite',
           'twitterTitle',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -117,6 +119,7 @@ describe('spotify', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'Spotify');
       assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
       assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
       assert.deepStrictEqual((result.alAndroidUrl), 'spotify://artist/5K4W6rqBFWDnAN6FQUkS6x');
@@ -175,7 +178,8 @@ describe('spotify', function () {
           'twitterImage',
           'twitterSite',
           'twitterTitle',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -186,6 +190,7 @@ describe('spotify', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'Spotify');
       assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
       assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
       assert.deepStrictEqual((result.alAndroidUrl), 'spotify://track/3p6fkbeZDIVqapfdgQe6fm');
@@ -261,7 +266,8 @@ describe('spotify', function () {
           'twitterImage',
           'twitterSite',
           'twitterTitle',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -272,6 +278,7 @@ describe('spotify', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'Spotify');
       assert.deepStrictEqual((result.alAndroidAppName), 'Spotify');
       assert.deepStrictEqual((result.alAndroidPackage), 'com.spotify.music');
       assert.deepStrictEqual((result.alAndroidUrl), 'spotify://playlist/4BSIiLTu7qzDZLDdkHaty9');
@@ -379,7 +386,8 @@ describe('spotify', function () {
           'twitterPlayer',
           'twitterSite',
           'twitterTitle',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });

@@ -12,6 +12,7 @@ describe('twitter', function () {
         console.log('error:', error);
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
+        assert.deepStrictEqual((result.publisher), 'Twitter Developers');
         assert.deepStrictEqual((result.twitterTitle), 'Twitter Developers');
         assert.deepStrictEqual((result.favicon), 'https://web.archive.org/web/20160303190414im_/https://abs.twimg.com/favicons/favicon.ico');
         assert.deepStrictEqual((result.ogTitle), 'Twitter Developers');
@@ -52,7 +53,8 @@ describe('twitter', function () {
             'twitterImage',
             'twitterTitle',
             'twitterUrl',
-          ].sort(),
+            'publisher',
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });
@@ -65,6 +67,7 @@ describe('twitter', function () {
         console.log('error:', error);
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
+        assert.deepStrictEqual((result.publisher), 'GitHub');
         assert.deepStrictEqual((result.ogUrl), 'https://web.archive.org/web/20170113081103/https://github.com/');
         assert.deepStrictEqual((result.favicon), 'https://web.archive.org/web/20170113081103im_/https://assets-cdn.github.com/favicon.ico');
         assert.deepStrictEqual((result.ogSiteName), 'GitHub');
@@ -128,7 +131,8 @@ describe('twitter', function () {
             'twitterSite',
             'twitterSiteId',
             'twitterTitle',
-          ].sort(),
+            'publisher',
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });
@@ -141,6 +145,7 @@ describe('twitter', function () {
         console.log('error:', error);
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
+        assert.deepStrictEqual((result.publisher), 'Atom');
         assert.deepStrictEqual((result.ogUrl), 'https://web.archive.org/web/20170913111314/https://atom.io/');
         assert.deepStrictEqual((result.favicon), '/web/20170913111314im_/https://atom.io/favicon.ico');
         assert.deepStrictEqual((result.ogSiteName), 'Atom');
@@ -187,7 +192,8 @@ describe('twitter', function () {
             'twitterImage',
             'twitterSite',
             'twitterTitle',
-          ].sort(),
+            'publisher',
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });

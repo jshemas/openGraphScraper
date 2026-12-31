@@ -27,7 +27,7 @@ describe('blacklist', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -61,7 +61,7 @@ describe('blacklist', function () {
           'ogUrl',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -95,7 +95,7 @@ describe('blacklist', function () {
           'ogUrl',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });

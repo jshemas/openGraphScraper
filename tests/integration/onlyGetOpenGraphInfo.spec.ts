@@ -23,7 +23,7 @@ describe('onlyGetOpenGraphInfo', function () {
         [
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -53,7 +53,7 @@ describe('onlyGetOpenGraphInfo', function () {
           'ogTitle',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });

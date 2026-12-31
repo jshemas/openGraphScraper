@@ -8,6 +8,76 @@ import extractMetaTags from '../../lib/extract';
 import { fallback } from '../../lib/fallback';
 
 describe('fallback', function () {
+  describe('publisher', function () {
+    it('uses JSON-LD publisher name before Open Graph metadata', function () {
+      const $ = load(`
+        <meta property="og:site_name" content="Open Graph Publisher">
+        <script type="application/ld+json">
+          {"@type":"NewsArticle","publisher":{"@type":"Organization","name":"  JSON-LD Publisher  "}}
+        </script>
+      `);
+
+      assert.strictEqual(
+        fallback({}, { url: 'https://example.com/article' }, $, '').publisher,
+        'JSON-LD Publisher',
+      );
+    });
+
+    it('supports application-name, app-title, app_name, and publisher meta tags', function () {
+      const applicationName = load('<meta name="application-name" content="App Publisher">');
+      const appTitle = load('<meta name="app-title" content="App Title Publisher">');
+      const appName = load('<meta property="og_app_name" content="App Name Publisher">');
+      const publisher = load('<meta name="publisher" content="Meta Publisher">');
+
+      assert.strictEqual(
+        fallback({}, {}, applicationName, '').publisher,
+        'App Publisher',
+      );
+      assert.strictEqual(
+        fallback({}, {}, appTitle, '').publisher,
+        'App Title Publisher',
+      );
+      assert.strictEqual(
+        fallback({}, {}, appName, '').publisher,
+        'App Name Publisher',
+      );
+      assert.strictEqual(
+        fallback({}, {}, publisher, '').publisher,
+        'Meta Publisher',
+      );
+    });
+
+    it('falls back to branding and the title suffix', function () {
+      const logo = load('<a class="navbar-brand">Brand Publisher</a><title>Article - Ignored</title>');
+      const title = load('<title>Article - Daily News - Main Edition</title>');
+
+      assert.strictEqual(
+        fallback({}, {}, logo, '').publisher,
+        'Brand Publisher',
+      );
+      assert.strictEqual(
+        fallback({}, {}, title, '').publisher,
+        'Main Edition',
+      );
+    });
+
+    it('does not derive publisher fallbacks when fallbacks are disabled', function () {
+      const $ = load(`
+        <meta name="publisher" content="Meta Publisher">
+        <title>Article - Daily News</title>
+      `);
+
+      assert.strictEqual(
+        fallback({}, { onlyGetOpenGraphInfo: true }, $, '').publisher,
+        undefined,
+      );
+      assert.strictEqual(
+        fallback({}, { onlyGetOpenGraphInfo: ['publisher'] }, $, '').publisher,
+        undefined,
+      );
+    });
+  });
+
   describe('readability', function () {
     const articleHtml = `
       <html lang="en">

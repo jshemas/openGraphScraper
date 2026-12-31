@@ -32,6 +32,7 @@ describe('video', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'YouTube');
       assert.deepStrictEqual((result.alAndroidAppName), 'YouTube');
       assert.deepStrictEqual((result.alAndroidPackage), 'com.google.android.youtube');
       assert.deepStrictEqual((result.alAndroidUrl), 'vnd.youtube://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=applinks');
@@ -140,7 +141,8 @@ describe('video', function () {
           'twitterSite',
           'twitterTitle',
           'twitterUrl',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -151,6 +153,7 @@ describe('video', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'YouTube');
       assert.deepStrictEqual((result.alAndroidAppName), 'YouTube');
       assert.deepStrictEqual((result.alAndroidPackage), 'com.google.android.youtube');
       assert.deepStrictEqual((result.alAndroidUrl), 'vnd.youtube://www.youtube.com/watch?v=nFbKMg4E3JM&feature=applinks');
@@ -258,7 +261,8 @@ describe('video', function () {
           'twitterSite',
           'twitterTitle',
           'twitterUrl',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -269,6 +273,7 @@ describe('video', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'Twitch');
       assert.deepStrictEqual((result.ogSiteName), 'Twitch');
       assert.deepStrictEqual((result.twitterSite), '@twitch');
       assert.deepStrictEqual((result.ogLocale), 'en-US');
@@ -298,7 +303,8 @@ describe('video', function () {
           'success',
           'charset',
           'twitterSite',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });

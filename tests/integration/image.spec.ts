@@ -33,6 +33,7 @@ describe('image', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'Flickr');
       assert.deepStrictEqual((result.alIosAppName), 'Flickr');
       assert.deepStrictEqual((result.alIosAppStoreId), '328407587');
       assert.deepStrictEqual((result.alIosUrl), 'flickr://flickr.com/photos/travelgraph/18791678505');
@@ -85,7 +86,8 @@ describe('image', function () {
           'twitterCard',
           'twitterDescription',
           'twitterSite',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -160,7 +162,7 @@ describe('image', function () {
           'ogUrl',
           'success',
           'charset',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });

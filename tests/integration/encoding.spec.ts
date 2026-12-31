@@ -12,6 +12,7 @@ describe('encoding', function () {
         console.log('error:', error);
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
+        assert.deepStrictEqual((result.publisher), '楽天市場');
         assert.deepStrictEqual((result.favicon), 'https://web.archive.org/web/20170913045814im_/https://r.r10s.jp/com/img/home/logo/touch.png');
         assert.deepStrictEqual((result.ogTitle), '【楽天市場】Shopping is Entertainment! ： インターネット最大級の通信販売、通販オンラインショッピングコミュニティ');
         assert.deepStrictEqual((result.ogDescription), '楽天市場はインターネット通販が楽しめる総合ショッピングモール。楽天スーパーポイントがどんどん貯まる！使える！毎日お得なクーポンも。あす楽利用で翌日にお届け。食品から家電、ファッション、ベビー用品、コスメまで、充実の品揃え。');
@@ -57,7 +58,8 @@ describe('encoding', function () {
             'twitterImage',
             'twitterSite',
             'twitterTitle',
-          ].sort(),
+            'publisher',
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });
@@ -104,7 +106,7 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -117,6 +119,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), 'aliexpress.com');
           assert.deepStrictEqual((result.favicon), '//ae01.alicdn.com/images/eng/wholesale/icon/aliexpress.ico');
           assert.deepStrictEqual((result.alAndroidUrl), 'aliexpress://product/detail?productId=32993251330&fbsrc=fbapplink_www_detail_android&sk=&aff_platform=&aff_trace_key=&af=&cv=&cn=&dp=');
           assert.deepStrictEqual((result.alAndroidPackage), 'com.alibaba.aliexpresshd');
@@ -157,7 +160,8 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              'publisher',
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -217,7 +221,7 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -256,7 +260,7 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -269,6 +273,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), '네이버 블로그 | 테크플러스');
           assert.deepStrictEqual((result.favicon), '/favicon.ico?2');
           assert.deepStrictEqual((result.ogTitle), '자동차 열선시트도 정기 구독 서비스가 나온다?');
           assert.deepStrictEqual((result.ogDescription), '구독 경제 확산 물결에 자동차 업체가 눈독을 들이고 있다. 지금껏 있던 차량 리스 서비스가 아니다. 차 구...');
@@ -299,7 +304,8 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              'publisher',
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -312,6 +318,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), 'Okezone.com');
           assert.deepStrictEqual((result.author), 'Okezone');
           assert.deepStrictEqual((result.favicon), 'https://cdn.okezone.com/underwood/revamp/2017/home/img/favicon/favicon-196x196.png');
           assert.deepStrictEqual((result.articleAuthor), ['https://www.facebook.com/OkezoneCom']);
@@ -374,6 +381,7 @@ describe('encoding', function () {
               'twitterSite',
               'twitterTitle',
               'twitterUrl',
+              'publisher',
             ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
@@ -387,6 +395,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), 'qq_logo');
           assert.deepStrictEqual((result.favicon), '//mat1.gtimg.com/www/icon/favicon2.ico');
           assert.deepStrictEqual((result.ogTitle), '烧警车、闯议会、要求总统辞职，塞尔维亚宵禁引发十年最大规模抗议_腾讯新闻');
           assert.deepStrictEqual((result.ogDescription), '东方网·纵相新闻记者单珊随着疫情反弹，塞尔维亚首都再次实施宵禁，但这一举措似乎并不被部分国民理解。据路透社7月8日报道，7日夜间，塞尔维亚首都贝尔格莱德市中心暴发大规模骚乱。抗议者向警察投掷照明弹……');
@@ -407,7 +416,8 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              'publisher',
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -420,6 +430,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), '搜狐首页');
           assert.deepStrictEqual((result.ogTitle), '搜狐');
           assert.deepStrictEqual((result.favicon), '//statics.itc.cn/web/static/images/pic/sohu-logo/favicon.ico');
           assert.deepStrictEqual((result.ogImage?.length), 10);
@@ -438,7 +449,8 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              'publisher',
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -451,6 +463,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), '淘宝网logo');
           assert.deepStrictEqual((result.favicon), '//img.alicdn.com/favicon.ico');
           assert.deepStrictEqual((result.ogTitle), '乳白亚克力外壳 60%键盘外壳 poker外壳无加强筋底壳透光外壳-淘宝网');
           assert.deepStrictEqual((result.ogDescription), '欢迎前来淘宝网实力旺铺，选购乳白亚克力外壳 60%键盘外壳 poker外壳无加强筋底壳透光外壳,想了解更多乳白亚克力外壳 60%键盘外壳 poker外壳无加强筋底壳透光外壳，请进入paipailaji的怡科外设KBDfans实力旺铺，更多商品任你选购');
@@ -501,7 +514,8 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              'publisher',
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -548,7 +562,7 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -561,6 +575,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), '微博');
           assert.deepStrictEqual((result.ogTitle), '得州883家幼儿园染疫 华盛顿大学中招... 来自美国侨报网 - 微博');
           assert.deepStrictEqual((result.favicon), '/favicon.ico');
           assert.deepStrictEqual((result.ogDescription), '【得州883家幼儿园染疫 华盛顿大学“中招”】新冠肺炎疫情下，家长们担心把孩子送回校园是否安全。在得克萨斯州，托儿所的确诊病例增长速度明显变快了，据官方统计，该州有883家托儿所出现了新冠肺炎病例，441名儿...');
@@ -581,7 +596,8 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              'publisher',
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -641,7 +657,7 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -654,6 +670,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
+          assert.deepStrictEqual((result.publisher), 'zhanqi.tv');
           assert.deepStrictEqual((result.ogTitle), 'Qq0517_UkzUkw的英雄联盟直播间_Qq0517_UkzUkw视频_游戏直播 - zhanqi.tv');
           assert.deepStrictEqual((result.ogImage?.length), 10);
           assert.deepStrictEqual((result.charset), 'utf-8');
@@ -671,7 +688,8 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              'publisher',
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -698,7 +716,7 @@ describe('encoding', function () {
               'ogUrl',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.ok(((response)) instanceof Response);
         });
@@ -769,7 +787,7 @@ describe('encoding', function () {
             'twitterDescription',
             'twitterImage',
             'twitterTitle',
-          ].sort(),
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });

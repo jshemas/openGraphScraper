@@ -25,7 +25,7 @@ describe('statusCode', function () {
               'errorDetails',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.deepStrictEqual((response), undefined);
         });
@@ -51,7 +51,7 @@ describe('statusCode', function () {
               'errorDetails',
               'requestUrl',
               'success',
-            ].sort(),
+              ].sort(),
           );;
           assert.deepStrictEqual((response), undefined);
         });

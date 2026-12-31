@@ -29,7 +29,7 @@ describe('html', function () {
           'ogTitle',
           'ogType',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) !== null && typeof ((response)) === 'object' && Object.keys((response)).length > 0);
     });
@@ -58,7 +58,7 @@ describe('html', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -86,7 +86,7 @@ describe('html', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });

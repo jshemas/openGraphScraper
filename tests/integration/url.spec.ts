@@ -29,7 +29,7 @@ describe('url', function () {
           'ogUrl',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -60,7 +60,7 @@ describe('url', function () {
           'ogUrl',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -91,7 +91,7 @@ describe('url', function () {
           'ogUrl',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -122,7 +122,7 @@ describe('url', function () {
           'ogUrl',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -153,7 +153,7 @@ describe('url', function () {
           'ogUrl',
           'requestUrl',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -179,7 +179,7 @@ describe('url', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -205,7 +205,7 @@ describe('url', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -231,7 +231,7 @@ describe('url', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -257,7 +257,7 @@ describe('url', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -283,7 +283,7 @@ describe('url', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -325,7 +325,7 @@ describe('url', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -351,7 +351,7 @@ describe('url', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });

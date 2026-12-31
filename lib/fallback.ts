@@ -41,8 +41,22 @@ const getArticleFallback = ($: CheerioAPI): ArticleFallback => {
     .find((value) => value);
 
   const title = $(articleSelector).find('h1').first().text().replace(/\s+/g, ' ').trim();
-  const publisher = $('meta[property="og:site_name"]').attr('content')?.trim()
-    ?? $('meta[property="og:article:publisher"]').attr('content')?.trim();
+  const publisher = [
+    ...$('meta').toArray()
+      .filter((meta) => {
+        const key = meta.attribs.property || meta.attribs.name;
+        return key.toLowerCase() === 'og:site_name';
+      })
+      .map((meta) => meta.attribs.content.replace(/\s+/g, ' ').trim())
+      .filter((value): value is string => Boolean(value)),
+    ...$('meta').toArray()
+      .filter((meta) => {
+        const key = meta.attribs.property || meta.attribs.name;
+        return key.toLowerCase() === 'og:article:publisher';
+      })
+      .map((meta) => meta.attribs.content.replace(/\s+/g, ' ').trim())
+      .filter((value): value is string => Boolean(value)),
+  ][0];
 
   return {
     author,
@@ -297,6 +311,116 @@ const getJsonLdObjects = ($: CheerioAPI): unknown[] => {
 const getTextTitle = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined;
   return value.trim().length > 0 ? value : undefined;
+};
+
+const normalizePublisher = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined;
+  const normalized = value.replace(/\s+/g, ' ').trim();
+  return normalized.length > 0 && normalized.length <= 150 ? normalized : undefined;
+};
+
+const getJsonLdPublisher = (objects: unknown[]): string | undefined => {
+  const visit = (value: unknown): string | undefined => {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const publisher = visit(item);
+        if (publisher) return publisher;
+      }
+      return undefined;
+    }
+    if (!value || typeof value !== 'object') return undefined;
+
+    const object = value as Record<string, unknown>;
+    const publisher = object.publisher;
+    if (typeof publisher === 'string') {
+      const normalized = normalizePublisher(publisher);
+      if (normalized) return normalized;
+    } else if (publisher && typeof publisher === 'object') {
+      const publisherObject = publisher as Record<string, unknown>;
+      const publisherName = normalizePublisher(publisherObject.name)
+        ?? normalizePublisher(publisherObject.alternateName)
+        ?? normalizePublisher(publisherObject.legalName);
+      if (publisherName) return publisherName;
+    }
+
+    for (const nested of Object.values(object)) {
+      const found = visit(nested);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  for (const object of objects) {
+    const publisher = visit(object);
+    if (publisher) return publisher;
+  }
+  return undefined;
+};
+
+const getMetaContent = ($: CheerioAPI, properties: string[]): string | undefined => {
+  const wanted = new Set(properties.map((property) => property.toLowerCase()));
+  for (const meta of $('meta').toArray()) {
+    const key = meta.attribs.property || meta.attribs.name;
+    if (!key || !wanted.has(key.toLowerCase())) continue;
+    const content = normalizePublisher(meta.attribs.content);
+    if (content) return content;
+  }
+  return undefined;
+};
+
+const getTitlePublisher = (title: string | undefined): string | undefined => {
+  if (!title) return undefined;
+  let suffix = /^.*?[-|]\s+(.*)$/.exec(title)?.[1]?.trim();
+  while (suffix) {
+    const nested = /^.*?[-|]\s+(.*)$/.exec(suffix)?.[1]?.trim();
+    if (!nested) break;
+    suffix = nested;
+  }
+  return normalizePublisher(suffix);
+};
+
+const getPublisherFallback = (
+  ogObject: OgObjectInternal,
+  jsonLdObjects: unknown[],
+  $: CheerioAPI,
+): string | undefined => {
+  const jsonLdPublisher = getJsonLdPublisher(jsonLdObjects);
+  if (jsonLdPublisher) return jsonLdPublisher;
+
+  const metaPublisher = normalizePublisher(ogObject.ogSiteName)
+    ?? getMetaContent($, ['og:site_name']);
+  if (metaPublisher) return metaPublisher;
+
+  const applicationName = $('meta[name*="application-name" i]').attr('content');
+  if (normalizePublisher(applicationName)) return normalizePublisher(applicationName);
+
+  const appTitle = $('meta[name*="app-title" i]').attr('content');
+  if (normalizePublisher(appTitle)) return normalizePublisher(appTitle);
+
+  const appName = $('meta[property*="app_name" i], meta[name*="app_name" i]').attr('content');
+  if (normalizePublisher(appName)) return normalizePublisher(appName);
+
+  const publisherMeta = getMetaContent($, ['publisher']);
+  if (publisherMeta) return publisherMeta;
+
+  const twitterAppName = normalizePublisher(ogObject.twitterAppNameiPhone)
+    ?? normalizePublisher(ogObject.twitterAppNameiPad)
+    ?? normalizePublisher(ogObject.twitterAppNameGooglePlay);
+  if (twitterAppName) return twitterAppName;
+
+  const logo = normalizePublisher($('#logo').first().text())
+    ?? normalizePublisher($('.logo').first().text())
+    ?? normalizePublisher($('a[class*="brand" i]').first().text())
+    ?? normalizePublisher($('[class*="logo" i] a img[alt]').first().attr('alt'))
+    ?? normalizePublisher($('[class*="logo" i] img[alt]').first().attr('alt'));
+  if (logo) return logo;
+
+  const articlePublisher = normalizePublisher(ogObject.articlePublisher)
+    ?? normalizePublisher(ogObject.ogArticlePublisher)
+    ?? normalizePublisher(ogObject.dcPublisher);
+  if (articlePublisher) return articlePublisher;
+
+  return getTitlePublisher(getTextTitle($('title').first().text()));
 };
 
 /**
@@ -620,6 +744,11 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
   if (isReddit && !ogObject.ogSiteName && options.onlyGetOpenGraphInfo !== true) {
     ogObject.ogSiteName = 'Reddit';
+  }
+
+  if (!ogObject.publisher && shouldFallback('publisher')) {
+    const publisher = getPublisherFallback(ogObject, jsonLdObjects, $);
+    if (publisher) ogObject.publisher = publisher;
   }
 
   // title fallback
@@ -1073,7 +1202,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   if (options.readability
     && options.onlyGetOpenGraphInfo !== true
     && (shouldFallback('title') || shouldFallback('author') || shouldFallback('description')
-      || shouldFallback('locale'))) {
+      || shouldFallback('locale') || shouldFallback('publisher'))) {
     const article = getArticleFallback($);
 
     if (!ogObject.ogTitle && shouldFallback('title') && article.title) {
@@ -1090,6 +1219,9 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
     if (!ogObject.ogSiteName && article.publisher) {
       ogObject.ogSiteName = article.publisher;
+    }
+    if (!ogObject.publisher && shouldFallback('publisher') && article.publisher) {
+      ogObject.publisher = article.publisher;
     }
   }
 

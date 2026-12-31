@@ -15,7 +15,7 @@ export interface ErrorResult extends Error {
   result: OgObject;
 }
 
-export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'videoUrl' | 'date';
+export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'videoUrl' | 'date' | 'publisher';
 
 /**
  * The options used by Open Graph Scraper
@@ -297,6 +297,7 @@ export interface OgObjectInternal {
   ogProductRetailerItemId?: string;
   ogRegion?: string;
   ogSiteName?: string;
+  publisher?: string;
   ogStreetAddress?: string;
   ogTitle?: string;
   ogType?: string;

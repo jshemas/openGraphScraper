@@ -49,7 +49,7 @@ describe('basic', function () {
           'charset',
           'fbAppId',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -87,7 +87,7 @@ describe('basic', function () {
         'requestUrl',
         'charset',
         'success',
-      ].sort(),
+        ].sort(),
     );;
     assert.ok(((response)) instanceof Response);
   });
@@ -127,7 +127,7 @@ describe('basic', function () {
           'charset',
           'fbAppId',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response.response)) instanceof Response);
     });
@@ -165,7 +165,7 @@ describe('basic', function () {
           'requestUrl',
           'charset',
           'success',
-        ].sort(),
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -201,7 +201,8 @@ describe('basic', function () {
           'requestUrl',
           'charset',
           'success',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -212,6 +213,7 @@ describe('basic', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'GitHub');
       assert.deepStrictEqual((result.twitterSite), '@github');
       assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
       assert.deepStrictEqual((result.twitterTitle), 'openGraphScraper/README.md at master · jshemas/openGraphScraper');
@@ -249,7 +251,8 @@ describe('basic', function () {
           'twitterImage',
           'twitterSite',
           'twitterTitle',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -260,6 +263,7 @@ describe('basic', function () {
       console.log('error:', error);
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.publisher), 'Vimeo');
       assert.deepStrictEqual((result.alAndroidAppName), 'Vimeo');
       assert.deepStrictEqual((result.alAndroidPackage), 'com.vimeo.android.videoapp');
       assert.deepStrictEqual((result.alAndroidUrl), 'vimeo://app.vimeo.com/videos/232889838');
@@ -346,7 +350,8 @@ describe('basic', function () {
           'twitterPlayer',
           'twitterSite',
           'twitterTitle',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -386,7 +391,8 @@ describe('basic', function () {
           'requestUrl',
           'success',
           'twitterCard',
-        ].sort(),
+          'publisher',
+          ].sort(),
       );;
       assert.ok(((response)) instanceof Response);
     });
@@ -442,7 +448,7 @@ describe('basic', function () {
             'charset',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       }).catch(function ({ error, result, response }) {
@@ -460,7 +466,7 @@ describe('basic', function () {
             'errorDetails',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.deepStrictEqual((response), undefined);
       });
@@ -524,7 +530,7 @@ describe('basic', function () {
             'charset',
             'requestUrl',
             'success',
-          ].sort(),
+            ].sort(),
         );;
         assert.ok(((response)) instanceof Response);
       });
