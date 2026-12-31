@@ -35,6 +35,7 @@ describe('twitter', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/twitter-dev');
         assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.deepStrictEqual((result.ogDate), 'Wednesday, October 21, 2015');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -110,6 +111,7 @@ describe('twitter', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '1401488693436528');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.author), 'github');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -175,6 +177,8 @@ describe('twitter', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/atom.html');
         assert.deepStrictEqual((result.charset), 'UTF-8');
+        assert.deepStrictEqual((result.author), '@github');
+        assert.deepStrictEqual((result.feed), 'https://web.archive.org/web/20170913111314/https://atom.io/packages.atom');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),

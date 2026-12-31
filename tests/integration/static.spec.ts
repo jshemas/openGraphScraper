@@ -119,6 +119,9 @@ describe('static', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/arstechnica');
         assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.deepStrictEqual((result.author), 'Ron Amadeo');
+        assert.deepStrictEqual((result.feed), 'http://feeds.arstechnica.com/arstechnica/index/');
+        assert.deepStrictEqual((result.ogDate), 'by Ron Amadeo - Oct 18, 2016 1:00 pm UTC');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -177,6 +180,7 @@ describe('static', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/battlefield');
         assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.deepStrictEqual((result.author), '@battlefield');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -232,6 +236,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/bestbuy');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'P1nkp0sse');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -276,6 +281,18 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/bjango');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.feed), 'http://dribbble.com/bjango/shots.rss');
+        assert.deepStrictEqual((result.ogImage), [
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/header-text.svg', type: 'svg' },
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/header-text-simple.svg', type: 'svg' },
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/heading-istatmenus.svg', type: 'svg' },
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/header-network.jpg', type: 'jpg' },
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/header-cpu.jpg', type: 'jpg' },
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/image-newdesign.jpg', type: 'jpg' },
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/image-perapp.jpg', type: 'jpg' },
+          { url: 'https://jshemas.github.io/images/mac/istatmenus5/image-lightmap.jpg', type: 'jpg' },
+        ]);
+        assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/bjango');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -336,6 +353,14 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/bloomberg');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Jason Schreier');
+        assert.deepStrictEqual((result.iframe), '<iframe src="https://www.youtube.com/embed/gHzuHo80U2M?rel=0" frameborder="0" scrolling="no"></iframe>');
+        assert.deepStrictEqual((result.ogVideo), [{
+          url: 'https://www.youtube.com/embed/gHzuHo80U2M?rel=0',
+          secureUrl: 'https://www.youtube.com/embed/gHzuHo80U2M?rel=0',
+          type: 'text/html',
+        }]);
+        assert.deepStrictEqual((result.twitterPlayer), [{ url: 'https://www.youtube.com/embed/gHzuHo80U2M?rel=0' }]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -405,6 +430,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.fbAppId), '50576790299');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.author), 'PTI');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -475,6 +501,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '1880004222235592');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Ed Targett');
+        assert.deepStrictEqual((result.feed), 'https://www.cbronline.com/feed/');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -604,6 +632,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/cloudpro');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Bobby Hellard');
+        assert.deepStrictEqual((result.ogDate), '2020-05-05T08:53:00+01:00');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -727,6 +757,7 @@ describe('static', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/crn');
         assert.deepStrictEqual((result.charset), 'UTF-8');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -841,6 +872,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/darkreading');
         assert.deepStrictEqual((result.charset), 'iso-8859-1');
         assert.deepStrictEqual((result.fbAppId), '640989409269461');
+        assert.deepStrictEqual((result.author), 'Dark Reading');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -898,6 +930,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.feed), 'https://discourse.codinghorror.com/t/the-raspberry-pi-has-revolutionized-emulation/4462.rss');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -946,6 +979,7 @@ describe('static', function () {
           height: '630',
         }]);
         assert.deepStrictEqual((result.charset), 'UTF-8');
+        assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/docs');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -995,6 +1029,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/ebay');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '102628213125203');
+        assert.deepStrictEqual((result.author), 'mtkeane');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1069,6 +1105,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '117787264903013');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Prachi Verma');
+        assert.deepStrictEqual((result.ogDate), '2020-06-02T14:05:00+05:30');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1153,6 +1191,15 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/entrepreneur');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '279152967822');
+        assert.deepStrictEqual((result.iframe), '<iframe src="https://www.youtube.com/embed/byqGFH6AZuk" frameborder="0" scrolling="no" width="800" height="450"></iframe>');
+        assert.deepStrictEqual((result.ogVideo), [{
+          url: 'https://www.youtube.com/embed/byqGFH6AZuk',
+          secureUrl: 'https://www.youtube.com/embed/byqGFH6AZuk',
+          width: 800,
+          height: 450,
+          type: 'text/html',
+        }]);
+        assert.deepStrictEqual((result.twitterPlayer), [{ url: 'https://www.youtube.com/embed/byqGFH6AZuk', width: 800, height: 450 }]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1235,6 +1282,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/etsy');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '89186614300');
+        assert.deepStrictEqual((result.feed), 'https://www.etsy.com/shop/InfernoDecals/rss/');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1437,6 +1485,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '123694841080850');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.feed), 'https://www.forbes.com/sites/adamhurly/feed/');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1501,6 +1550,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/fortune');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Lance Lambert');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1593,6 +1643,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/foursquare');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '86734274142');
+        assert.deepStrictEqual((result.author), 'Been here 5+ times');
+        assert.deepStrictEqual((result.ogDate), 'September 23');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1682,6 +1734,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/geektime');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Hila Haimovich');
+        assert.deepStrictEqual((result.feed), 'https://www.geektime.com/rss/');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1751,6 +1805,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '139291179414843');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Brit Morse');
+        assert.deepStrictEqual((result.ogDate), '2020-06-11 05:00:00');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1872,6 +1928,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '116556461780510');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.author), 'by jabradford');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -1947,6 +2005,26 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/jewishbusinessnews');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Jewish Business News');
+        assert.deepStrictEqual((result.feed), 'https://jewishbusinessnews.com/feed/');
+        assert.deepStrictEqual((result.iframe), '<iframe src="https://www.youtube.com/embed/v_x9k4oY5Rk" frameborder="0" scrolling="no" width="560" height="315"></iframe>');
+        assert.deepStrictEqual((result.ogVideo), [{
+          url: 'https://www.youtube.com/embed/v_x9k4oY5Rk',
+          secureUrl: 'https://www.youtube.com/embed/v_x9k4oY5Rk',
+          width: 560,
+          height: 315,
+          type: 'text/html',
+        }, {
+          url: 'https://www.youtube.com/embed/dI0xP66cS58',
+          secureUrl: 'https://www.youtube.com/embed/dI0xP66cS58',
+          width: 560,
+          height: 315,
+          type: 'text/html',
+        }]);
+        assert.deepStrictEqual((result.twitterPlayer), [
+          { url: 'https://www.youtube.com/embed/v_x9k4oY5Rk', width: 560, height: 315 },
+          { url: 'https://www.youtube.com/embed/dI0xP66cS58', width: 560, height: 315 },
+        ]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2024,6 +2102,48 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/kickstarter');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '69103156693');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
+        assert.deepStrictEqual((result.ogVideo), [{
+          url: 'https://ksr-video.imgix.net/projects/2622137/video-704567-h264_high.mp4',
+          secureUrl: 'https://ksr-video.imgix.net/projects/2622137/video-704567-h264_high.mp4',
+          type: 'video/mp4; codecs="avc1.64001E, mp4a.40.2"',
+        }, {
+          url: 'https://ksr-video.imgix.net/projects/2622137/video-704567-h264_base.mp4',
+          secureUrl: 'https://ksr-video.imgix.net/projects/2622137/video-704567-h264_base.mp4',
+          type: 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"',
+        }, {
+          url: 'https://ksr-video.imgix.net/projects/2622137/video-704567-webm.webm',
+          secureUrl: 'https://ksr-video.imgix.net/projects/2622137/video-704567-webm.webm',
+          type: 'video/webm',
+        }, {
+          url: 'https://ksr-video.imgix.net/assets/013/713/531/09c13f6a55f67de92422208649aeebbc_h264_high.mp4',
+          secureUrl: 'https://ksr-video.imgix.net/assets/013/713/531/09c13f6a55f67de92422208649aeebbc_h264_high.mp4',
+          type: 'video/mp4; codecs="avc1.64001E, mp4a.40.2"',
+        }, {
+          url: 'https://ksr-video.imgix.net/assets/013/713/531/09c13f6a55f67de92422208649aeebbc_h264_base.mp4',
+          secureUrl: 'https://ksr-video.imgix.net/assets/013/713/531/09c13f6a55f67de92422208649aeebbc_h264_base.mp4',
+          type: 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"',
+        }, {
+          url: 'https://ksr-video.imgix.net/assets/013/713/531/09c13f6a55f67de92422208649aeebbc_webm.webm',
+          secureUrl: 'https://ksr-video.imgix.net/assets/013/713/531/09c13f6a55f67de92422208649aeebbc_webm.webm',
+          type: 'video/webm',
+        }, {
+          url: 'https://ksr-video.imgix.net/assets/013/712/358/0af389931bad1794c9959517e8e76a89_h264_high.mp4',
+          secureUrl: 'https://ksr-video.imgix.net/assets/013/712/358/0af389931bad1794c9959517e8e76a89_h264_high.mp4',
+          type: 'video/mp4; codecs="avc1.64001E, mp4a.40.2"',
+        }, {
+          url: 'https://ksr-video.imgix.net/assets/013/712/358/0af389931bad1794c9959517e8e76a89_h264_base.mp4',
+          secureUrl: 'https://ksr-video.imgix.net/assets/013/712/358/0af389931bad1794c9959517e8e76a89_h264_base.mp4',
+          type: 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"',
+        }, {
+          url: 'https://ksr-video.imgix.net/assets/013/712/358/0af389931bad1794c9959517e8e76a89_webm.webm',
+          secureUrl: 'https://ksr-video.imgix.net/assets/013/712/358/0af389931bad1794c9959517e8e76a89_webm.webm',
+          type: 'video/webm',
+        }, {
+          url: 'https://ksr-video.imgix.net/assets/013/712/363/f246dfd588ea44051965df6cc26b9eb8_h264_high.mp4',
+          secureUrl: 'https://ksr-video.imgix.net/assets/013/712/363/f246dfd588ea44051965df6cc26b9eb8_h264_high.mp4',
+          type: 'video/mp4; codecs="avc1.64001E, mp4a.40.2"',
+        }]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2096,6 +2216,19 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '119932621434123');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'https://www.latimes.com/people/associated-press');
+        assert.deepStrictEqual((result.iframe), '<iframe src="https://www.latimes.com/projects/california-coronavirus-cases-tracking-outbreak/embed/" frameborder="0" scrolling="no" height="175"></iframe>');
+        assert.deepStrictEqual((result.ogDate), '2020-06-11T14:26:01.674Z');
+        assert.deepStrictEqual((result.ogVideo), [{
+          url: 'https://www.latimes.com/projects/california-coronavirus-cases-tracking-outbreak/embed/',
+          secureUrl: 'https://www.latimes.com/projects/california-coronavirus-cases-tracking-outbreak/embed/',
+          height: 175,
+          type: 'text/html',
+        }]);
+        assert.deepStrictEqual((result.twitterPlayer), [{
+          url: 'https://www.latimes.com/projects/california-coronavirus-cases-tracking-outbreak/embed/',
+          height: 175,
+        }]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2159,6 +2292,7 @@ describe('static', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/leandata');
         assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.deepStrictEqual((result.publisher), 'Accelerate Growth with Revenue Operations');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2202,6 +2336,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/learnxinyminutes');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2246,6 +2381,7 @@ describe('static', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/lifehacker');
         assert.deepStrictEqual((result.charset), 'UTF-8');
+        assert.deepStrictEqual((result.feed), 'https://feeds.lifehacker.com.au/LifehackerAustralia');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2306,6 +2442,17 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/macrumors');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Juli Clover');
+        assert.deepStrictEqual((result.feed), 'http://feeds.macrumors.com/MacRumors-All');
+        assert.deepStrictEqual((result.iframe), '<iframe src="https://www.youtube.com/embed/eyzxu26-Wqk" frameborder="0" scrolling="no" width="560" height="315"></iframe>');
+        assert.deepStrictEqual((result.ogVideo), [{
+          url: 'https://www.youtube.com/embed/eyzxu26-Wqk',
+          secureUrl: 'https://www.youtube.com/embed/eyzxu26-Wqk',
+          width: 560,
+          height: 315,
+          type: 'text/html',
+        }]);
+        assert.deepStrictEqual((result.twitterPlayer), [{ url: 'https://www.youtube.com/embed/eyzxu26-Wqk', width: 560, height: 315 }]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2378,6 +2525,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '122071082108');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.feed), 'http://feeds.mashable.com/Mashable');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2457,6 +2605,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '542599432471018');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.ogDate), '2019-10-23T17:16:52.729Z');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2568,6 +2717,10 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogDescription), 'Contact us to see how we can help transform your company with the agility to unlock data, unleash innovation and connect with success.');
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/mulesoft');
         assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.deepStrictEqual((result.ogImage), [{
+          url: 'https://jshemas.github.io/sites/default/files/3C_mulesoft_logo_updated.svg',
+          type: 'svg',
+        }]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2654,6 +2807,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.author), 'sign up or log in log in');
+        assert.deepStrictEqual((result.ogDate), 'sindresorhus published 2016-04-07T15:29:11.286Z');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2765,6 +2920,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/reddit');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.feed), 'https://www.reddit.com/r/news/comments/4p1enj/uk_man_tried_to_kill_trump_court_papers/.rss');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2828,6 +2984,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/reuters');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.ogDate), '2020-06-12T00:17:43+0000');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2889,6 +3046,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '326803741017');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Tom Charity');
+        assert.deepStrictEqual((result.ogDescription), 'The Tomatometer rating – based on the published opinions of hundreds of film and television critics – is a trusted measurement of movie and TV programming quality for millions of moviegoers. It represents the percentage of professional critic reviews that are positive for a given film or television show.');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2932,6 +3091,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/smile');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.author), 'Jim Wilson');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -2984,6 +3145,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.fbAppId), '187288694643718');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.deepStrictEqual((result.author), 'Lucas Matney');
+        assert.deepStrictEqual((result.feed), 'https://techcrunch.com/feed/');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -3141,6 +3304,8 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/thinkgeek');
         assert.deepStrictEqual((result.charset), 'ISO-8859-1');
         assert.deepStrictEqual((result.fbAppId), '199842396712737');
+        assert.deepStrictEqual((result.author), 'ThinkGeek');
+        assert.deepStrictEqual((result.feed), 'http://www.thinkgeek.com/thinkgeek.rss');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -3213,6 +3378,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.fbAppId), '549923288395304');
+        assert.deepStrictEqual((result.feed), 'https://jshemas.github.io/rss/index.xml');
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -3267,6 +3433,9 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/w3');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.author), 'Manu Sporny');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
+        assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/w3');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -3299,6 +3468,14 @@ describe('static', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/xkcd');
         assert.deepStrictEqual((result.charset), 'ASCII');
         assert.deepStrictEqual((result.success), true);
+        assert.deepStrictEqual((result.author), 'About');
+        assert.deepStrictEqual((result.feed), 'https://jshemas.github.io/rss.xml');
+        assert.deepStrictEqual((result.ogImage), [
+          { url: 'https://imgs.xkcd.com/static/terrible_small_logo.png', type: 'png', width: 185, height: 83 },
+          { url: 'https://imgs.xkcd.com/comics/regular_expressions.png', type: 'png' },
+          { url: 'https://imgs.xkcd.com/s/a899e84.jpg', type: 'jpg', width: 520, height: 100 },
+        ]);
+        assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/xkcd');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),

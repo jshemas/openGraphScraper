@@ -26,6 +26,8 @@ describe('image', function () {
       { url: 'https://example.com/large.jpg', width: '1200', height: '600' },
       { url: 'https://example.com/small.gif', width: '20', height: '10' },
     ]);
+    assert.deepStrictEqual(result.success, true);
+    assert.deepStrictEqual(Object.keys(result).sort(), ['ogImage', 'success'].sort());
   });
 
   it('Test Flickr Image - Should Return correct Open Graph Info', function () {
@@ -60,6 +62,8 @@ describe('image', function () {
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.fbAppId), '137206539707334');
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.author), 'Wolfgang Schrittwieser');
+      assert.deepStrictEqual((result.ogDate), 'Taken on October 20, 2015');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -118,6 +122,8 @@ describe('image', function () {
         const archivedImageUrl = /^\/web\/\d+im_\/(https?:\/\/.*)$/.exec(imageUrl.pathname)?.[1];
         return archivedImageUrl !== undefined && new URL(archivedImageUrl).hostname === 'pbs.twimg.com';
       }));
+      // this is the whole text of the page's tweet stream, so only check how it starts
+      assert.ok((result.ogDate).startsWith('World News CNN'));
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),

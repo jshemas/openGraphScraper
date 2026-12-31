@@ -52,6 +52,8 @@ describe('redirect', function () {
         }]);
         assert.deepStrictEqual((result.requestUrl), 'https://www.nytimes.com/2016/09/01/arts/design/gallery-hopes-to-sell-kanye-wests-famous-sculpture-for-4-million.html?_r=0');
         assert.deepStrictEqual((result.charset), 'utf-8');
+        assert.ok(typeof (result.ogDate) === 'string' && (result.ogDate).length > 0);
+        assert.ok(typeof (result.publisher) === 'string' && (result.publisher).length > 0);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -128,6 +130,9 @@ describe('redirect', function () {
         assert.deepStrictEqual((result.requestUrl), 'https://www.forbes.com/sites/kenkam/2017/09/28/3-stocks-like-apple-was-10-years-ago-tesla-nvidia-and-alibaba/#2636f6c2f0fa');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '123694841080850');
+        assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+        assert.ok(typeof (result.ogDate) === 'string' && (result.ogDate).length > 0);
+        assert.ok(typeof (result.publisher) === 'string' && (result.publisher).length > 0);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),

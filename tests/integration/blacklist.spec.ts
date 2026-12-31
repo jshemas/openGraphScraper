@@ -47,6 +47,12 @@ describe('blacklist', function () {
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
       assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.ogImage), [{
+        url: 'https://upload.wikimedia.org/wikipedia/en/thumb/8/80/Wikipedia-logo-v2.svg/250px-Wikipedia-logo-v2.svg.png',
+        type: 'png',
+      }]);
+      assert.deepStrictEqual((result.ogType), 'website');
+      assert.deepStrictEqual((result.ogUrl), 'https://www.wikipedia.org/');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -81,6 +87,12 @@ describe('blacklist', function () {
       assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
       assert.deepStrictEqual((result.favicon), 'https://www.wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.ogImage), [{
+        url: 'https://upload.wikimedia.org/wikipedia/en/thumb/8/80/Wikipedia-logo-v2.svg/250px-Wikipedia-logo-v2.svg.png',
+        type: 'png',
+      }]);
+      assert.deepStrictEqual((result.ogType), 'website');
+      assert.deepStrictEqual((result.ogUrl), 'https://www.wikipedia.org/');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),

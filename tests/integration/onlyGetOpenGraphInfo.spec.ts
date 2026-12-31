@@ -42,6 +42,8 @@ describe('onlyGetOpenGraphInfo', function () {
       assert.deepStrictEqual((result.requestUrl), 'https://justinjackson.ca/words.html');
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.favicon), 'https://justinjackson.ca/favicon.ico');
+      assert.deepStrictEqual((result.ogUrl), 'https://justinjackson.ca/words.html');
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),

@@ -13,6 +13,9 @@ describe('video', function () {
     const supplied = await ogs({ html });
     assert.strictEqual(supplied.result.ogType, 'video.episode');
     assert.strictEqual(supplied.result.videoSeries, 'https://example.com/series');
+    assert.strictEqual(supplied.result.charset, 'ASCII');
+    assert.strictEqual(supplied.result.success, true);
+    assert.deepStrictEqual(Object.keys(supplied.result).sort(), ['charset', 'ogType', 'success', 'videoSeries'].sort());
 
     const fetchStub = mock.method(undici, 'fetch', async () => new undici.Response(html, {
       headers: { 'content-type': 'text/html; charset=utf-8' },
@@ -22,6 +25,12 @@ describe('video', function () {
       assert.strictEqual(fetchStub.mock.callCount(), 1);
       assert.strictEqual(fetched.result.ogType, 'video.episode');
       assert.strictEqual(fetched.result.videoSeries, 'https://example.com/series');
+      assert.strictEqual(fetched.result.requestUrl, 'http://1.1.1.1/episode');
+      assert.strictEqual(fetched.result.favicon, 'http://1.1.1.1/favicon.ico');
+      assert.strictEqual(fetched.result.charset, 'ASCII');
+      assert.strictEqual(fetched.result.ogUrl, 'http://1.1.1.1/episode');
+      assert.strictEqual(fetched.result.success, true);
+      assert.deepStrictEqual(Object.keys(fetched.result).sort(), ['charset', 'favicon', 'ogType', 'ogUrl', 'requestUrl', 'success', 'videoSeries'].sort());
     } finally {
       fetchStub.mock.restore();
     }
@@ -97,6 +106,8 @@ describe('video', function () {
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual((result.fbAppId), '87741124305');
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.iframe), '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" scrolling="no" width="1280" height="720"></iframe>');
+      assert.deepStrictEqual((result.favicon), 'https://www.youtube.com/s/desktop/5708b2cc/img/favicon.ico');
       if (result.ogDate === undefined) result.ogDate = 'hack because sometimes this does not come back for some reason';
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -218,6 +229,8 @@ describe('video', function () {
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual((result.fbAppId), '87741124305');
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.iframe), '<iframe src="https://www.youtube.com/embed/nFbKMg4E3JM" frameborder="0" scrolling="no" width="1280" height="720"></iframe>');
+      assert.deepStrictEqual((result.favicon), 'https://www.youtube.com/s/desktop/f6267db2/img/favicon.ico');
       if (result.ogDate === undefined) result.ogDate = 'hack because sometimes this does not come back for some reason';
       assert.deepStrictEqual(
         Object.keys((result)).sort(),

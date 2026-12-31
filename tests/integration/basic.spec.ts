@@ -36,6 +36,7 @@ describe('basic', function () {
       assert.deepStrictEqual((result.requestUrl), 'https://ogp.me/');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.fbAppId), '115190258555800');
+      assert.deepStrictEqual((result.favicon), 'https://ogp.me/favicon.ico');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -75,6 +76,7 @@ describe('basic', function () {
     assert.deepStrictEqual((result.requestUrl), 'https://ogp.me/');
     assert.deepStrictEqual((result.charset), 'utf-8');
     assert.deepStrictEqual((result.fbAppId), '115190258555800');
+    assert.deepStrictEqual((result.favicon), 'https://ogp.me/favicon.ico');
     assert.deepStrictEqual((result.success), true);
     assert.deepStrictEqual(
       Object.keys((result)).sort(),
@@ -116,6 +118,7 @@ describe('basic', function () {
       assert.deepStrictEqual((response.result.requestUrl), 'https://ogp.me/');
       assert.deepStrictEqual((response.result.charset), 'utf-8');
       assert.deepStrictEqual((response.result.fbAppId), '115190258555800');
+      assert.deepStrictEqual((response.result.favicon), 'https://ogp.me/favicon.ico');
       assert.deepStrictEqual((response.result.success), true);
       assert.deepStrictEqual(
         Object.keys((response.result)).sort(),
@@ -155,6 +158,7 @@ describe('basic', function () {
       assert.deepStrictEqual((result.requestUrl), 'https://ogp.me/');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.fbAppId), '115190258555800');
+      assert.deepStrictEqual((result.favicon), 'https://ogp.me/favicon.ico');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -190,6 +194,8 @@ describe('basic', function () {
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.author), 'Dylan Field, Co-founder and CEO, Figma');
+      assert.deepStrictEqual((result.publisher), 'Read them all');
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -316,6 +322,17 @@ describe('basic', function () {
       assert.deepStrictEqual((result.fbAppId), '19884028963');
       assert.deepStrictEqual((result.ogDate), '2026-11-25T06:52:16+00:00');
       assert.deepStrictEqual((result.charset), 'utf-8');
+      assert.deepStrictEqual((result.author), 'Topic');
+      assert.deepStrictEqual((result.favicon), 'https://f.vimeocdn.com/images_v6/favicon.ico');
+      assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.ogVideo), [{
+        url: 'https://player.vimeo.com/video/232889838?h=a53cfb14db',
+        secureUrl: 'https://player.vimeo.com/video/232889838?h=a53cfb14db',
+      }, {
+        url: 'https://player.vimeo.com/static/proxy.html',
+        secureUrl: 'https://player.vimeo.com/static/proxy.html',
+        type: 'text/html',
+      }]);
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -384,6 +401,8 @@ describe('basic', function () {
       assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/mozilla');
       assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.ogDescription), 'The toLocaleString() method returns a string with a language-sensitive representation of this date. In implementations with Intl.DateTimeFormat API support, this method simply calls Intl.DateTimeFormat.');
+      assert.deepStrictEqual((result.publisher), 'MDN Web Docs.logo-m{fill:var(--text-link)}');
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),

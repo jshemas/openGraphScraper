@@ -35,6 +35,11 @@ describe('encoding', function () {
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.fbAppId), '194149240717705');
         assert.deepStrictEqual((result.charset), 'euc-jp');
+        assert.deepStrictEqual((result.ogVideo), [{
+          url: 'https://bcsecure04-a.akamaihd.net/33/5067014716001/201709/2845/5067014716001_5560307070001_5560289334001.mp4',
+          secureUrl: 'https://bcsecure04-a.akamaihd.net/33/5067014716001/201709/2845/5067014716001_5560307070001_5560289334001.mp4',
+          type: 'video/mp4',
+        }]);
         assert.deepStrictEqual((result.success), true);
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
@@ -81,6 +86,8 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/360');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.author), '登录|注册');
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/360');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -171,6 +178,8 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/baidu');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogDate), '哈佛与麻省理工大学告特朗普政府留学生新规 哈佛与麻省理工大学告特朗普政府留学生新规国际>美国2020-07-09 08:15:2102:30292新浪微博 QQ QQ空间 微信展开 播放地址 将视频分享给站外好友,或嵌入到博客、... 凤凰网 41分钟前');
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/baidu');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -207,6 +216,8 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/csdn');
           assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.author), '前端小智@大迁世界 CSDN认证博客专家 CSDN认证企业博客 码龄8年 暂无认证');
+          assert.deepStrictEqual((result.ogDate), '2020-07-02 08:25:00');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -252,6 +263,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.ogLocale), 'ko');
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/naver');
+          assert.deepStrictEqual((result.ogDate), '2020. 7. 7. 14:27');
           assert.deepStrictEqual((result.success), true);
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -316,6 +328,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/okezone');
           assert.deepStrictEqual((result.success), true);
           assert.deepStrictEqual((result.fbAppId), '213195442194472');
+          assert.deepStrictEqual((result.feed), 'https://economy.okezone.com/feed');
           assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -369,6 +382,12 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/qq');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogImage), [{
+            url: 'https://mat1.gtimg.com/pingjs/ext2020/newom/build/static/images/logo2x.png',
+            type: 'png',
+            height: 35,
+          }]);
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/qq');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -404,6 +423,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/sohu');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/sohu');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -512,6 +532,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/weibo');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/weibo');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -547,6 +568,9 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/xinhuanet');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
+          assert.deepStrictEqual((result.ogDate), '2020-07-08 18:00:55');
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/xinhuanet');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -580,6 +604,13 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/zhanqi');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
+          assert.deepStrictEqual((result.ogDate), '剩余时间 05:05 开奖人数100人 已有2000人参与派奖 复制口令 粘贴发送 复制成功');
+          assert.deepStrictEqual((result.ogVideo), [{
+            url: 'https://603ulclsqv10nul35ig0npaqrdwj.dwion.com/dlhdl-cdn.zhanqi.tv/zqlive/282636_QUZqw_360p.flv?k=d003f37d3b847856927ea3b1ecdbc241&t=5f066e18&playNum=56919235185&gId=1708811564&ipFrom=1&clientIp=&fhost=h5&platform=128',
+            secureUrl: 'https://603ulclsqv10nul35ig0npaqrdwj.dwion.com/dlhdl-cdn.zhanqi.tv/zqlive/282636_QUZqw_360p.flv?k=d003f37d3b847856927ea3b1ecdbc241&t=5f066e18&playNum=56919235185&gId=1708811564&ipFrom=1&clientIp=&fhost=h5&platform=128',
+          }]);
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/zhanqi');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
@@ -612,6 +643,8 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'Shift_JIS');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/abehiroshi');
           assert.deepStrictEqual((result.success), true);
+          assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
+          assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/abehiroshi');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),

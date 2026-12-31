@@ -17,15 +17,11 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.alIosAppStoreId), '324684580');
       assert.deepStrictEqual((result.alIosUrl), 'spotify://album/5EBGCvO6upi3GNknMVe9x9');
       assert.deepStrictEqual((result.ogTitle), 'Listen to ye - Album by Kanye West | Spotify');
-      // expect(result.ogDescription).to.be.eql('Album · Kanye West · 2018 · 7 songs');
-      // expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon.0c211e2e.png');
-      // expect(result.ogUrl).to.be.eql('https://open.spotify.com/album/5EBGCvO6upi3GNknMVe9x9');
       assert.deepStrictEqual((result.ogType), 'music.album');
       assert.deepStrictEqual((result.musicMusician), ['https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x']);
       assert.deepStrictEqual((result.musicReleaseDate), '2018-06-01');
       assert.deepStrictEqual((result.twitterTitle), 'Listen to ye - Album by Kanye West | Spotify');
       assert.deepStrictEqual((result.twitterSite), '@spotify');
-      // expect(result.twitterDescription).to.be.eql('Album · Kanye West · 2018 · 7 songs');
       assert.deepStrictEqual((result.twitterCard), 'summary');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.ogSiteName), 'Spotify');
@@ -75,6 +71,12 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.fbAppId), '174829003346');
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.ok(typeof (result.iframe) === 'string' && (result.iframe).length > 0);
+      assert.ok(typeof (result.favicon) === 'string' && (result.favicon).length > 0);
+      assert.deepStrictEqual((result.ogDate), '2018-06-01');
+      assert.ok(typeof (result.ogDescription) === 'string' && (result.ogDescription).length > 0);
+      assert.deepStrictEqual((result.ogUrl), 'https://open.spotify.com/album/5EBGCvO6upi3GNknMVe9x9');
+      assert.ok(typeof (result.twitterDescription) === 'string' && (result.twitterDescription).length > 0);
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -128,7 +130,6 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.alIosAppStoreId), '324684580');
       assert.deepStrictEqual((result.alIosUrl), 'spotify://artist/5K4W6rqBFWDnAN6FQUkS6x');
       assert.deepStrictEqual((result.ogTitle), 'Kanye West');
-      // expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon.0c211e2e.png');
       assert.ok(typeof ((result.ogDescription)) === 'string' && Object.keys((result.ogDescription)).length > 0);
       assert.deepStrictEqual((result.ogUrl), 'https://open.spotify.com/artist/5K4W6rqBFWDnAN6FQUkS6x');
       assert.deepStrictEqual((result.ogType), 'website');
@@ -150,6 +151,10 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.fbAppId), '174829003346');
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.ok(typeof (result.iframe) === 'string' && (result.iframe).length > 0);
+      assert.ok(typeof (result.favicon) === 'string' && (result.favicon).length > 0);
+      assert.ok(typeof (result.ogDate) === 'string' && (result.ogDate).length > 0);
+      assert.deepStrictEqual((result.author), 'Kanye West');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -201,9 +206,7 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.alIosAppStoreId), '324684580');
       assert.deepStrictEqual((result.alIosUrl), 'spotify://track/3p6fkbeZDIVqapfdgQe6fm');
       assert.deepStrictEqual((result.ogTitle), 'Famous');
-      // expect(result.ogDescription).to.be.eql('Song · Kanye West · 2016');
       assert.deepStrictEqual((result.ogUrl), 'https://open.spotify.com/track/3p6fkbeZDIVqapfdgQe6fm');
-      // expect(result.favicon).to.be.eql('https://open.scdn.co/cdn/images/favicon32.a19b4f5b.png');
       assert.deepStrictEqual((result.ogType), 'music.song');
       assert.deepStrictEqual((result.musicDuration), '196');
       assert.deepStrictEqual((result.musicAlbum), [{
@@ -216,7 +219,6 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.ogAudioType), 'audio/mpeg');
       assert.deepStrictEqual((result.twitterTitle), 'Famous');
       assert.deepStrictEqual((result.twitterSite), '@spotify');
-      // expect(result.twitterDescription).to.be.eql('Song · Kanye West · 2016');
       assert.deepStrictEqual((result.twitterCard), 'summary');
       assert.deepStrictEqual((result.ogSiteName), 'Spotify');
       assert.deepStrictEqual((result.ogLocale), 'en');
@@ -232,6 +234,13 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.fbAppId), '174829003346');
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.ok(typeof (result.iframe) === 'string' && (result.iframe).length > 0);
+      assert.ok(typeof (result.favicon) === 'string' && (result.favicon).length > 0);
+      assert.deepStrictEqual((result.author), 'Kanye West');
+      assert.deepStrictEqual((result.musicMusicianDescription), 'Kanye West');
+      assert.ok(typeof (result.ogDescription) === 'string' && (result.ogDescription).length > 0);
+      assert.deepStrictEqual((result.ogDate), '2016-06-10');
+      assert.ok(typeof (result.twitterDescription) === 'string' && (result.twitterDescription).length > 0);
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
@@ -357,6 +366,7 @@ describe('spotify', function () {
       assert.deepStrictEqual((result.charset), 'UTF-8');
       assert.deepStrictEqual((result.fbAppId), '174829003346');
       assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
+      assert.deepStrictEqual((result.iframe), '<iframe src="https://open.spotify.com/embed/playlist/4BSIiLTu7qzDZLDdkHaty9?utm_campaign=twitter-player&amp;utm_source=open&amp;utm_medium=twitter" frameborder="0" scrolling="no" width="504" height="584"></iframe>');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
