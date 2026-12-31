@@ -135,6 +135,13 @@ describe('fallback', function () {
       assert.strictEqual(result.author, 'Existing Author');
     });
 
+    it('prefers inLanguage over html lang in article fallbacks', function () {
+      const $ = load(articleHtml.replace('<html lang="en">', '<html lang="en-US"><meta itemprop="inLanguage" content=" de ">'));
+      const result = fallback({}, { readability: true }, $, articleHtml);
+
+      assert.strictEqual(result.ogLocale, 'de');
+    });
+
     it('does not run article fallbacks when all fallbacks or readability are disabled', function () {
       const $ = load(articleHtml);
       const disabled = fallback({}, { readability: false }, $, articleHtml);
@@ -954,7 +961,7 @@ describe('fallback', function () {
     });
 
     it('when there is a meta inLanguage tag', function () {
-      const $ = load('<html><head><meta itemprop="inLanguage" content="foo"></head></html>');
+      const $ = load('<html><head><meta itemprop="inLanguage" content=" foo "></head></html>');
       const ogObject = fallback({}, {}, $, '');
       assert.deepStrictEqual((ogObject.ogLocale), 'foo');
       assert.deepStrictEqual(
@@ -964,6 +971,24 @@ describe('fallback', function () {
           'ogLocale',
         ].sort(),
       );;
+    });
+
+    it('prefers meta inLanguage over html lang', function () {
+      const $ = load('<html lang="html-lang"><head><meta itemprop="inLanguage" content=" meta-lang "></head></html>');
+      const ogObject = fallback({}, {}, $, '');
+      assert.strictEqual(ogObject.ogLocale, 'meta-lang');
+    });
+
+    it('ignores empty meta inLanguage and falls back to html lang', function () {
+      const $ = load('<html lang=" html-lang "><head><meta itemprop="inLanguage" content=" "></head></html>');
+      const ogObject = fallback({}, {}, $, '');
+      assert.strictEqual(ogObject.ogLocale, 'html-lang');
+    });
+
+    it('finds meta inLanguage outside the head', function () {
+      const $ = load('<html lang="html-lang"><body><meta itemprop="inLanguage" content="meta-lang"></body></html>');
+      const ogObject = fallback({}, {}, $, '');
+      assert.strictEqual(ogObject.ogLocale, 'meta-lang');
     });
 
     it('when there is no ogLocale', function () {

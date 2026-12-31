@@ -19,6 +19,12 @@ interface ArticleFallback {
   title?: string;
 }
 
+const normalizeLocale = (value: string | undefined): string | undefined => {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+};
+
 const getArticleFallback = ($: CheerioAPI): ArticleFallback => {
   const candidates = ['article', '[role="main"]', 'main', '.post-content', '.article-content', '.entry-content'];
   const articleSelector = candidates.find((selector) => {
@@ -45,23 +51,26 @@ const getArticleFallback = ($: CheerioAPI): ArticleFallback => {
     ...$('meta').toArray()
       .filter((meta) => {
         const key = meta.attribs.property || meta.attribs.name;
-        return key.toLowerCase() === 'og:site_name';
+        return typeof key === 'string' && key.toLowerCase() === 'og:site_name';
       })
       .map((meta) => meta.attribs.content.replace(/\s+/g, ' ').trim())
       .filter((value): value is string => Boolean(value)),
     ...$('meta').toArray()
       .filter((meta) => {
         const key = meta.attribs.property || meta.attribs.name;
-        return key.toLowerCase() === 'og:article:publisher';
+        return typeof key === 'string' && key.toLowerCase() === 'og:article:publisher';
       })
       .map((meta) => meta.attribs.content.replace(/\s+/g, ' ').trim())
       .filter((value): value is string => Boolean(value)),
   ][0];
+  const inLanguage = normalizeLocale($('meta[itemprop="inLanguage"]').attr('content'));
+  const htmlLang = normalizeLocale($('html').attr('lang'));
+  const lang = inLanguage ?? htmlLang;
 
   return {
     author,
     description,
-    lang: $('html').attr('lang')?.trim(),
+    lang,
     publisher,
     title: title ? title : undefined,
   };
@@ -1309,10 +1318,10 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
 
   // locale fallback
   if (!ogObject.ogLocale && shouldFallback('locale')) {
-    if (doesElementExist('html', 'lang', $)) {
-      ogObject.ogLocale = $('html').attr('lang');
-    } else if (doesElementExist('head > meta[itemprop="inLanguage"]', 'content', $)) {
-      ogObject.ogLocale = $('head > meta[itemprop="inLanguage"]').attr('content');
+    const inLanguage = normalizeLocale($('meta[itemprop="inLanguage"]').attr('content'));
+    const htmlLang = normalizeLocale($('html').attr('lang'));
+    if (inLanguage || htmlLang) {
+      ogObject.ogLocale = inLanguage ?? htmlLang;
     }
   }
 

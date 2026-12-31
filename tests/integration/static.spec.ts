@@ -2697,7 +2697,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual((result.ogDescription), '/PRNewswire/ -- Ideanomics (NASDAQ: IDEX) ("Ideanomics" or the "Company") is pleased to announce the second-stage of debt conversion, with the noteholders of...');
         assert.deepStrictEqual((result.ogUrl), 'https://www.prnewswire.com/news-releases/ideanomics-announces-reduction-of-debt-holders-as-part-of-growth-plans-301074797.html');
-        assert.deepStrictEqual((result.ogLocale), 'en');
+        assert.deepStrictEqual((result.ogLocale), 'en-US');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://mma.prnewswire.com/media/738482/Ideanomics_Logo.jpg?p=facebook',
           type: 'jpg',
