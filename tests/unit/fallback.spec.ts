@@ -1567,6 +1567,68 @@ describe('fallback', function () {
     });
   });
 
+  describe('Instagram fallbacks', function () {
+    it('uses Twitter title and derives author and date', function () {
+      const $ = load(`
+        <meta property="og:title" content="Instagram photo by Minaal">
+        <meta name="twitter:title" content="Minaal on Instagram">
+        <meta property="og:description" content="See this Instagram photo by @minaalofficial on Jun 19, 2016">
+      `);
+      const result = fallback({
+        ogTitle: 'Instagram photo by Minaal',
+        ogDescription: 'See this Instagram photo by @minaalofficial on Jun 19, 2016',
+        twitterTitle: 'Minaal on Instagram',
+      }, { url: 'https://www.instagram.com/p/BG0m4IDGaqk/' }, $, '');
+
+      assert.strictEqual(result.ogTitle, 'Minaal on Instagram');
+      assert.strictEqual(result.author, 'Minaal');
+      assert.strictEqual(result.ogDate, '2016-06-19T00:00:00.000Z');
+    });
+
+    it('prefers the first embedded feed image for Instagram post URLs', function () {
+      const body = '<script>{"image_versions2":{"candidates":[{"url":"https://cdninstagram.com/feed.jpg","width":1080}]}}</script>';
+      const $ = load(body);
+      const result = fallback(
+        { ogImage: [{ url: 'https://cdninstagram.com/crop.jpg', type: 'jpg' }] },
+        { url: 'https://www.instagram.com/reel/ABC123/' },
+        $,
+        body,
+      );
+
+      assert.deepStrictEqual(result.ogImage, [{
+        url: 'https://cdninstagram.com/feed.jpg',
+        type: 'jpg',
+      }]);
+    });
+
+    it('prefers the 180x180 Instagram apple-touch icon', function () {
+      const $ = load(`
+        <link rel="icon" sizes="32x32" href="/favicon.ico">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+      `);
+      const result = fallback({}, { url: 'https://instagram.com/p/ABC123/' }, $, '');
+
+      assert.strictEqual(result.favicon, 'https://instagram.com/apple-touch-icon.png');
+    });
+
+    it('honors selective fallback options for Instagram metadata', function () {
+      const body = '<script>{"image_versions2":{"candidates":[{"url":"https://cdninstagram.com/feed.jpg"}]}}</script>';
+      const $ = load(body);
+      const result = fallback({
+        ogDescription: 'on Jun 19, 2016',
+      }, {
+        url: 'https://www.instagram.com/p/ABC123/',
+        onlyGetOpenGraphInfo: ['title', 'author', 'image', 'date', 'favicon'],
+      }, $, body);
+
+      assert.strictEqual(result.ogTitle, undefined);
+      assert.strictEqual(result.author, undefined);
+      assert.strictEqual(result.ogImage, undefined);
+      assert.strictEqual(result.ogDate, undefined);
+      assert.strictEqual(result.favicon, undefined);
+    });
+  });
+
   describe('X/Twitter fallbacks', function () {
     it('derives profile titles and authors from X URLs', function () {
       const $ = load('<html><body></body></html>');

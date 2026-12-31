@@ -239,6 +239,57 @@ const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/;
 const SPOTIFY_DOMAINS = new Set(['spotify.com', 'spotify.link']);
 const SOUNDCLOUD_DOMAINS = new Set(['soundcloud.com']);
 const REDDIT_DOMAINS = new Set(['reddit.com', 'redd.it']);
+const INSTAGRAM_DOMAINS = new Set(['instagram.com']);
+const INSTAGRAM_POST_PATH = /\/(?:p|reels?|tv|stories)\//i;
+
+/**
+ * Determines whether a URL belongs to Instagram.
+ */
+const isInstagramUrl = (url: string | undefined): boolean => {
+  if (!url) return false;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    return INSTAGRAM_DOMAINS.has(hostname) || hostname.endsWith('.instagram.com');
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Finds the first image candidate embedded by Instagram in a post page.
+ */
+const getInstagramFirstImage = (body: string, $: CheerioAPI): string | undefined => {
+  const sources = [body];
+  $('script').each((index, script) => {
+    const text = $(script).text();
+    if (text) sources.push(text);
+  });
+
+  for (const source of sources) {
+    const match = /"image_versions2"\s*:\s*\{"candidates"\s*:\s*\[\s*\{[^[]*?"url"\s*:\s*"([^"]+)"/.exec(
+      source,
+    );
+    if (!match?.[1]) continue;
+    try {
+      const url: unknown = JSON.parse(`"${match[1]}"`);
+      if (typeof url === 'string') return url;
+    } catch {
+      // Continue checking script contents and fall back to Open Graph metadata.
+    }
+  }
+  return undefined;
+};
+
+/**
+ * Parses an Instagram description date into an ISO 8601 date.
+ */
+const getInstagramDescriptionDate = (description: string | undefined): string | undefined => {
+  if (!description) return undefined;
+  const match = /\bon\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})/i.exec(description);
+  if (!match?.[1]) return undefined;
+  const date = new Date(`${match[1]} GMT`);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+};
 
 /**
  * Determines whether a URL belongs to Spotify or Spotify's short-link service.
@@ -1041,6 +1092,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   const isSpotify = isSpotifyUrl(options.url);
   const isSoundCloud = isSoundCloudUrl(options.url);
   const isReddit = isRedditUrl(options.url);
+  const isInstagram = isInstagramUrl(options.url);
   const jsonLdObjects = getJsonLdObjects($);
 
   const ogTitle = getTextTitle(ogObject.ogTitle);
@@ -1050,6 +1102,17 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   if (twitterTitle) ogObject.twitterTitle = twitterTitle;
   else Reflect.deleteProperty(ogObject, 'twitterTitle');
   if (!ogObject.ogTitle && twitterTitle) ogObject.ogTitle = twitterTitle;
+
+  // Instagram-specific title and author fallbacks
+  if (isInstagram) {
+    if (twitterTitle && shouldFallback('title')) {
+      ogObject.ogTitle = twitterTitle;
+    }
+    if (!ogObject.author && shouldFallback('author') && ogObject.ogTitle) {
+      const author = ogObject.ogTitle.split(' on Instagram')[0].trim();
+      if (author) ogObject.author = author;
+    }
+  }
 
   if (ogObject.ogType === undefined && options.onlyGetOpenGraphInfo !== true
     && !$('meta').toArray().some((meta) => (meta.attribs.property || meta.attribs.name || '').toLowerCase() === 'og:type')) {
@@ -1213,7 +1276,18 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // Get all of images if there is no og:image info
-  if (isTikTok && shouldFallback('image')) {
+  if (isInstagram && shouldFallback('image') && options.url) {
+    if (INSTAGRAM_POST_PATH.test(new URL(options.url).pathname)) {
+      const imageUrl = normalizeMediaUrl(getInstagramFirstImage(body, $), options.url);
+      if (imageUrl) {
+        const type = findImageTypeFromUrl(imageUrl);
+        ogObject.ogImage = [{
+          url: imageUrl,
+          ...(isImageTypeValid(type) ? { type } : {}),
+        }];
+      }
+    }
+  } else if (isTikTok && shouldFallback('image')) {
     const video = getTikTokVideo($);
     const user = getTikTokUser($);
     const candidates = [
@@ -1533,6 +1607,11 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     ogObject.ogDate = getTikTokTimestampFromId(options.url) ?? getTikTokCreateTime($);
   }
 
+  // Instagram-specific date fallback
+  if (isInstagram && !ogObject.ogDate && shouldFallback('date')) {
+    ogObject.ogDate = getInstagramDescriptionDate(ogObject.ogDescription);
+  }
+
   // X-specific date fallback
   if (isX && !ogObject.ogDate && shouldFallback('date') && options.url) {
     const { pathname } = new URL(options.url);
@@ -1581,6 +1660,15 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // favicon fallback
+  if (isInstagram && shouldFallback('favicon')) {
+    const appleTouchIcon = $('link[rel]').filter((index, link) => {
+      const relValues = ($(link).attr('rel') ?? '').toLowerCase().split(/\s+/);
+      return relValues.includes('apple-touch-icon')
+        && $(link).attr('sizes')?.toLowerCase() === '180x180';
+    }).first().attr('href');
+    const normalizedIcon = normalizeFaviconUrl(appleTouchIcon, options.url, options.url);
+    if (normalizedIcon) ogObject.favicon = normalizedIcon;
+  }
   if (!ogObject.favicon && shouldFallback('favicon')) {
     const faviconCandidates = getFaviconCandidates($, options.url);
     if (faviconCandidates[0]) ogObject.favicon = faviconCandidates[0].url;
