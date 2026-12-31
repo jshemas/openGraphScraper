@@ -149,6 +149,52 @@ describe('fallback', function () {
     });
   });
 
+  describe('Amazon', function () {
+    it('uses Amazon product title, author, publisher, locale, and primary image fallbacks', function () {
+      const $ = load(`
+        <html>
+          <body>
+            <span id="productTitle">Amazon Product Title</span>
+            <span id="bylineInfo">Ada Lovelace</span>
+            <div id="imgTagWrapperId">
+              <img src="https://images.example.com/thumbnail.jpg"
+                   data-old-hires="https://images.example.com/product.jpg">
+            </div>
+          </body>
+        </html>
+      `);
+
+      const result = fallback({}, { url: 'https://www.amazon.de/dp/B000000001' }, $, '');
+
+      assert.strictEqual(result.ogTitle, 'Amazon Product Title');
+      assert.strictEqual(result.author, 'Ada Lovelace');
+      assert.strictEqual(result.publisher, 'Amazon');
+      assert.strictEqual(result.ogLocale, 'de');
+      assert.deepStrictEqual(result.ogImage, [{
+        url: 'https://images.example.com/product.jpg',
+        type: 'jpg',
+      }]);
+    });
+
+    it('recognizes Amazon short domains and respects fallback exclusions', function () {
+      const $ = load(`
+        <span id="productTitle">Short-link Product</span>
+        <span id="brand">Example Brand</span>
+      `);
+
+      const result = fallback({}, {
+        url: 'https://amzn.com/dp/B000000001',
+        onlyGetOpenGraphInfo: ['title', 'author', 'publisher', 'locale', 'image'],
+      }, $, '');
+
+      assert.strictEqual(result.ogTitle, undefined);
+      assert.strictEqual(result.author, undefined);
+      assert.strictEqual(result.publisher, undefined);
+      assert.strictEqual(result.ogLocale, undefined);
+      assert.strictEqual(result.ogImage, undefined);
+    });
+  });
+
   describe('readability', function () {
     const articleHtml = `
       <html lang="en">

@@ -246,6 +246,60 @@ const SOUNDCLOUD_DOMAINS = new Set(['soundcloud.com']);
 const REDDIT_DOMAINS = new Set(['reddit.com', 'redd.it']);
 const INSTAGRAM_DOMAINS = new Set(['instagram.com']);
 const INSTAGRAM_POST_PATH = /\/(?:p|reels?|tv|stories)\//i;
+const AMZN_DOMAINS = new Set(['a.co', 'amzn.asia', 'amzn.com', 'amzn.eu', 'amzn.in', 'amzn.to']);
+const AMAZON_SUFFIXES = [
+  'ae', 'ca', 'cn', 'co.jp', 'co.uk', 'co.za', 'com', 'com.au', 'com.be', 'com.br',
+  'com.mx', 'com.tr', 'de', 'eg', 'es', 'fr', 'ie', 'in', 'it', 'nl', 'pl', 'sa', 'se', 'sg',
+];
+const AMAZON_DOMAINS = new Set([
+  ...AMZN_DOMAINS,
+  ...AMAZON_SUFFIXES.map((suffix) => `amazon.${suffix}`),
+]);
+const AMAZON_SUFFIX_LANGUAGES: Record<string, string> = {
+  ca: 'en',
+  cn: 'zh',
+  'co.jp': 'ja',
+  'co.uk': 'en',
+  'com.mx': 'es',
+  com: 'en',
+  de: 'de',
+  es: 'es',
+  fr: 'fr',
+  in: 'en',
+  it: 'it',
+};
+
+/**
+ * Determines whether a URL belongs to Amazon or one of its short domains.
+ */
+const isAmazonUrl = (url: string | undefined): boolean => {
+  if (!url) return false;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    return [...AMAZON_DOMAINS].some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Gets the language associated with an Amazon country domain.
+ */
+const getAmazonLocale = (url: string | undefined): string | undefined => {
+  if (!url) return undefined;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    for (const suffix of AMAZON_SUFFIXES) {
+      const domain = `amazon.${suffix}`;
+      if (hostname === domain || hostname.endsWith(`.${domain}`)) {
+        return AMAZON_SUFFIX_LANGUAGES[suffix];
+      }
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+};
 
 /**
  * Determines whether a URL belongs to Instagram.
@@ -1335,6 +1389,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   const isSoundCloud = isSoundCloudUrl(options.url);
   const isReddit = isRedditUrl(options.url);
   const isInstagram = isInstagramUrl(options.url);
+  const isAmazon = isAmazonUrl(options.url);
   const jsonLdObjects = getJsonLdObjects($);
 
   const ogTitle = getTextTitle(ogObject.ogTitle);
@@ -1374,12 +1429,20 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   if (!ogObject.publisher && shouldFallback('publisher')) {
-    const publisher = getPublisherFallback(ogObject, jsonLdObjects, $);
+    const publisher = isAmazon ? 'Amazon' : getPublisherFallback(ogObject, jsonLdObjects, $);
     if (publisher) ogObject.publisher = publisher;
   }
 
   // title fallback
   if (!ogObject.ogTitle && shouldFallback('title')) {
+    const amazonTitle = isAmazon
+      ? getTextTitle(
+        $('#productTitle').first().text()
+        || $('#btAsinTitle').first().text()
+        || $('h1.a-size-large').first().text()
+        || $('#item_name').first().text(),
+      )
+      : undefined;
     const documentTitle = getTextTitle($('title').first().text());
     const headline = getJsonLdHeadline(jsonLdObjects);
     const metaTitle = getTextTitle($('head > meta[name="title"]').attr('content'));
@@ -1394,7 +1457,8 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     const h1LinkTitle = getTextTitle($('h1[class*="title" i] a').first().text());
     const h1Title = getTextTitle($('h1[class*="title" i]').first().text());
 
-    const resolvedTitle = citationTitle
+    const resolvedTitle = amazonTitle
+      ?? citationTitle
       ?? documentTitle
       ?? headline
       ?? metaTitle
@@ -1447,6 +1511,18 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   if (isSoundCloud && !ogObject.author && shouldFallback('author')) {
     const author = $('.soundTitle__username').first().text().trim();
     if (author) ogObject.author = author.replace(/\s+/g, ' ');
+  }
+
+  // Amazon-specific author/brand fallback
+  if (isAmazon && !ogObject.author && shouldFallback('author')) {
+    const author = [
+      $('.contributorNameID').first().text(),
+      $('#bylineInfo').first().text(),
+      $('#brand').first().text(),
+    ]
+      .map((value) => value.replace(/\s+/g, ' ').trim())
+      .find((value) => value);
+    if (author) ogObject.author = author;
   }
 
   // author fallback
@@ -1616,6 +1692,32 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
         });
       });
       if (ogObject.ogImage.length === 0) delete ogObject.ogImage;
+    }
+  } else if (isAmazon && !ogObject.ogImage && shouldFallback('image')) {
+    const amazonImageSelectors = [
+      '#landingImage',
+      '#imgBlkFront',
+      '#imgTagWrapperId img',
+      '.a-dynamic-image',
+    ];
+    let amazonImageUrl: string | undefined;
+    for (const selector of amazonImageSelectors) {
+      const imageElement = $(selector).first();
+      if (!imageElement.length) continue;
+      amazonImageUrl = normalizeMediaUrl(
+        imageElement.attr('data-old-hires')?.trim()
+          ?? imageElement.attr('src')?.trim(),
+        options.url,
+      );
+      if (amazonImageUrl) break;
+    }
+    if (amazonImageUrl
+      && isUrlValid(amazonImageUrl, options.urlValidatorSettings ?? defaultUrlValidatorSettings)) {
+      const type = findImageTypeFromUrl(amazonImageUrl);
+      ogObject.ogImage = [{
+        url: amazonImageUrl,
+        ...(isImageTypeValid(type) ? { type } : {}),
+      }];
     }
   } else if (isX && shouldFallback('image')) {
     const jsonLdImage = getJsonLdValue(jsonLdObjects, 'contentUrl');
@@ -1897,8 +1999,9 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   if (!ogObject.ogLocale && shouldFallback('locale')) {
     const inLanguage = normalizeLocale($('meta[itemprop="inLanguage"]').attr('content'));
     const htmlLang = normalizeLocale($('html').attr('lang'));
-    if (inLanguage || htmlLang) {
-      ogObject.ogLocale = inLanguage ?? htmlLang;
+    const amazonLocale = isAmazon ? getAmazonLocale(options.url) : undefined;
+    if (amazonLocale || inLanguage || htmlLang) {
+      ogObject.ogLocale = amazonLocale ?? inLanguage ?? htmlLang;
     }
   }
 
