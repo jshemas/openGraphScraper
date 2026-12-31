@@ -324,3 +324,16 @@ export async function fetchPublicUrlText(
     await requestDispatcher.close();
   }
 }
+
+export async function fetchPublicUrlJson(
+  url: string,
+  options: OpenGraphScraperOptions,
+  maxSize: number,
+): Promise<unknown> {
+  try {
+    const text = await fetchPublicUrlText(url, options, maxSize);
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}

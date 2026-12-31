@@ -1,6 +1,6 @@
 import { load } from 'cheerio';
 
-import { fetchPublicUrlText } from './request';
+import { fetchPublicUrlJson } from './request';
 
 import type { OgObjectInternal, OpenGraphScraperOptions } from './types';
 
@@ -88,15 +88,10 @@ export async function addIframe(
   const oembedUrl = resolveOembedUrl(body, options.url) ?? getProviderEndpoint(options.url);
   if (!oembedUrl) return ogObject;
 
-  try {
-    const text = await fetchPublicUrlText(oembedUrl, options, 1024 * 1024);
-    const parsed: unknown = JSON.parse(text);
-    if (parsed && typeof parsed === 'object' && 'html' in parsed
-      && typeof parsed.html === 'string' && parsed.html.trim()) {
-      ogObject.iframe = parsed.html.trim();
-    }
-  } catch {
-    // A failed oEmbed request must not fail page metadata extraction.
+  const parsed = await fetchPublicUrlJson(oembedUrl, options, 1024 * 1024);
+  if (parsed && typeof parsed === 'object' && 'html' in parsed
+    && typeof parsed.html === 'string' && parsed.html.trim()) {
+    ogObject.iframe = parsed.html.trim();
   }
 
   return ogObject;

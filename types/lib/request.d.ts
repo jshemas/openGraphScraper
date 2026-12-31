@@ -11,3 +11,4 @@ export default function requestAndResultsFormatter(options: OpenGraphScraperOpti
     response: Response;
 }>;
 export declare function fetchPublicUrlText(url: string, options: OpenGraphScraperOptions, maxSize: number): Promise<string>;
+export declare function fetchPublicUrlJson(url: string, options: OpenGraphScraperOptions, maxSize: number): Promise<unknown>;

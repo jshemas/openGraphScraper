@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 import undici = require('undici');
-import requestAndResultsFormatter from '../../lib/request';
+import requestAndResultsFormatter, { fetchPublicUrlJson } from '../../lib/request';
 import { MAX_HTML_LENGTH } from '../../lib/utils';
 
 const sandbox = sinon.createSandbox();
@@ -10,6 +10,20 @@ const sandbox = sinon.createSandbox();
 describe('request and results formatter', function () {
   afterEach(function () {
     sandbox.restore();
+  });
+
+  it('returns undefined for malformed JSON oEmbed responses', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('<not-json>', {
+      status: 200,
+    }));
+
+    const parsed = await fetchPublicUrlJson(
+      'http://1.1.1.1/oembed',
+      {},
+      1024 * 1024,
+    );
+
+    assert.strictEqual(parsed, undefined);
   });
 
   it('sets default headers and timeout while preserving fetch options', async function () {
