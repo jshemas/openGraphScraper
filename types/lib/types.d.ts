@@ -140,6 +140,7 @@ export interface VideoActorObject {
     role?: string;
 }
 export interface OgObjectInternal {
+    iframe?: string;
     alAndroidAppName?: string;
     alAndroidClass?: string;
     alAndroidPackage?: string;

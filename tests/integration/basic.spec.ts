@@ -309,6 +309,8 @@ describe('basic', function () {
         width: '1280',
         height: '720',
       }]);
+      assert.ok(typeof result.iframe === 'string'
+        && result.iframe.includes('player.vimeo.com/video/232889838'));
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/vimeo.html');
       assert.deepStrictEqual((result.fbAppId), '19884028963');
       assert.deepStrictEqual((result.ogDate), '2017-09-07T20:55:39+00:00');
@@ -317,6 +319,7 @@ describe('basic', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'iframe',
           'favicon',
           'fbAppId',
           'jsonLD',

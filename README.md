@@ -56,6 +56,8 @@ For built-in scalar metadata, the first non-empty value wins when tags are repea
 
 For Open Graph images and videos, `url` contains the primary URL and `secureUrl` contains the optional secure alternative. Images with only a secure URL return it in both fields; videos require an `og:video` or `og:video:url` root. Video structured properties, including `alt`, apply to the preceding video root.
 
+When a page exposes oEmbed metadata or a supported provider, the result also includes `iframe` with provider-supplied embed HTML. A `twitter:player` metadata tag is used as a local fallback. oEmbed requests are subject to the same public-host and timeout protections as normal page requests.
+
 ## Required properties and fallbacks
 
 The Open Graph protocol identifies `og:title`, `og:type`, `og:image`, and `og:url` as required metadata, but this scraper does not enforce that checklist. Extraction succeeds when any or all of these properties are missing; fields without an extracted or fallback value are simply absent.

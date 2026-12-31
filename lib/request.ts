@@ -11,7 +11,10 @@ import { isBlacklistedUrl, MAX_HTML_LENGTH } from './utils';
 
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 
-async function readResponseBody(response: globalThis.Response, maxSize: number): Promise<ArrayBuffer> {
+async function readResponseBody(
+  response: UndiciResponse | globalThis.Response,
+  maxSize: number,
+): Promise<ArrayBuffer> {
   const contentLength = Number(response.headers.get('content-length'));
   if (contentLength > maxSize) {
     await response.body?.cancel();
@@ -290,4 +293,34 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
   }
 
   return { body, response: publicResponse };
+}
+
+export async function fetchPublicUrlText(
+  url: string,
+  options: OpenGraphScraperOptions,
+  maxSize: number,
+): Promise<string> {
+  const requestDispatcher = createRequestDispatcher();
+  try {
+    const headers = new Headers({ Accept: 'application/json, application/xml, text/xml' });
+    new Headers(options.fetchOptions?.headers).forEach((value, name) => {
+      headers.set(name, value);
+    });
+    const response = await fetchWithPublicDestinationGuard(url, {
+      signal: AbortSignal.timeout((options.timeout ?? 10) * 1000),
+      ...options.fetchOptions,
+      method: 'GET',
+      body: undefined,
+      dispatcher: requestDispatcher.dispatcher,
+      headers,
+    }, options.blacklist);
+    if (response.status < 200 || response.status >= 300) {
+      await response.body?.cancel();
+      throw new Error(`oEmbed request returned ${String(response.status)}`);
+    }
+    const body = await readResponseBody(response, maxSize);
+    return Buffer.from(body).toString('utf-8');
+  } finally {
+    await requestDispatcher.close();
+  }
 }

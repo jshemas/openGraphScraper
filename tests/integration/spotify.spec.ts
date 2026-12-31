@@ -79,6 +79,7 @@ describe('spotify', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'iframe',
           'favicon',
           'fbAppId',
           'jsonLD',
@@ -153,6 +154,7 @@ describe('spotify', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'iframe',
           'favicon',
           'fbAppId',
           'jsonLD',
@@ -233,6 +235,7 @@ describe('spotify', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'iframe',
           'favicon',
           'fbAppId',
           'jsonLD',
@@ -357,6 +360,7 @@ describe('spotify', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'iframe',
           'favicon',
           'fbAppId',
           'jsonLD',

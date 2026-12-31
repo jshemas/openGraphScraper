@@ -76,7 +76,9 @@
   },
   "keywords": [
     "app-links",
+    "embed",
     "dublin-core",
+    "iframe",
     "html",
     "html metadata",
     "json ld",
@@ -85,6 +87,7 @@
     "metadata",
     "node",
     "nodejs",
+    "oembed",
     "og",
     "ogp",
     "ogs",

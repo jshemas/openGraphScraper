@@ -334,6 +334,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'iframe',
             'favicon',
             'jsonLD',
             'alAndroidAppName',
@@ -1139,6 +1140,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'iframe',
             'favicon',
             'fbAppId',
             'articleAuthor',
@@ -1923,6 +1925,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'iframe',
             'favicon',
             'jsonLD',
             'articleModifiedTime',
@@ -2069,6 +2072,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'iframe',
             'favicon',
             'fbAppId',
             'jsonLD',
@@ -2275,6 +2279,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'iframe',
             'favicon',
             'jsonLD',
             'articlePublisher',

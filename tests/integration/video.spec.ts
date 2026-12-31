@@ -101,6 +101,7 @@ describe('video', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'iframe',
           'favicon',
           'fbAppId',
           'jsonLD',
@@ -221,6 +222,7 @@ describe('video', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'iframe',
           'favicon',
           'fbAppId',
           'jsonLD',

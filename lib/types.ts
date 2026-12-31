@@ -155,6 +155,7 @@ export interface VideoActorObject {
 }
 
 export interface OgObjectInternal {
+  iframe?: string;
   alAndroidAppName?: string;
   alAndroidClass?: string;
   alAndroidPackage?: string;
