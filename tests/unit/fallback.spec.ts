@@ -1077,6 +1077,48 @@ describe('fallback', function () {
       );;
     });
 
+    it('falls back to Twitter player streams', function () {
+      const $ = load('<html></html>');
+      const ogObject = fallback({
+        twitterPlayerStream: ['https://example.com/audio.mp3'],
+        twitterPlayerStreamContentType: 'audio/mpeg',
+      }, { url: 'https://example.com/page' }, $, '');
+      assert.deepStrictEqual(ogObject.ogAudio, [{
+        url: 'https://example.com/audio.mp3',
+        secureUrl: 'https://example.com/audio.mp3',
+        type: 'audio/mpeg',
+      }]);
+      assert.strictEqual(ogObject.ogAudioSecureURL, 'https://example.com/audio.mp3');
+      assert.strictEqual(ogObject.ogAudioType, 'audio/mpeg');
+    });
+
+    it('falls back to JSON-LD AudioObject contentUrl', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"@type":"PodcastEpisode","contentUrl":"/episode.mp3"}
+        </script>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.deepStrictEqual(ogObject.ogAudio, [{
+        url: 'https://example.com/episode.mp3',
+        secureUrl: 'https://example.com/episode.mp3',
+      }]);
+      assert.strictEqual(ogObject.ogAudioSecureURL, 'https://example.com/episode.mp3');
+    });
+
+    it('falls back to standalone audio links and ignores non-audio links', function () {
+      const $ = load(`
+        <a href="/download.mp3">Download</a>
+        <a href="/article">Article</a>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.deepStrictEqual(ogObject.ogAudio, [{
+        url: 'https://example.com/download.mp3',
+        secureUrl: 'https://example.com/download.mp3',
+      }]);
+      assert.strictEqual(ogObject.ogAudioSecureURL, 'https://example.com/download.mp3');
+    });
+
     it('when there is no', function () {
       const $ = load('<html><body><audio></body></html>');
       const ogObject = fallback({}, {}, $, '');

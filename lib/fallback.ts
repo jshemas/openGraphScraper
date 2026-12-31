@@ -9,7 +9,12 @@ import {
   isUrlValid,
 } from './utils';
 import type {
-  OpenGraphScraperOptions, ImageObject, OgObjectInternal, OnlyGetOpenGraphInfoItem, VideoObject,
+  AudioObject,
+  OpenGraphScraperOptions,
+  ImageObject,
+  OgObjectInternal,
+  OnlyGetOpenGraphInfoItem,
+  VideoObject,
 } from './types';
 
 interface ArticleFallback {
@@ -958,6 +963,46 @@ const getJsonLdVideoUrls = (objects: unknown[]): string[] => {
 };
 
 /**
+ * Finds audio content URLs in nested JSON-LD data.
+ *
+ * @param objects - Parsed JSON-LD objects.
+ * @returns A deduplicated list of audio URLs.
+ */
+const getJsonLdAudioUrls = (objects: unknown[]): string[] => {
+  const urls = new Set<string>();
+  const audioExtension = /\.(?:aac|aiff|alac|flac|m4a|mp3|mpga|oga|ogg|opus|wav|weba|wma)(?:$|[?#])/i;
+
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+
+    const object = value as Record<string, unknown>;
+    const type = object['@type'];
+    const types = Array.isArray(type) ? type : [type];
+    const isAudio = types.some((item) => typeof item === 'string'
+      && /(?:^|\/)(?:AudioObject|MusicRecording|PodcastEpisode)$/i.test(item));
+    const candidate = object.contentUrl;
+    const candidates = Array.isArray(candidate) ? candidate : [candidate];
+    candidates.forEach((item) => {
+      let url: string | undefined;
+      if (typeof item === 'string') url = item;
+      else if (item && typeof item === 'object') {
+        const nestedUrl = (item as Record<string, unknown>).url;
+        if (typeof nestedUrl === 'string') url = nestedUrl;
+      }
+      if (url && (isAudio || audioExtension.test(url))) urls.add(url);
+    });
+
+    Object.values(object).forEach(visit);
+  };
+  objects.forEach(visit);
+  return [...urls];
+};
+
+/**
  * Resolves a media URL against the page URL.
  *
  * @param value - Relative or absolute media URL.
@@ -1700,30 +1745,65 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
 
   // audio fallback
   if (!ogObject.ogAudio && !ogObject.ogAudioURL && !ogObject.ogAudioSecureURL && shouldFallback('audioUrl')) {
-    const audioElementValue: string = $('audio').attr('src') ?? '';
-    const audioSourceElementValue: string = $('audio > source').attr('src') ?? '';
-    if (doesElementExist('audio', 'src', $)) {
-      ogObject.ogAudio = [{ url: audioElementValue }];
-      if (audioElementValue.startsWith('https')) {
-        ogObject.ogAudioSecureURL = audioElementValue;
-        ogObject.ogAudio[0].secureUrl = audioElementValue;
-      } else {
-        ogObject.ogAudioURL = audioElementValue;
+    const audios: AudioObject[] = [];
+    const audioExtension = /\.(?:aac|aiff|alac|flac|m4a|mp3|mpga|oga|ogg|opus|wav|weba|wma)(?:$|[?#])/i;
+    const addAudio = (value: string | undefined, type?: string): void => {
+      const url = normalizeMediaUrl(value?.trim(), options.url);
+      if (!url || /^(?:javascript|data|ftp):/i.test(url) || audios.some((item) => item.url === url)) return;
+      audios.push({
+        url,
+        ...(url.startsWith('https://') ? { secureUrl: url } : {}),
+        ...(type ? { type } : {}),
+      });
+    };
+
+    // Twitter audio cards
+    ogObject.twitterPlayerStream?.forEach((source) => {
+      addAudio(source, ogObject.twitterPlayerStreamContentType);
+    });
+
+    // JSON-LD AudioObject and podcast audio
+    getJsonLdAudioUrls(jsonLdObjects).forEach((source) => {
+      addAudio(source);
+    });
+
+    // DOM audio and source elements
+    $('audio').each((index, audioElement) => {
+      const elementType = $(audioElement).attr('type');
+      const elementSrc = $(audioElement).attr('src');
+      if (elementSrc) {
+        const url = normalizeMediaUrl(elementSrc, options.url);
+        if (url && (audioExtension.test(url) || /^audio\//i.test(elementType ?? ''))) {
+          addAudio(url, elementType);
+        }
       }
-      const audioElementTypeValue: string = $('audio').attr('type') ?? '';
-      if (audioElementTypeValue) ogObject.ogAudio[0].type = audioElementTypeValue;
-      if (!ogObject.ogAudioType && doesElementExist('audio', 'type', $)) ogObject.ogAudioType = audioElementTypeValue;
-    } else if (doesElementExist('audio > source', 'src', $)) {
-      ogObject.ogAudio = [{ url: audioSourceElementValue }];
-      if (audioSourceElementValue.startsWith('https')) {
-        ogObject.ogAudioSecureURL = audioSourceElementValue;
-        ogObject.ogAudio[0].secureUrl = audioSourceElementValue;
+      $(audioElement).find('source').each((sourceIndex, sourceElement) => {
+        const source = $(sourceElement).attr('src');
+        const sourceType = $(sourceElement).attr('type');
+        if (source) {
+          const url = normalizeMediaUrl(source, options.url);
+          if (url && (audioExtension.test(url) || /^audio\//i.test(sourceType ?? ''))) {
+            addAudio(url, sourceType);
+          }
+        }
+      });
+    });
+
+    // Standalone links to audio files
+    $('a[href]').each((index, anchorElement) => {
+      const href = $(anchorElement).attr('href');
+      if (href && audioExtension.test(href)) addAudio(href);
+    });
+
+    if (audios.length) {
+      ogObject.ogAudio = audios.slice(0, 10);
+      const first = audios[0];
+      if (first.url.startsWith('https://')) {
+        ogObject.ogAudioSecureURL = first.secureUrl;
       } else {
-        ogObject.ogAudioURL = audioSourceElementValue;
+        ogObject.ogAudioURL = first.url;
       }
-      const audioSourceElementTypeValue: string = $('audio > source').attr('type') ?? '';
-      if (audioSourceElementTypeValue) ogObject.ogAudio[0].type = audioSourceElementTypeValue;
-      if (!ogObject.ogAudioType && doesElementExist('audio > source', 'type', $)) ogObject.ogAudioType = audioSourceElementTypeValue;
+      if (first.type) ogObject.ogAudioType = first.type;
     }
   }
 
