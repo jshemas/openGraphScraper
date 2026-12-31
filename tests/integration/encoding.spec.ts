@@ -86,14 +86,12 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/360');
           assert.deepStrictEqual((result.success), true);
-          assert.deepStrictEqual((result.author), '登录|注册');
           assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/360');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
               'ogType',
-              'author',
               'favicon',
               'charset',
               'ogImage',
@@ -178,7 +176,6 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.charset), 'utf-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/baidu');
           assert.deepStrictEqual((result.success), true);
-          assert.deepStrictEqual((result.ogDate), '哈佛与麻省理工大学告特朗普政府留学生新规 哈佛与麻省理工大学告特朗普政府留学生新规国际>美国2020-07-09 08:15:2102:30292新浪微博 QQ QQ空间 微信展开 播放地址 将视频分享给站外好友,或嵌入到博客、... 凤凰网 41分钟前');
           assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/openGraphScraperPages/baidu');
           assert.deepStrictEqual((result.ogType), 'website');
           assert.deepStrictEqual(
@@ -187,7 +184,6 @@ describe('encoding', function () {
               'ogType',
               'favicon',
               'charset',
-              'ogDate',
               'ogImage',
               'ogTitle',
               'ogUrl',
@@ -605,7 +601,6 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/zhanqi');
           assert.deepStrictEqual((result.success), true);
           assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
-          assert.deepStrictEqual((result.ogDate), '剩余时间 05:05 开奖人数100人 已有2000人参与派奖 复制口令 粘贴发送 复制成功');
           assert.deepStrictEqual((result.ogVideo), [{
             url: 'https://603ulclsqv10nul35ig0npaqrdwj.dwion.com/dlhdl-cdn.zhanqi.tv/zqlive/282636_QUZqw_360p.flv?k=d003f37d3b847856927ea3b1ecdbc241&t=5f066e18&playNum=56919235185&gId=1708811564&ipFrom=1&clientIp=&fhost=h5&platform=128',
             secureUrl: 'https://603ulclsqv10nul35ig0npaqrdwj.dwion.com/dlhdl-cdn.zhanqi.tv/zqlive/282636_QUZqw_360p.flv?k=d003f37d3b847856927ea3b1ecdbc241&t=5f066e18&playNum=56919235185&gId=1708811564&ipFrom=1&clientIp=&fhost=h5&platform=128',
@@ -618,7 +613,6 @@ describe('encoding', function () {
               'ogType',
               'charset',
               'favicon',
-              'ogDate',
               'ogImage',
               'ogVideo',
               'ogTitle',

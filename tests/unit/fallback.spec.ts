@@ -132,6 +132,11 @@ describe('fallback', function () {
       );
     });
 
+    it('excludes embedded styles and scripts from logo text', function () {
+      const $ = load('<a class="logo"><svg><title>Site Name</title><style>.a{fill:red}</style></svg><script>init()</script></a>');
+      assert.strictEqual(fallback({}, {}, $, '').publisher, 'Site Name');
+    });
+
     it('does not derive publisher fallbacks when fallbacks are disabled', function () {
       const $ = load(`
         <meta name="publisher" content="Meta Publisher">
@@ -616,6 +621,12 @@ describe('fallback', function () {
         assert.strictEqual(result.author, 'Channel Name');
       }
       assert.strictEqual(extractMetaTags('<div class="user-info"> </div>', {}).author, undefined);
+    });
+
+    it('skips user-info blocks that are sign in widgets', function () {
+      const widget = '<div class="user-info"><a href="/login">登录</a>|<a href="/reg">注册</a></div>';
+      assert.strictEqual(extractMetaTags(widget, {}).author, undefined);
+      assert.strictEqual(extractMetaTags(`${widget}<div class="user-info">Channel Name</div>`, {}).author, 'Channel Name');
     });
 
     it('preserves metadata and respects disabled fallbacks for supplied HTML', async function () {
@@ -1509,6 +1520,15 @@ describe('fallback', function () {
         <div class="post-date">August 9, 2024</div>
       `), '');
       assert.strictEqual(visible.ogDate, 'August 9, 2024');
+    });
+
+    it('ignores long text blocks and counts when looking for visible dates', function () {
+      const $ = load(`
+        <div class="realtime">${'Breaking news from 2020. '.repeat(5)}</div>
+        <div class="time">已有2000人参与</div>
+        <div class="date">2020年7月9日</div>
+      `);
+      assert.strictEqual(fallback({}, {}, $, '').ogDate, '2020年7月9日');
     });
 
     it('prefers uploadDate over generic date itemprops but not existing date sources', function () {

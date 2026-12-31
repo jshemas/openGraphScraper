@@ -756,9 +756,15 @@ const getPublisherFallback = (
     ?? normalizePublisher(ogObject.twitterAppNameGooglePlay);
   if (twitterAppName) return twitterAppName;
 
-  const logo = normalizePublisher($('#logo').first().text())
-    ?? normalizePublisher($('.logo').first().text())
-    ?? normalizePublisher($('a[class*="brand" i]').first().text())
+  // inline SVG logos can embed CSS and scripts, which are not part of the name
+  const getVisibleText = (selector: string) => $(selector).first().clone()
+    .find('style, script')
+    .remove()
+    .end()
+    .text();
+  const logo = normalizePublisher(getVisibleText('#logo'))
+    ?? normalizePublisher(getVisibleText('.logo'))
+    ?? normalizePublisher(getVisibleText('a[class*="brand" i]'))
     ?? normalizePublisher($('[class*="logo" i] a img[alt]').first().attr('alt'))
     ?? normalizePublisher($('[class*="logo" i] img[alt]').first().attr('alt'));
   if (logo) return logo;
@@ -1567,6 +1573,12 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
         const text = $(element).text().trim();
         const candidate = (content && content.length > 0 ? content : text).replace(/\s+/g, ' ').trim();
 
+        // "user-info" is often the sign in widget instead of the author
+        const isAccountWidget = selector.includes('user-info') && $(element).find('a')
+          .toArray()
+          .some((link) => /^(?:log ?in|sign ?in|sign ?up|register|登录|注册)$/i.test($(link).text().trim()));
+        if (isAccountWidget) return undefined;
+
         if (strictSelector
           && (!/^\S+\s+\S+/.test(candidate)
             || /^\d{1,4}(?:[-/]\d{1,2}){0,2}(?:$|\s)/.test(candidate))) {
@@ -2148,9 +2160,12 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
             ?? candidate.attr('title')
             ?? candidate.text().replace(/\s+/g, ' ').trim();
         })
+        // long text is a content block that happens to mention a date
         .find((value) => value
+          && value.length <= 64
           && (
-            /\b(?:19|20|21)\d{2}\b/.test(value)
+            // a year followed by a word is usually a count, such as "2000人"
+            /\b(?:19|20|21)\d{2}(?:[年년]|(?![\p{L}\d_]))/u.test(value)
             || monthNamePattern.test(value)
             || /\b\d{1,2}[/-]\d{1,2}[/-](?:19|20|21)\d{2}\b/.test(value)
           ));

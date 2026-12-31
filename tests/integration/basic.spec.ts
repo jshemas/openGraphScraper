@@ -402,7 +402,7 @@ describe('basic', function () {
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/mozilla');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual((result.ogDescription), 'The toLocaleString() method returns a string with a language-sensitive representation of this date. In implementations with Intl.DateTimeFormat API support, this method simply calls Intl.DateTimeFormat.');
-      assert.deepStrictEqual((result.publisher), 'MDN Web Docs.logo-m{fill:var(--text-link)}');
+      assert.deepStrictEqual((result.publisher), 'MDN Web Docs');
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),

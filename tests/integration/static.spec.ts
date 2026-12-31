@@ -2807,14 +2807,12 @@ describe('static', function () {
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
         assert.deepStrictEqual((result.success), true);
-        assert.deepStrictEqual((result.author), 'sign up or log in log in');
         assert.deepStrictEqual((result.ogDate), 'sindresorhus published 2016-04-07T15:29:11.286Z');
         assert.deepStrictEqual((result.ogType), 'website');
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
             'ogType',
-            'author',
             'favicon',
             'jsonLD',
             'ogDate',

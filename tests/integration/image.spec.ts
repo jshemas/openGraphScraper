@@ -122,8 +122,7 @@ describe('image', function () {
         const archivedImageUrl = /^\/web\/\d+im_\/(https?:\/\/.*)$/.exec(imageUrl.pathname)?.[1];
         return archivedImageUrl !== undefined && new URL(archivedImageUrl).hostname === 'pbs.twimg.com';
       }));
-      // this is the whole text of the page's tweet stream, so only check how it starts
-      assert.ok((result.ogDate).startsWith('World News CNN'));
+      assert.deepStrictEqual((result.ogDate), '4:26 PM - 7 Jun 2017');
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
