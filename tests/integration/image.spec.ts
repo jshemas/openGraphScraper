@@ -109,7 +109,13 @@ describe('image', function () {
       assert.ok(Array.isArray(result.ogImage));
       assert.ok((result.ogImage?.length ?? 0) > 0);
       assert.ok((result.ogImage?.length ?? 0) <= 10);
-      assert.ok(result.ogImage?.some((image) => image.url.includes('pbs.twimg.com')));
+      assert.ok(result.ogImage?.some((image) => {
+        const imageUrl = new URL(image.url);
+        if (imageUrl.hostname === 'pbs.twimg.com') return true;
+        if (imageUrl.hostname !== 'web.archive.org') return false;
+        const archivedImageUrl = /^\/web\/\d+im_\/(https?:\/\/.*)$/.exec(imageUrl.pathname)?.[1];
+        return archivedImageUrl !== undefined && new URL(archivedImageUrl).hostname === 'pbs.twimg.com';
+      }));
       assert.deepStrictEqual((result.ogType), 'website');
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
