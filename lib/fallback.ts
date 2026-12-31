@@ -15,6 +15,71 @@ const doesElementExist = (selector:string, attribute:string, $: CheerioAPI) => (
   $(selector).attr(attribute) && ($(selector).attr(attribute)?.length ?? 0) > 0
 );
 
+const X_DOMAINS = new Set(['twitter.com', 'x.com']);
+const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/;
+
+const isXUrl = (url: string | undefined): boolean => {
+  if (!url) return false;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    return X_DOMAINS.has(hostname);
+  } catch {
+    return false;
+  }
+};
+
+const getProfileUsername = (url: string | undefined): string | undefined => {
+  if (!url) return undefined;
+  const { pathname } = new URL(url);
+  const [, username = ''] = pathname.split('/');
+  if (!USERNAME_REGEX.test(username)) return undefined;
+  return username;
+};
+
+const getAuthorName = (title: string | undefined): string | undefined => {
+  if (!title) return undefined;
+  const name = title.split(' on X:')[0].split(' (@')[0].trim();
+  return name ? name : undefined;
+};
+
+const getJsonLdObjects = ($: CheerioAPI): unknown[] => {
+  const objects: unknown[] = [];
+  $('script[type="application/ld+json"]').each((index, script) => {
+    const text = $(script).text().trim();
+    if (!text) return;
+    const parsed: unknown = JSON.parse(text.replace(/(\r\n|\n|\r)/gm, ''));
+    if (Array.isArray(parsed)) {
+      parsed.forEach((item: unknown) => objects.push(item));
+    } else {
+      objects.push(parsed);
+    }
+  });
+  return objects;
+};
+
+const getJsonLdValue = (objects: unknown[], key: 'description' | 'contentUrl'): string | undefined => {
+  for (const object of objects) {
+    if (!object || typeof object !== 'object') continue;
+    const root = object as Record<string, unknown>;
+    const entities = Array.isArray(root.mainEntity) ? root.mainEntity : [root.mainEntity];
+    for (const entity of entities) {
+      if (!entity || typeof entity !== 'object') continue;
+      const mainEntity = entity as Record<string, unknown>;
+      if (key === 'description' && typeof mainEntity.description === 'string') {
+        return mainEntity.description;
+      }
+      if (key === 'contentUrl') {
+        if (typeof mainEntity.image === 'string') return mainEntity.image;
+        if (mainEntity.image && typeof mainEntity.image === 'object') {
+          const image = mainEntity.image as Record<string, unknown>;
+          if (typeof image.contentUrl === 'string') return image.contentUrl;
+        }
+      }
+    }
+  }
+  return undefined;
+};
+
 /**
  * ogs fallbacks
  *
@@ -34,10 +99,28 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
     return !options.onlyGetOpenGraphInfo.includes(key);
   };
+  const isX = isXUrl(options.url);
+  const jsonLdObjects = isX ? getJsonLdObjects($) : [];
 
   if (ogObject.ogType === undefined && options.onlyGetOpenGraphInfo !== true
     && !$('meta').toArray().some((meta) => (meta.attribs.property || meta.attribs.name || '').toLowerCase() === 'og:type')) {
     ogObject.ogType = 'website';
+  }
+
+  // X-specific fallbacks for author and title based on profile URL and JSON-LD data
+  if (isX) {
+    const username = getProfileUsername(options.url);
+    if (username) {
+      const authorName = getAuthorName(ogObject.ogTitle);
+      if (!ogObject.author && shouldFallback('author') && authorName) {
+        ogObject.author = authorName;
+      }
+      if (!ogObject.ogTitle && shouldFallback('title')) {
+        ogObject.ogTitle = authorName
+          ? `${authorName} (@${username}) on X`
+          : `@${username} on X`;
+      }
+    }
   }
 
   // title fallback
@@ -57,6 +140,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
+  // author fallback
   if (!ogObject.author && shouldFallback('author')) {
     for (const selector of ['[class*="user-info" i]', '[itemprop="author"] [itemprop="name"]']) {
       $(selector).each((index, element) => {
@@ -74,7 +158,25 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
-  // Get meta description tag if og description was not provided
+  // description fallback for X posts
+  if (isX && shouldFallback('description')) {
+    const jsonLdDescription = getJsonLdValue(jsonLdObjects, 'description');
+    if (jsonLdDescription) {
+      ogObject.ogDescription = jsonLdDescription;
+    } else if (!ogObject.ogDescription) {
+      const ogTitle = ogObject.ogTitle;
+      if (ogTitle?.includes(' on X: "')) {
+        let description = ogTitle.split(' on X: "')[1].split('" / X')[0];
+        const trailingUrl = /https?:\/\/[^\s]+$/.exec(description)?.[0];
+        if (trailingUrl && description.endsWith(trailingUrl)) {
+          description = description.replace(trailingUrl, '').trim();
+        }
+        if (description) ogObject.ogDescription = description;
+      }
+    }
+  }
+
+  // Get meta description tag if no higher-priority description was provided
   if (!ogObject.ogDescription && shouldFallback('description')) {
     if (doesElementExist('head > meta[name="description"]', 'content', $)) {
       ogObject.ogDescription = $('head > meta[name="description"]').attr('content');
@@ -86,7 +188,21 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // Get all of images if there is no og:image info
-  if (!ogObject.ogImage && shouldFallback('image')) {
+  if (isX && shouldFallback('image')) {
+    const jsonLdImage = getJsonLdValue(jsonLdObjects, 'contentUrl');
+    const imageUrl = jsonLdImage
+      ?? $('video').attr('poster')
+      ?? $('[data-testid="tweetPhoto"] img').attr('src')
+      ?? $('[data-testid="card.layoutLarge.media"] img').attr('src')
+      ?? ogObject.ogImage?.at(0)?.url;
+    if (imageUrl) {
+      const normalizedImageUrl = imageUrl.endsWith('_200x200.jpg')
+        ? imageUrl.replace('_200x200.jpg', '_400x400.jpg')
+        : imageUrl;
+      const type = findImageTypeFromUrl(normalizedImageUrl);
+      ogObject.ogImage = [{ url: normalizedImageUrl, ...(isImageTypeValid(type) ? { type } : {}) }];
+    }
+  } else if (!ogObject.ogImage && shouldFallback('image')) {
     ogObject.ogImage = [];
     // use .each(), Cheerio's .map() is quadratic in the number of matched elements
     $('img').each((index, imageElement) => {
@@ -174,7 +290,28 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
-  // date fallback
+  // X-specific date fallback
+  if (isX && !ogObject.ogDate && shouldFallback('date') && options.url) {
+    const { pathname } = new URL(options.url);
+    const parts = pathname.split('/');
+    const username = (parts[1] ?? '').toLowerCase();
+    const isStatus = parts[2] === 'status';
+    if (isStatus) {
+      const statusId = parts[3];
+      ogObject.ogDate = $(`a[href*="/status/${statusId}"] time`).attr('datetime')
+        ?? $('article time').attr('datetime')
+        ?? $('time').attr('datetime');
+    } else if (username) {
+      ogObject.ogDate = $(`a[href*="/${username}/status/" i] time`)
+        .get()
+        .reduce<string | undefined>((latest, element) => {
+          const datetime = $(element).attr('datetime');
+          return datetime && (!latest || datetime > latest) ? datetime : latest;
+        }, undefined);
+    }
+  }
+
+  // generic date fallback for non-X pages or when X-specific fallback fails
   if (!ogObject.ogDate && shouldFallback('date')) {
     if (doesElementExist('head > meta[name="date"]', 'content', $)) {
       ogObject.ogDate = $('head > meta[name="date"]').attr('content');

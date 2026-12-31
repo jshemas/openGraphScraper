@@ -906,6 +906,83 @@ describe('fallback', function () {
     });
   });
 
+  describe('X/Twitter fallbacks', function () {
+    it('derives profile titles and authors from X URLs', function () {
+      const $ = load('<html><body></body></html>');
+      const result = fallback({}, { url: 'https://x.com/ada' }, $, '');
+      assert.strictEqual(result.ogTitle, '@ada on X');
+
+      const withTitle = fallback(
+        { ogTitle: 'Ada Lovelace (@ada) on X: "Hello"' },
+        { url: 'https://twitter.com/ada/status/123' },
+        $,
+        '',
+      );
+      assert.strictEqual(withTitle.author, 'Ada Lovelace');
+    });
+
+    it('uses X JSON-LD descriptions before Open Graph and title text', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"mainEntity":{"description":"JSON-LD description",
+          "image":{"contentUrl":"https://x.com/profile_200x200.jpg"}}}
+        </script>
+        <meta property="og:description" content="Open Graph description">
+      `);
+      const result = fallback(
+        { ogDescription: 'Open Graph description' },
+        { url: 'https://x.com/ada/status/123' },
+        $,
+        '',
+      );
+      assert.strictEqual(result.ogDescription, 'JSON-LD description');
+      assert.deepStrictEqual(result.ogImage, [{
+        url: 'https://x.com/profile_400x400.jpg',
+        type: 'jpg',
+      }]);
+    });
+
+    it('extracts post text from X-style titles and removes a trailing URL', function () {
+      const $ = load('<html><body></body></html>');
+      const result = fallback(
+        { ogTitle: 'Ada Lovelace (@ada) on X: "Hello https://t.co/abc" / X' },
+        { url: 'https://x.com/ada/status/123' },
+        $,
+        '',
+      );
+      assert.strictEqual(result.ogDescription, 'Hello');
+    });
+
+    it('uses X embedded image fallbacks and prefers JSON-LD images', function () {
+      const tweetPhoto = load(`
+        <video poster="https://x.com/video.jpg"></video>
+        <div data-testid="tweetPhoto"><img src="https://pbs.twimg.com/tweet.jpg"></div>
+      `);
+      const result = fallback({}, { url: 'https://x.com/ada/status/123' }, tweetPhoto, '');
+      assert.deepStrictEqual(result.ogImage, [{ url: 'https://x.com/video.jpg', type: 'jpg' }]);
+
+      const card = load('<div data-testid="card.layoutLarge.media"><img src="https://pbs.twimg.com/card.png"></div>');
+      const cardResult = fallback({}, { url: 'https://x.com/ada/status/123' }, card, '');
+      assert.deepStrictEqual(cardResult.ogImage, [{ url: 'https://pbs.twimg.com/card.png', type: 'png' }]);
+    });
+
+    it('uses status times and the latest profile status time', function () {
+      const status = load(`
+        <article><time datetime="2024-01-02T03:04:05Z"></time></article>
+        <a href="/status/123"><time datetime="2024-01-03T03:04:05Z"></time></a>
+      `);
+      const statusResult = fallback({}, { url: 'https://x.com/ada/status/123' }, status, '');
+      assert.strictEqual(statusResult.ogDate, '2024-01-03T03:04:05Z');
+
+      const profile = load(`
+        <a href="/Ada/status/1"><time datetime="2024-01-01T00:00:00Z"></time></a>
+        <a href="/Ada/status/2"><time datetime="2024-02-01T00:00:00Z"></time></a>
+      `);
+      const profileResult = fallback({}, { url: 'https://twitter.com/Ada' }, profile, '');
+      assert.strictEqual(profileResult.ogDate, '2024-02-01T00:00:00Z');
+    });
+  });
+
   describe('charset', function () {
     it('when there is a meta tag with charset prop', function () {
       const $ = load('<html><head><meta charset="foo" /></head></html>');
