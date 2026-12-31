@@ -1026,6 +1026,47 @@ const getLinkHref = ($: CheerioAPI, rel: string, hreflang?: string): string | un
 };
 
 /**
+ * Finds the preferred RSS, JSON Feed, or Atom discovery link.
+ *
+ * @param $ - Loaded Cheerio document.
+ * @param pageUrl - Optional URL of the page containing the feed link.
+ * @returns An absolute HTTP(S) feed URL, or undefined when none is valid.
+ */
+const getFeedUrl = ($: CheerioAPI, pageUrl: string | undefined): string | undefined => {
+  let baseUrl = pageUrl;
+  const baseHref = $('base[href]').first().attr('href')?.trim();
+  if (baseHref) {
+    try {
+      baseUrl = new URL(baseHref, pageUrl).toString();
+    } catch {
+      baseUrl = pageUrl;
+    }
+  }
+
+  const feedTypes = ['application/rss+xml', 'application/feed+json', 'application/atom+xml'];
+  for (const feedType of feedTypes) {
+    let fallbackHref: string | undefined;
+    for (const link of $('link[href][type]').toArray()) {
+      const type = ($(link).attr('type') ?? '').split(';')[0].trim().toLowerCase();
+      if (type !== feedType) continue;
+      const href = $(link).attr('href')?.trim();
+      if (!href) continue;
+      const normalized = normalizePageUrl(href, baseUrl);
+      if (!normalized || !/^https?:\/\//i.test(normalized)) continue;
+      const relValues = ($(link).attr('rel') ?? '').toLowerCase().split(/\s+/);
+      if (relValues.includes('alternate')) {
+        return normalized;
+      }
+      fallbackHref ??= normalized;
+    }
+    if (fallbackHref) {
+      return fallbackHref;
+    }
+  }
+  return undefined;
+};
+
+/**
  * Converts a valid positive HTML dimension to a number.
  *
  * @param value - Dimension attribute value.
@@ -1600,6 +1641,13 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       ?? normalizePageUrl(getLinkHref($, 'alternate', 'x-default'), options.url)
       ?? normalizePageUrl(options.url, options.url);
     if (fallbackUrl) ogObject.ogUrl = fallbackUrl;
+  }
+
+  // syndicated feed fallback
+  if (!ogObject.feed && shouldFallback('feed')) {
+    const feedUrl = getFeedUrl($, options.url);
+    if (feedUrl) ogObject.feed = feedUrl;
+    else Reflect.deleteProperty(ogObject, 'feed');
   }
 
   // TikTok-specific date fallback

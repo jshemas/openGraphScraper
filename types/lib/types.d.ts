@@ -11,7 +11,7 @@ export interface ErrorResult extends Error {
     response: undefined;
     result: OgObject;
 }
-export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'videoUrl' | 'date' | 'publisher';
+export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'videoUrl' | 'date' | 'publisher' | 'feed';
 /**
  * The options used by Open Graph Scraper
  *
@@ -141,6 +141,7 @@ export interface VideoActorObject {
 }
 export interface OgObjectInternal {
     iframe?: string;
+    feed?: string;
     alAndroidAppName?: string;
     alAndroidClass?: string;
     alAndroidPackage?: string;

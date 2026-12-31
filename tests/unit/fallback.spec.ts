@@ -8,6 +8,59 @@ import extractMetaTags from '../../lib/extract';
 import { fallback } from '../../lib/fallback';
 
 describe('fallback', function () {
+  describe('feed', function () {
+    it('prefers RSS, then JSON Feed, then Atom discovery links', function () {
+      const $ = load(`
+        <link type="application/atom+xml" href="/atom.xml">
+        <link type="application/feed+json" href="/feed.json">
+        <link type="application/rss+xml" href="/rss.xml">
+      `);
+
+      assert.strictEqual(
+        fallback({}, { url: 'https://example.com/articles/post' }, $, '').feed,
+        'https://example.com/rss.xml',
+      );
+    });
+
+    it('supports MIME parameters, alternate rel values, and a base URL', function () {
+      const $ = load(`
+        <base href="/feeds/">
+        <link type="application/rss+xml" href="/rss.xml">
+        <link rel="alternate" type="application/rss+xml; charset=utf-8" href="updates.xml">
+      `);
+
+      assert.strictEqual(
+        fallback({}, { url: 'https://example.com/articles/post' }, $, '').feed,
+        'https://example.com/feeds/updates.xml',
+      );
+    });
+
+    it('extracts absolute JSON Feed links and ignores invalid protocols', function () {
+      const $ = load(`
+        <link type="application/feed+json" href="javascript:alert(1)">
+        <link type="application/feed+json" href="https://cdn.example.com/feed.json">
+      `);
+
+      assert.strictEqual(
+        fallback({}, { url: 'https://example.com/' }, $, '').feed,
+        'https://cdn.example.com/feed.json',
+      );
+    });
+
+    it('does not derive feed fallbacks when fallbacks are disabled', function () {
+      const $ = load('<link type="application/rss+xml" href="/rss.xml">');
+
+      assert.strictEqual(
+        fallback({}, { onlyGetOpenGraphInfo: true }, $, '').feed,
+        undefined,
+      );
+      assert.strictEqual(
+        fallback({}, { onlyGetOpenGraphInfo: ['feed'] }, $, '').feed,
+        undefined,
+      );
+    });
+  });
+
   describe('publisher', function () {
     it('uses JSON-LD publisher name before Open Graph metadata', function () {
       const $ = load(`

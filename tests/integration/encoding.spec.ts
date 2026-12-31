@@ -317,6 +317,7 @@ describe('encoding', function () {
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
+            'feed',
               'favicon',
               'fbAppId',
               'jsonLD',
