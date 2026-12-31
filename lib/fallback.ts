@@ -95,6 +95,47 @@ const getJsonLdObjects = ($: CheerioAPI): unknown[] => {
 };
 
 /**
+ * Trims title text and ignores values that contain only whitespace.
+ */
+const getTextTitle = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined;
+  return value.trim().length > 0 ? value : undefined;
+};
+
+/**
+ * Gets the first non-empty headline from JSON-LD objects.
+ */
+const getJsonLdHeadline = (objects: unknown[]): string | undefined => {
+  const visit = (value: unknown): string | undefined => {
+    if (!value || typeof value !== 'object') return undefined;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const headline = visit(item);
+        if (headline) return headline;
+      }
+      return undefined;
+    }
+
+    const object = value as Record<string, unknown>;
+    const headline = getTextTitle(object.headline);
+    if (headline) return headline;
+
+    for (const [key, nested] of Object.entries(object)) {
+      if (key === 'headline') continue;
+      const nestedHeadline = visit(nested);
+      if (nestedHeadline) return nestedHeadline;
+    }
+    return undefined;
+  };
+
+  for (const object of objects) {
+    const headline = visit(object);
+    if (headline) return headline;
+  }
+  return undefined;
+};
+
+/**
  * Gets a description or image value from supported X JSON-LD structures.
  *
  * @param objects - Parsed JSON-LD objects.
@@ -293,12 +334,40 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   const isX = isXUrl(options.url);
   const jsonLdObjects = getJsonLdObjects($);
 
+  const ogTitle = getTextTitle(ogObject.ogTitle);
+  const twitterTitle = getTextTitle(ogObject.twitterTitle);
+  if (ogTitle) ogObject.ogTitle = ogTitle;
+  else Reflect.deleteProperty(ogObject, 'ogTitle');
+  if (twitterTitle) ogObject.twitterTitle = twitterTitle;
+  else Reflect.deleteProperty(ogObject, 'twitterTitle');
+  if (!ogObject.ogTitle && twitterTitle) ogObject.ogTitle = twitterTitle;
+
   if (ogObject.ogType === undefined && options.onlyGetOpenGraphInfo !== true
     && !$('meta').toArray().some((meta) => (meta.attribs.property || meta.attribs.name || '').toLowerCase() === 'og:type')) {
     ogObject.ogType = 'website';
   }
 
-  // X-specific fallbacks for author and title based on profile URL and JSON-LD data
+  // title fallback
+  if (!ogObject.ogTitle && shouldFallback('title')) {
+    const documentTitle = getTextTitle($('title').first().text());
+    const headline = getJsonLdHeadline(jsonLdObjects);
+    const metaTitle = getTextTitle($('head > meta[name="title"]').attr('content'));
+    const postTitle = getTextTitle($('.post-title').first().text());
+    const entryTitle = getTextTitle($('.entry-title').first().text());
+    const h1LinkTitle = getTextTitle($('h1[class*="title" i] a').first().text());
+    const h1Title = getTextTitle($('h1[class*="title" i]').first().text());
+
+    const resolvedTitle = documentTitle
+      ?? headline
+      ?? metaTitle
+      ?? postTitle
+      ?? entryTitle
+      ?? h1LinkTitle
+      ?? h1Title;
+    if (resolvedTitle) ogObject.ogTitle = resolvedTitle;
+  }
+
+  // X-specific fallback for author and title
   if (isX) {
     const username = getProfileUsername(options.url);
     if (username) {
@@ -311,23 +380,6 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
           ? `${authorName} (@${username}) on X`
           : `@${username} on X`;
       }
-    }
-  }
-
-  // title fallback
-  if (!ogObject.ogTitle && shouldFallback('title')) {
-    if ($('title').text() && $('title').text().length > 0) {
-      ogObject.ogTitle = $('title').first().text();
-    } else if ($('head > meta[name="title"]').attr('content') && ($('head > meta[name="title"]').attr('content')?.length ?? 0) > 0) {
-      ogObject.ogTitle = $('head > meta[name="title"]').attr('content');
-    } else if ($('.post-title').text() && $('.post-title').text().length > 0) {
-      ogObject.ogTitle = $('.post-title').text();
-    } else if ($('.entry-title').text() && $('.entry-title').text().length > 0) {
-      ogObject.ogTitle = $('.entry-title').text();
-    } else if ($('h1[class*="title" i] a').text() && $('h1[class*="title" i] a').text().length > 0) {
-      ogObject.ogTitle = $('h1[class*="title" i] a').text();
-    } else if ($('h1[class*="title" i]').text() && $('h1[class*="title" i]').text().length > 0) {
-      ogObject.ogTitle = $('h1[class*="title" i]').text();
     }
   }
 

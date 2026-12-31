@@ -96,6 +96,63 @@ describe('fallback', function () {
       );;
     });
 
+    it('prefers Twitter title only when there is no Open Graph title', function () {
+      const ogResult = fallback(
+        { ogTitle: 'Open Graph', twitterTitle: 'Twitter' },
+        {},
+        load('<title>Document</title>'),
+        '',
+      );
+      assert.strictEqual(ogResult.ogTitle, 'Open Graph');
+
+      const twitterResult = fallback(
+        { twitterTitle: 'Twitter' },
+        {},
+        load('<title>Document</title>'),
+        '',
+      );
+      assert.strictEqual(twitterResult.ogTitle, 'Twitter');
+    });
+
+    it('prefers the document title over JSON-LD and CSS titles', function () {
+      const $ = load(`
+        <title>Document</title>
+        <script type="application/ld+json">{"headline":"JSON-LD"}</script>
+        <div class="post-title">Post</div>
+      `);
+      const result = fallback({}, {}, $, '');
+      assert.strictEqual(result.ogTitle, 'Document');
+    });
+
+    it('prefers JSON-LD headline over CSS titles', function () {
+      const $ = load(`
+        <script type="application/ld+json">{"@graph":[{"headline":"JSON-LD"}]}</script>
+        <div class="post-title">Post</div>
+      `);
+      const result = fallback({}, {}, $, '');
+      assert.strictEqual(result.ogTitle, 'JSON-LD');
+    });
+
+    it('ignores whitespace-only Open Graph and Twitter titles', function () {
+      const result = fallback(
+        { ogTitle: '   ', twitterTitle: '\n\t ' },
+        {},
+        load('<title>Document</title>'),
+        '',
+      );
+      assert.strictEqual(result.ogTitle, 'Document');
+    });
+
+    it('does not let the X profile fallback override a document title', function () {
+      const result = fallback(
+        {},
+        { url: 'https://x.com/ada' },
+        load('<title>Document</title>'),
+        '',
+      );
+      assert.strictEqual(result.ogTitle, 'Document');
+    });
+
     it('when there is a title tag', function () {
       const data = {};
       const $ = load('<html><body><title>foo</title></body></html>');
