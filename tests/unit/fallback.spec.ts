@@ -1310,6 +1310,39 @@ describe('fallback', function () {
   });
 
   describe('ogDate', function () {
+    it('falls back to JSON-LD dates in published, modified, and created order', function () {
+      const $ = load(`
+        <script type="application/ld+json">{
+          "@graph": [{
+            "@type": "Article",
+            "dateCreated": "2024-01-01",
+            "datePublished": "2024-02-02",
+            "dateModified": "2024-03-03"
+          }]
+        }</script>
+      `);
+      const result = fallback({}, {}, $, '');
+
+      assert.strictEqual(result.ogDate, '2024-02-02');
+    });
+
+    it('falls back to published and modified metadata and visible date containers', function () {
+      const published = fallback({}, {}, load(`
+        <meta property="article:published_time" content="2024-05-06T12:30:00Z">
+      `), '');
+      assert.strictEqual(published.ogDate, '2024-05-06T12:30:00Z');
+
+      const itemprop = fallback({}, {}, load(`
+        <meta itemprop="datePublished" title="2024-07-08">
+      `), '');
+      assert.strictEqual(itemprop.ogDate, '2024-07-08');
+
+      const visible = fallback({}, {}, load(`
+        <div class="post-date">August 9, 2024</div>
+      `), '');
+      assert.strictEqual(visible.ogDate, 'August 9, 2024');
+    });
+
     it('prefers uploadDate over generic date itemprops but not existing date sources', function () {
       const html = `
         <meta itemprop="expirationDate" content="2030-01-01">

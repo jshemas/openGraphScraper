@@ -313,7 +313,7 @@ describe('basic', function () {
         && result.iframe.includes('player.vimeo.com/video/232889838'));
       assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/vimeo.html');
       assert.deepStrictEqual((result.fbAppId), '19884028963');
-      assert.deepStrictEqual((result.ogDate), '2017-09-07T20:55:39+00:00');
+      assert.deepStrictEqual((result.ogDate), '2026-11-25T06:52:16+00:00');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(

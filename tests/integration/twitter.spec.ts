@@ -40,6 +40,7 @@ describe('twitter', function () {
           Object.keys((result)).sort(),
           [
             'favicon',
+            'ogDate',
             'ogImage',
             'ogDescription',
             'ogSiteName',

@@ -178,7 +178,7 @@ describe('video', function () {
       assert.deepStrictEqual((result.twitterAppNameiPad), 'YouTube');
       assert.deepStrictEqual((result.twitterAppIdiPad), '544007664');
       assert.deepStrictEqual((result.twitterUrl), 'https://www.youtube.com/watch?v=nFbKMg4E3JM');
-      assert.deepStrictEqual((result.ogDate), '2021-06-11T09:14:37-07:00');
+      assert.deepStrictEqual((result.ogDate), '2021-06-11T09:05:11-07:00');
       assert.deepStrictEqual((result.twitterAppUrliPhone), 'vnd.youtube://www.youtube.com/watch?v=nFbKMg4E3JM&feature=applinks');
       assert.deepStrictEqual((result.twitterAppUrliPad), 'vnd.youtube://www.youtube.com/watch?v=nFbKMg4E3JM&feature=applinks');
       assert.deepStrictEqual((result.twitterAppNameGooglePlay), 'YouTube');

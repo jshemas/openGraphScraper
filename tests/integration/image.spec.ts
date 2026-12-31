@@ -68,6 +68,7 @@ describe('image', function () {
           'jsonLD',
           'fbAppId',
           'alIosAppName',
+          'ogDate',
           'alIosAppStoreId',
           'alIosUrl',
           'ogDescription',
@@ -122,6 +123,7 @@ describe('image', function () {
         [
           'ogType',
           'favicon',
+          'ogDate',
           'ogDescription',
           'ogImage',
           'ogTitle',

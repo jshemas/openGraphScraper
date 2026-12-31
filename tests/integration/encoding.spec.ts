@@ -178,6 +178,7 @@ describe('encoding', function () {
               'ogType',
               'favicon',
               'charset',
+              'ogDate',
               'ogImage',
               'ogTitle',
               'ogUrl',
@@ -215,6 +216,7 @@ describe('encoding', function () {
               'favicon',
               'jsonLD',
               'charset',
+              'ogDate',
               'ogDescription',
               'ogImage',
               'ogLocale',
@@ -257,6 +259,7 @@ describe('encoding', function () {
               'favicon',
               'charset',
               'ogArticleAuthor',
+              'ogDate',
               'ogDescription',
               'ogImage',
               'ogLocale',
@@ -308,7 +311,7 @@ describe('encoding', function () {
             url: 'https://img.okezone.com/content/2020/07/08/320/2243366/6-rekomendasi-bisnis-dengan-tingkat-kerugian-kecil-tertarik-mencoba-p7VgY90ykv.jpg',
           }]);
           assert.deepStrictEqual((result.ogLocale), 'id-ID');
-          assert.deepStrictEqual((result.ogDate), '2014-07-13T20:07:27.8200000');
+          assert.deepStrictEqual((result.ogDate), 'Kamis 09 Juli 2020 07:26 WIB');
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/okezone');
           assert.deepStrictEqual((result.success), true);
@@ -551,6 +554,7 @@ describe('encoding', function () {
               'ogType',
               'charset',
               'favicon',
+              'ogDate',
               'ogDescription',
               'ogImage',
               'ogTitle',
@@ -583,6 +587,7 @@ describe('encoding', function () {
               'ogType',
               'charset',
               'favicon',
+              'ogDate',
               'ogImage',
               'ogVideo',
               'ogTitle',

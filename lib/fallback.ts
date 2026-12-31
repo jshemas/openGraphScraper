@@ -511,6 +511,40 @@ const getJsonLdObjects = ($: CheerioAPI): unknown[] => {
   return objects;
 };
 
+const getJsonLdDate = (
+  objects: unknown[],
+  keys: readonly ('dateModified' | 'datePublished' | 'dateCreated')[],
+): string | undefined => {
+  for (const key of keys) {
+    const visit = (value: unknown): string | undefined => {
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          const date = visit(item);
+          if (date) return date;
+        }
+        return undefined;
+      }
+      if (!value || typeof value !== 'object') return undefined;
+
+      const object = value as Record<string, unknown>;
+      const date = object[key];
+      if (typeof date === 'string' && date.trim()) return date.trim();
+
+      for (const nested of Object.values(object)) {
+        const found = visit(nested);
+        if (found) return found;
+      }
+      return undefined;
+    };
+
+    for (const object of objects) {
+      const date = visit(object);
+      if (date) return date;
+    }
+  }
+  return undefined;
+};
+
 /**
  * Trims title text and ignores values that contain only whitespace.
  */
@@ -1741,21 +1775,73 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // generic date fallback for non-X pages or when X-specific fallback fails
-  if (!ogObject.ogDate && !isSpotify && shouldFallback('date')) {
+  if (shouldFallback('date')) {
+    const dateModified = getJsonLdDate(jsonLdObjects, ['dateModified'])
+      ?? ogObject.articleModifiedTime
+      ?? ogObject.articleModifiedDate
+      ?? ogObject.modifiedTime
+      ?? ogObject.updatedTime
+      ?? getMetaContent($, ['article:modified_time', 'article:modified_date', 'modified_time', 'updated_time'])
+      ?? $('meta[property*="modified_time" i], meta[name*="modified_time" i]').attr('content');
+    const datePublished = getJsonLdDate(jsonLdObjects, ['datePublished'])
+      ?? ogObject.articlePublishedTime
+      ?? ogObject.articlePublishedDate
+      ?? ogObject.publishedTime
+      ?? getMetaContent($, ['article:published_time', 'article:published_date', 'published_time'])
+      ?? $('meta[property*="published_time" i], meta[name*="published_time" i]').attr('content');
+    const dateCreated = getJsonLdDate(jsonLdObjects, ['dateCreated']);
+
+    const genericDate = datePublished ?? dateModified ?? dateCreated;
+    if (!ogObject.ogDate && genericDate) ogObject.ogDate = genericDate;
+  }
+
+  if (!ogObject.ogDate && shouldFallback('date')) {
     if (doesElementExist('head > meta[name="date"]', 'content', $)) {
       ogObject.ogDate = $('head > meta[name="date"]').attr('content');
-    } else if (doesElementExist('[itemprop*="datemodified" i]', 'content', $)) {
-      ogObject.ogDate = $('[itemprop*="datemodified" i]').attr('content');
-    } else if (doesElementExist('[itemprop="datepublished" i]', 'content', $)) {
-      ogObject.ogDate = $('[itemprop="datepublished" i]').attr('content');
+    } else if (doesElementExist('[itemprop*="datemodified" i]', 'content', $)
+      || doesElementExist('[itemprop*="datemodified" i]', 'title', $)
+      || doesElementExist('[itemprop*="datemodified" i]', 'datetime', $)) {
+      ogObject.ogDate = $('[itemprop*="datemodified" i]').attr('content')
+        ?? $('[itemprop*="datemodified" i]').attr('title')
+        ?? $('[itemprop*="datemodified" i]').attr('datetime');
+    } else if (doesElementExist('[itemprop="datepublished" i]', 'content', $)
+      || doesElementExist('[itemprop="datepublished" i]', 'title', $)
+      || doesElementExist('[itemprop="datepublished" i]', 'datetime', $)) {
+      ogObject.ogDate = $('[itemprop="datepublished" i]').attr('content')
+        ?? $('[itemprop="datepublished" i]').attr('title')
+        ?? $('[itemprop="datepublished" i]').attr('datetime');
     } else if (doesElementExist('[itemprop="uploaddate" i]', 'content', $)) {
       ogObject.ogDate = $('[itemprop="uploaddate" i]').attr('content');
     } else if (doesElementExist('[itemprop*="date" i]', 'content', $)) {
-      ogObject.ogDate = $('[itemprop*="date" i]').attr('content');
+      ogObject.ogDate = $('[itemprop*="date" i]').attr('content')
+        ?? $('[itemprop*="date" i]').attr('title');
     } else if (doesElementExist('time[itemprop*="date" i]', 'datetime', $)) {
       ogObject.ogDate = $('time[itemprop*="date" i]').attr('datetime');
     } else if (doesElementExist('time[datetime]', 'datetime', $)) {
       ogObject.ogDate = $('time[datetime]').attr('datetime');
+    } else {
+      const visibleDateSelector = '[class*="publish" i], [class*="date" i], '
+        + '[class*="time" i], [id*="date" i], [class*="byline" i]';
+      const monthNames = 'Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|'
+        + 'Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|'
+        + 'Nov(?:ember)?|Dec(?:ember)?';
+      const monthNamePattern = new RegExp(`\\b(?:${monthNames})\\b`, 'i');
+      const visibleDate = $(visibleDateSelector)
+        .toArray()
+        .map((element) => {
+          const candidate = $(element);
+          return candidate.attr('datetime')
+            ?? candidate.attr('content')
+            ?? candidate.attr('title')
+            ?? candidate.text().replace(/\s+/g, ' ').trim();
+        })
+        .find((value) => value
+          && (
+            /\b(?:19|20|21)\d{2}\b/.test(value)
+            || monthNamePattern.test(value)
+            || /\b\d{1,2}[/-]\d{1,2}[/-](?:19|20|21)\d{2}\b/.test(value)
+          ));
+      if (visibleDate) ogObject.ogDate = visibleDate;
     }
   }
 

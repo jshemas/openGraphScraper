@@ -125,6 +125,7 @@ describe('static', function () {
           [
             'feed',
             'favicon',
+            'ogDate',
             'ogDescription',
             'ogImage',
             'ogLocale',
@@ -380,7 +381,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/images/favicon.ico');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterSite), '@BT_India');
-        assert.deepStrictEqual((result.ogDate), '2020-06-10T10:13:00+05:30');
+        assert.deepStrictEqual((result.ogDate), '2020-06-10T10:10:00+05:30');
         assert.deepStrictEqual((result.twitterCreator), '@BT_India');
         assert.deepStrictEqual((result.twitterTitle), 'Madhu Kapur, family withdraw case against Yes Bank');
         assert.deepStrictEqual((result.ogUrl), 'https://www.businesstoday.in/current/corporate/madhu-kapur-family-withdraw-case-against-yes-bank/story/406469.html');
@@ -440,7 +441,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.favicon), 'https://www.cbronline.com/wp-content/uploads/2016/09/cbr-icon.png');
         assert.deepStrictEqual((result.ogLocale), 'en_GB');
         assert.deepStrictEqual((result.ogType), 'article');
-        assert.deepStrictEqual((result.ogDate), 'June 04, 2020 1:32 pm');
+        assert.deepStrictEqual((result.ogDate), '2020-06-04T13:14:28+01:00');
         assert.deepStrictEqual((result.ogTitle), 'Undertaking Cyber Security Due Diligence in M&A Transactions');
         assert.deepStrictEqual((result.ogDescription), "Robust cyber security due diligence ahead of M&A activity can save huge headaches down the line, notes Bitglass's CTO.");
         assert.deepStrictEqual((result.ogUrl), 'https://www.cbronline.com/opinion/cyber-security-due-diligence-in-mergers');
@@ -603,6 +604,7 @@ describe('static', function () {
           [
             'favicon',
             'jsonLD',
+            'ogDate',
             'ogDescription',
             'ogImage',
             'ogSiteName',
@@ -709,7 +711,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogUrl), 'https://www.crn.com/news/cloud/netapp-buying-spot-to-tie-public-cloud-compute-storage-optimization');
         assert.deepStrictEqual((result.articlePublishedTime), 'June 03, 2020, 06:46 PM EDT');
         assert.deepStrictEqual((result.ogSiteName), 'CRN');
-        assert.deepStrictEqual((result.ogDate), 'PT0H0M188.565S');
+        assert.deepStrictEqual((result.ogDate), 'June 03, 2020, 06:46 PM EDT');
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.ogTitle), 'NetApp Buying Spot To Tie Public Cloud Compute, Storage Optimization');
         assert.deepStrictEqual((result.ogImage), [{
@@ -1065,6 +1067,7 @@ describe('static', function () {
             'favicon',
             'fbAppId',
             'jsonLD',
+            'ogDate',
             'alAndroidAppName',
             'alAndroidUrl',
             'alIosAppName',
@@ -1120,7 +1123,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.articlePublishedTime), '2019-03-14T14:35:12Z');
         assert.deepStrictEqual((result.articleModifiedTime), '2019-03-14@14:35:13 UTC');
         assert.deepStrictEqual((result.articleTag), ['Technology,Robots']);
-        assert.deepStrictEqual((result.ogDate), '2019-03-14@14:35:13 UTC');
+        assert.deepStrictEqual((result.ogDate), '2019-03-14T14:35:12Z');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterSite), '@Entrepreneur');
         assert.deepStrictEqual((result.twitterTitle), 'Origami-Inspired Robot Gripper Could Pack Your Groceries');
@@ -1432,11 +1435,11 @@ describe('static', function () {
             'favicon',
             'fbAppId',
             'jsonLD',
+            'ogDate',
             'articleAuthor',
             'articleSection',
             'articlePublisher',
             'author',
-            'ogDate',
             'ogDescription',
             'ogImage',
             'ogSiteName',
@@ -1598,6 +1601,7 @@ describe('static', function () {
             'alWindowsPhoneAppId',
             'alWindowsPhoneAppName',
             'alWindowsPhoneUrl',
+            'ogDate',
             'ogDescription',
             'ogImage',
             'ogSiteName',
@@ -1646,7 +1650,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.articlePublishedTime), '2020-06-11T15:58:33.000Z');
         assert.deepStrictEqual((result.articleModifiedTime), '2020-06-11T15:58:33.000Z');
         assert.deepStrictEqual((result.articleTag), ['investments', 'startups']);
-        assert.deepStrictEqual((result.ogDate), '2020-06-11');
+        assert.deepStrictEqual((result.ogDate), '2020-06-11T15:58:33.000Z');
         assert.deepStrictEqual((result.articlePublisher), 'https://www.facebook.com/geektimecoil');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterTitle), 'Duckface can saves lives: Binah.ai raises $13.5M to monitor health condition through selfies');
@@ -1744,6 +1748,7 @@ describe('static', function () {
             'articleAuthor',
             'articlePublishedTime',
             'articleSection',
+            'ogDate',
             'ogDescription',
             'ogImage',
             'ogSiteName',
@@ -1900,7 +1905,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogSiteName), 'Jewish Business News');
         assert.deepStrictEqual((result.articleTag), ['Technion – Israel Institute of Technology']);
         assert.deepStrictEqual((result.articleSection), 'Headline');
-        assert.deepStrictEqual((result.ogDate), '2020-06-11T20:29:48+03:00');
+        assert.deepStrictEqual((result.ogDate), '2020-06-11T12:51:41+03:00');
         assert.deepStrictEqual((result.articlePublishedTime), '2020-06-11T12:51:41+03:00');
         assert.deepStrictEqual((result.articleModifiedTime), '2020-06-11T17:29:48+03:00');
         assert.deepStrictEqual((result.twitterCard), 'summary');
@@ -2087,6 +2092,7 @@ describe('static', function () {
             'articleAuthor',
             'articlePublishedTime',
             'articleSection',
+            'ogDate',
             'ogDescription',
             'ogImage',
             'ogLocale',
@@ -2263,7 +2269,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogSiteName), 'MacRumors');
         assert.deepStrictEqual((result.ogTitle), "Apple Announces July 10 Release Date for Upcoming Tom Hanks WWII Film 'Greyhound'");
         assert.deepStrictEqual((result.ogType), 'article');
-        assert.deepStrictEqual((result.ogDate), '2020-06-11T13:06:23-07:00');
+        assert.deepStrictEqual((result.ogDate), '2020-06-11T16:06:23Z');
         assert.deepStrictEqual((result.articlePublisher), 'https://www.facebook.com/MacRumors/');
         assert.deepStrictEqual((result.ogUrl), 'https://www.macrumors.com/2020/06/11/apple-tv-plus-greyhound-july-10/');
         assert.deepStrictEqual((result.ogDescription), 'Apple today shared the first trailer for "Greyhound," a WWII movie that stars Tom Hanks as George Krause, a career naval officer given...');
@@ -2331,7 +2337,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogTitle), 'Indignant Joe Biden pens strongly worded letter to Mark Zuckerberg');
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.ogSiteName), 'Mashable');
-        assert.deepStrictEqual((result.ogDate), '2020-06-11 17:50:52 UTC');
+        assert.deepStrictEqual((result.ogDate), '2020-06-11T17:50:52.786Z');
         assert.deepStrictEqual((result.ogArticleModifiedTime), '2020-06-11T19:14:58Z');
         assert.deepStrictEqual((result.ogArticlePublishedTime), '2020-06-11T17:50:52Z');
         assert.deepStrictEqual((result.ogArticlePublisher), 'https://www.facebook.com/mashable');
@@ -2448,6 +2454,7 @@ describe('static', function () {
             'alIosAppStoreId',
             'alIosUrl',
             'alWebUrl',
+            'ogDate',
             'articleAuthor',
             'articlePublishedTime',
             'author',
@@ -2638,6 +2645,7 @@ describe('static', function () {
             'author',
             'favicon',
             'jsonLD',
+            'ogDate',
             'ogDescription',
             'ogLocale',
             'ogImage',
@@ -2811,6 +2819,7 @@ describe('static', function () {
             'jsonLD',
             'author',
             'articlePublisher',
+            'ogDate',
             'ogDescription',
             'ogImage',
             'ogLocale',
@@ -2851,7 +2860,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogTitle), 'Inception');
         assert.deepStrictEqual((result.ogType), 'video.movie');
         assert.deepStrictEqual((result.ogUrl), 'https://www.rottentomatoes.com/m/inception/');
-        assert.deepStrictEqual((result.ogDate), '2010-07-15T17:00:00-07:00');
+        assert.deepStrictEqual((result.ogDate), '2016-10-21T06:18:11-07:00');
         assert.deepStrictEqual((result.twitterCard), 'summary');
         assert.deepStrictEqual((result.twitterSite), '@rottentomatoes');
         assert.deepStrictEqual((result.twitterTitle), 'Inception');
@@ -2940,7 +2949,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterSite), '@techcrunch');
-        assert.deepStrictEqual((result.ogDate), '2020-06-12T00:21:20');
+        assert.deepStrictEqual((result.ogDate), '2016-01-12T17:00:44Z');
         assert.deepStrictEqual((result.twitterTitle), 'HackerRank Makes Technical Recruiting More Transparent');
         assert.ok(typeof ((result.twitterDescription)) === 'string' && Object.keys((result.twitterDescription)).length > 0);
         assert.deepStrictEqual((result.ogLocale), 'en-US');
@@ -3159,7 +3168,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.articleModifiedTime), '2020-06-11T17:03:32-04:00');
         assert.deepStrictEqual((result.ogDescription), 'The Twitter CEO’s plan to give away $1 billion shows charity is not as hard as billionaires say it is.');
         assert.deepStrictEqual((result.ogSiteName), 'Vox');
-        assert.deepStrictEqual((result.ogDate), '2020-06-11T21:03:32');
+        assert.deepStrictEqual((result.ogDate), '2020-06-11T17:03:32-04:00');
         assert.deepStrictEqual((result.ogTitle), 'Inside Jack Dorsey’s radical experiment for billionaires to give away their money');
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.ogUrl), 'https://www.vox.com/recode/2020/6/11/21287395/jack-dorsey-start-small-billionaire-philanthropy-coronavirus-twitter-square-kaepernick-rihanna');
