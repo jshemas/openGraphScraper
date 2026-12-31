@@ -648,6 +648,40 @@ describe('fallback', function () {
       assert.strictEqual(ogObject.ogImage?.[9].url, 'https://example.com/image-9.png');
     });
 
+    it('falls back to itemprop and JSON-LD images', function () {
+      const $ = load(`
+        <html><head>
+          <meta itemprop="image" content="/itemprop.png">
+          <script type="application/ld+json">
+            {"@type":"Article","image":[{"url":"https://example.com/jsonld.png"}]}
+          </script>
+        </head></html>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/article' }, $, '');
+
+      assert.deepStrictEqual(ogObject.ogImage, [
+        { url: 'https://example.com/itemprop.png', type: 'png' },
+        { url: 'https://example.com/jsonld.png', type: 'png' },
+      ]);
+    });
+
+    it('supports lazy-loaded and srcset image candidates while skipping hidden placeholders', function () {
+      const $ = load(`
+        <img itemprop="image" data-src="/lazy.jpg" src="/placeholder.png">
+        <img src="/small.png" srcset="/small.png 300w, /large.png 1200w">
+        <img aria-hidden="true" src="/hidden.png">
+        <img style="display:none" src="/invisible.gif">
+        <img width="1" height="1" src="/pixel.gif">
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+
+      assert.ok(ogObject.ogImage?.some((image) => image.url === 'https://example.com/lazy.jpg'));
+      assert.ok(ogObject.ogImage?.some((image) => image.url === 'https://example.com/large.png'));
+      assert.strictEqual(ogObject.ogImage?.some((image) => image.url === 'https://example.com/hidden.png'), false);
+      assert.strictEqual(ogObject.ogImage?.some((image) => image.url === 'https://example.com/invisible.gif'), false);
+      assert.strictEqual(ogObject.ogImage?.some((image) => image.url === 'https://example.com/pixel.gif'), false);
+    });
+
     it('when there is a og image already found', function () {
       const data = { ogImage: [{ url: 'bar.png', type: 'png' }] };
       const $ = load('<html></html>');

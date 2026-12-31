@@ -1,5 +1,6 @@
 import chardet from 'chardet';
 import type { CheerioAPI } from 'cheerio';
+import type { Element } from 'domhandler';
 
 import {
   defaultUrlValidatorSettings,
@@ -767,6 +768,99 @@ const normalizeMediaUrl = (value: string | undefined, pageUrl: string | undefine
 };
 
 /**
+ * Extracts image URLs from common JSON-LD image shapes.
+ */
+const getJsonLdImageUrls = (objects: unknown[], pageUrl: string | undefined): string[] => {
+  const urls = new Set<string>();
+
+  const addUrl = (value: unknown): void => {
+    if (typeof value !== 'string') return;
+    const normalized = normalizeMediaUrl(value.trim(), pageUrl);
+    if (normalized && /^https?:\/\//i.test(normalized)) urls.add(normalized);
+  };
+
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+
+    const object = value as Record<string, unknown>;
+    for (const key of ['image', 'thumbnailUrl', 'contentUrl']) {
+      const candidate = object[key];
+      if (Array.isArray(candidate)) {
+        candidate.forEach((item) => {
+          if (typeof item === 'string') addUrl(item);
+          else if (item && typeof item === 'object') {
+            const image = item as Record<string, unknown>;
+            addUrl(image.url);
+            addUrl(image.contentUrl);
+          }
+        });
+      } else if (typeof candidate === 'string') {
+        addUrl(candidate);
+      } else if (candidate && typeof candidate === 'object') {
+        const image = candidate as Record<string, unknown>;
+        addUrl(image.url);
+        addUrl(image.contentUrl);
+      }
+    }
+
+    Object.values(object).forEach(visit);
+  };
+
+  objects.forEach(visit);
+  return [...urls].slice(0, 10);
+};
+
+const getSrcsetCandidate = (value: string | undefined): string | undefined => {
+  if (!value) return undefined;
+  let selectedUrl: string | undefined;
+  let selectedSize = -1;
+
+  value.split(',').forEach((candidate) => {
+    const parts = candidate.trim().split(/\s+/);
+    const url = parts[0];
+    const descriptor = parts[1] ?? '';
+    if (!url) return;
+    let size = 1;
+    if (/^\d+(?:\.\d+)?w$/i.test(descriptor)) {
+      size = Number.parseFloat(descriptor);
+    } else if (/^\d+(?:\.\d+)?x$/i.test(descriptor)) {
+      size = Number.parseFloat(descriptor) * 1000;
+    }
+    if (size > selectedSize) {
+      selectedSize = size;
+      selectedUrl = url;
+    }
+  });
+  return selectedUrl;
+};
+
+const getImageElementSource = ($: CheerioAPI, element: Element): string | undefined => {
+  const $element = $(element);
+  const srcset = getSrcsetCandidate(
+    $element.attr('srcset')?.trim() ?? $element.attr('data-srcset')?.trim(),
+  );
+  if (srcset) return srcset;
+
+  const attributes = ['data-src', 'data-original', 'data-lazy-src', 'src'];
+  for (const attribute of attributes) {
+    const value = $element.attr(attribute)?.trim();
+    if (value) return value;
+  }
+  return undefined;
+};
+
+const isInvisibleImage = ($: CheerioAPI, element: Element): boolean => {
+  const $element = $(element);
+  if (($element.attr('aria-hidden') ?? '').toLowerCase() === 'true') return true;
+  const style = ($element.attr('style') ?? '').replace(/\s+/g, '').toLowerCase();
+  return style.includes('display:none') || style.includes('visibility:hidden');
+};
+
+/**
  * Extracts square-logo URLs from JSON-LD objects.
  *
  * JSON-LD logo values must describe a square image with both dimensions.
@@ -1162,6 +1256,48 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   } else if (!ogObject.ogImage && shouldFallback('image')) {
     ogObject.ogImage = [];
+
+    const itempropMetaImage = normalizeMediaUrl(
+      $('meta[itemprop="image" i]').first().attr('content')?.trim(),
+      options.url,
+    );
+    if (itempropMetaImage
+      && isUrlValid(itempropMetaImage, options.urlValidatorSettings ?? defaultUrlValidatorSettings)) {
+      const type = findImageTypeFromUrl(itempropMetaImage);
+      ogObject.ogImage.push({
+        url: itempropMetaImage,
+        ...(isImageTypeValid(type) ? { type } : {}),
+      });
+    }
+    const itempropImageElement = $('img[itemprop="image" i]').first();
+    if (itempropImageElement.length) {
+      const itempropElement = itempropImageElement.get(0);
+      if (itempropElement) {
+        const itempropImage = normalizeMediaUrl(
+          getImageElementSource($, itempropElement),
+          options.url,
+        );
+        if (itempropImage
+          && isUrlValid(itempropImage, options.urlValidatorSettings ?? defaultUrlValidatorSettings)
+          && !ogObject.ogImage.some((image) => image.url === itempropImage)) {
+          const type = findImageTypeFromUrl(itempropImage);
+          ogObject.ogImage.push({
+            url: itempropImage,
+            ...(isImageTypeValid(type) ? { type } : {}),
+          });
+        }
+      }
+    }
+
+    getJsonLdImageUrls(jsonLdObjects, options.url).forEach((imageUrl) => {
+      if (ogObject.ogImage?.some((image) => image.url === imageUrl)) return;
+      const type = findImageTypeFromUrl(imageUrl);
+      ogObject.ogImage?.push({
+        url: imageUrl,
+        ...(isImageTypeValid(type) ? { type } : {}),
+      });
+    });
+
     // use .each(), Cheerio's .map() is quadratic in the number of matched elements
     $('video[poster]').each((index, videoElement) => {
       const poster = normalizeMediaUrl($(videoElement).attr('poster'), options.url);
@@ -1172,20 +1308,49 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
         ...(isImageTypeValid(type) ? { type } : {}),
       });
     });
+
+    const orderedImages: Element[] = [];
+    $('article img, [role="main"] img, main img, #content img').each((index, imageElement) => {
+      orderedImages.push(imageElement);
+    });
+    const authorImage = $('img[alt*="author" i]').first();
+    const authorElement = authorImage.get(0);
+    if (authorElement) orderedImages.push(authorElement);
     $('img').each((index, imageElement) => {
-      const source: string = $(imageElement).attr('src') ?? '';
+      orderedImages.push(imageElement);
+    });
+
+    const seenImageUrls = new Set(ogObject.ogImage.map((image) => image.url));
+    orderedImages.forEach((imageElement) => {
+      if (ogObject.ogImage && ogObject.ogImage.length >= 10) return;
+      if (isInvisibleImage($, imageElement)) return;
+      const source = getImageElementSource($, imageElement)?.trim();
       if (!source) return;
+      const normalizedSource = normalizeMediaUrl(source, options.url);
+      if (!normalizedSource || seenImageUrls.has(normalizedSource)) return;
+      if (/^data:image\/(?:gif|png|jpe?g|webp);base64,/i.test(normalizedSource)
+        || /(?:^|[/_-])(?:beacon|pixel|placeholder|spacer)(?:[.?/_-]|$)/i.test(normalizedSource)) return;
+
       const type = findImageTypeFromUrl(source);
       if (
-        !isUrlValid(source, (options.urlValidatorSettings ?? defaultUrlValidatorSettings)) || !isImageTypeValid(type)
-      ) return;
+        !isUrlValid(normalizedSource, (options.urlValidatorSettings ?? defaultUrlValidatorSettings))
+        || !isImageTypeValid(type)
+      ) {
+        return;
+      }
+      const $image = $(imageElement);
+      const width = Number($image.attr('width'));
+      const height = Number($image.attr('height'));
+      if ((width === 1 || height === 1) && width > 0 && height > 0) return;
       const fallbackImage: ImageObject = {
-        url: source,
+        url: normalizedSource,
         type,
       };
-      if ($(imageElement).attr('width') && Number($(imageElement).attr('width'))) fallbackImage.width = Number($(imageElement).attr('width'));
-      if ($(imageElement).attr('height') && Number($(imageElement).attr('height'))) fallbackImage.height = Number($(imageElement).attr('height'));
+      if (width) fallbackImage.width = width;
+      if (height) fallbackImage.height = height;
       ogObject.ogImage?.push(fallbackImage);
+      seenImageUrls.add(normalizedSource);
+      if (ogObject.ogImage && ogObject.ogImage.length >= 10) return;
     });
     ogObject.ogImage = ogObject.ogImage
       .filter((value) => value.url !== '')

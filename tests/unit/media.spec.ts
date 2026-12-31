@@ -178,6 +178,18 @@ describe('media', function () {
     }]);
   });
 
+  it('prefers a secure image URL when no og:image property is present', function () {
+    const ogMedia = mediaSetup({
+      ogImageURL: ['http://test.com/fallback.png'],
+      ogImageSecureURL: ['https://test.com/secure.png'],
+    });
+
+    assert.deepStrictEqual(ogMedia.ogImage, [{
+      url: 'https://test.com/secure.png',
+      secureUrl: 'https://test.com/secure.png',
+    }]);
+  });
+
   it('preserves primary and secure video URLs and removes raw media fields', function () {
     const ogMedia = mediaSetup({
       ogVideoSecureURL: ['https://test.com/video.mp4'],

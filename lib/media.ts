@@ -74,9 +74,12 @@ export function mediaSetup(ogObject: OgObjectInternal) {
     ogObject.ogImageSecureURL = ogObject.ogImageSecureURL ?? [];
     ogObject.ogImageURL = ogObject.ogImageURL ?? [];
     ogObject.ogImageProperty = ogObject.ogImageProperty ?? [];
-    // fall back to ogImageURL if ogImageProperty isn't set
-    ogObject.ogImageProperty = (ogObject.ogImageProperty.length !== 0) ? ogObject.ogImageProperty : ogObject.ogImageURL;
-    if (ogObject.ogImageProperty.length === 0) ogObject.ogImageProperty = ogObject.ogImageSecureURL;
+    // Prefer secure declared URLs when no og:image root is present.
+    ogObject.ogImageProperty = (ogObject.ogImageProperty.length !== 0)
+      ? ogObject.ogImageProperty
+      : (ogObject.ogImageSecureURL.length !== 0
+        ? ogObject.ogImageSecureURL
+        : ogObject.ogImageURL);
     ogObject.ogImageWidth = ogObject.ogImageWidth ?? [];
     ogObject.ogImageHeight = ogObject.ogImageHeight ?? [];
     ogObject.ogImageType = ogObject.ogImageType ?? [];
