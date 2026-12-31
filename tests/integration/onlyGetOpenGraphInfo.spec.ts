@@ -49,6 +49,7 @@ describe('onlyGetOpenGraphInfo', function () {
           'ogType',
           'charset',
           'ogLocale',
+          'favicon',
           'ogUrl',
           'ogTitle',
           'requestUrl',

@@ -105,7 +105,7 @@ describe('image', function () {
       assert.deepStrictEqual((result.ogDescription), 'From breaking news and entertainment to sports and politics, get the full story with all the live commentary.');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.ogUrl), 'https://web.archive.org/web/20170608000236/https://twitter.com/i/hello');
-      assert.deepStrictEqual((result.favicon), '//web.archive.org/web/20170608000236im_/https://abs.twimg.com/favicons/favicon.ico');
+      assert.deepStrictEqual((result.favicon), 'https://web.archive.org/web/20170608000236im_/https://abs.twimg.com/favicons/favicon.ico');
       assert.deepStrictEqual((result.ogImage?.slice(0, 10)), [
         {
           url: 'https://web.archive.org/web/20170608000236im_/https://pbs.twimg.com/media/C_-sImTVYAEEJM5.jpg',

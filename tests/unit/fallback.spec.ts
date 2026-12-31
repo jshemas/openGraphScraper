@@ -1358,7 +1358,6 @@ describe('fallback', function () {
     it('when there is a appIcon', function () {
       const $ = load('<html><head><meta property="tapcart-banner:appIcon" content="foo"></head></html>');
       const ogObject = fallback({}, {}, $, '');
-      console.log('ogObject', ogObject);
       assert.deepStrictEqual((ogObject.favicon), 'foo');
       assert.deepStrictEqual(
         Object.keys((ogObject)).sort(),
@@ -1367,6 +1366,41 @@ describe('fallback', function () {
           'favicon',
         ].sort(),
       );;
+    });
+
+    it('matches icon rel tokens case-insensitively and resolves relative URLs', function () {
+      const $ = load('<html><head><base href="https://cdn.example.com/assets/"></head><link rel="alternate ICON" sizes="32x32" href="../icons/site.png"></html>');
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.strictEqual(ogObject.favicon, 'https://cdn.example.com/icons/site.png');
+    });
+
+    it('prefers the largest square icon', function () {
+      const $ = load(`
+        <html>
+          <link rel="icon" sizes="32x32" href="/small.png">
+          <link rel="icon" sizes="180x180" href="/large.png">
+        </html>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.strictEqual(ogObject.favicon, 'https://example.com/large.png');
+    });
+
+    it('supports Microsoft tile and logo metadata', function () {
+      const $ = load('<html><head><meta name="msapplication-TileImage" content="/tile.png"></head></html>');
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.strictEqual(ogObject.favicon, 'https://example.com/tile.png');
+    });
+
+    it('falls back to conventional favicon URLs', function () {
+      const $ = load('<html></html>');
+      const ogObject = fallback({}, { url: 'https://example.com/page' }, $, '');
+      assert.strictEqual(ogObject.favicon, 'https://example.com/favicon.ico');
+    });
+
+    it('normalizes an existing relative favicon', function () {
+      const $ = load('<html></html>');
+      const ogObject = fallback({ favicon: '/icon.png' }, { url: 'https://example.com/page' }, $, '');
+      assert.strictEqual(ogObject.favicon, 'https://example.com/icon.png');
     });
   });
 

@@ -43,7 +43,7 @@ describe('blacklist', function () {
       assert.deepStrictEqual((error), false);
       assert.deepStrictEqual((result.ogTitle), 'Wikipedia, the free encyclopedia');
       assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
-      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.favicon), 'https://www.wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
       assert.deepStrictEqual((result.charset), 'utf-8');
@@ -79,7 +79,7 @@ describe('blacklist', function () {
       assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
-      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.favicon), 'https://www.wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(

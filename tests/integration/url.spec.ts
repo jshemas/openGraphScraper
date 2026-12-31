@@ -13,7 +13,7 @@ describe('url', function () {
       assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.requestUrl), 'http://www.wikipedia.org/');
-      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.favicon), 'http://www.wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
@@ -44,7 +44,7 @@ describe('url', function () {
       assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.requestUrl), 'https://www.wikipedia.org/');
-      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.favicon), 'https://www.wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
@@ -75,7 +75,7 @@ describe('url', function () {
       assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.requestUrl), 'http://www.wikipedia.org/');
-      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.favicon), 'http://www.wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
@@ -106,7 +106,7 @@ describe('url', function () {
       assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.requestUrl), 'http://wikipedia.org/');
-      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.favicon), 'http://wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(
@@ -137,7 +137,7 @@ describe('url', function () {
       assert.deepStrictEqual((result.ogLocale), 'en');
       assert.deepStrictEqual((result.ogDescription), 'Wikipedia is a free online encyclopedia, created and edited by volunteers around the world and hosted by the Wikimedia Foundation.');
       assert.deepStrictEqual((result.requestUrl), 'http://wikipedia.org/');
-      assert.deepStrictEqual((result.favicon), '/static/favicon/wikipedia.ico');
+      assert.deepStrictEqual((result.favicon), 'http://wikipedia.org/static/favicon/wikipedia.ico');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.success), true);
       assert.deepStrictEqual(

@@ -72,7 +72,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
-          assert.deepStrictEqual((result.favicon), '//www.360.cn/favicon.ico');
+          assert.deepStrictEqual((result.favicon), 'https://www.360.cn/favicon.ico');
           assert.deepStrictEqual((result.ogTitle), '360直击恶意软件“虎穴狼巢”，再爆大型非法获取隐私事件-安全资讯-360官网');
           assert.deepStrictEqual((result.ogImage), [
             {
@@ -120,7 +120,7 @@ describe('encoding', function () {
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
           assert.deepStrictEqual((result.publisher), 'aliexpress.com');
-          assert.deepStrictEqual((result.favicon), '//ae01.alicdn.com/images/eng/wholesale/icon/aliexpress.ico');
+          assert.deepStrictEqual((result.favicon), 'https://ae01.alicdn.com/images/eng/wholesale/icon/aliexpress.ico');
           assert.deepStrictEqual((result.alAndroidUrl), 'aliexpress://product/detail?productId=32993251330&fbsrc=fbapplink_www_detail_android&sk=&aff_platform=&aff_trace_key=&af=&cv=&cn=&dp=');
           assert.deepStrictEqual((result.alAndroidPackage), 'com.alibaba.aliexpresshd');
           assert.deepStrictEqual((result.alAndroidAppName), 'AliExpress');
@@ -143,7 +143,6 @@ describe('encoding', function () {
           assert.deepStrictEqual(
             Object.keys((result)).sort(),
             [
-              'favicon',
               'fbAppId',
               'alAndroidAppName',
               'alAndroidPackage',
@@ -152,6 +151,7 @@ describe('encoding', function () {
               'alIphoneAppStoreId',
               'alIphoneUrl',
               'charset',
+              'favicon',
               'ogDescription',
               'ogImage',
               'ogSiteName',
@@ -174,7 +174,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
-          assert.deepStrictEqual((result.favicon), '/favicon.ico');
+          assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
           assert.deepStrictEqual((result.ogTitle), '哈佛和麻省理工起诉特朗普政府_百度搜索');
           assert.deepStrictEqual((result.ogImage), [
             {
@@ -274,7 +274,7 @@ describe('encoding', function () {
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
           assert.deepStrictEqual((result.publisher), '네이버 블로그 | 테크플러스');
-          assert.deepStrictEqual((result.favicon), '/favicon.ico?2');
+          assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico?2');
           assert.deepStrictEqual((result.ogTitle), '자동차 열선시트도 정기 구독 서비스가 나온다?');
           assert.deepStrictEqual((result.ogDescription), '구독 경제 확산 물결에 자동차 업체가 눈독을 들이고 있다. 지금껏 있던 차량 리스 서비스가 아니다. 차 구...');
           assert.deepStrictEqual((result.ogUrl), 'https://blog.naver.com/tech-plus/222023708961');
@@ -396,7 +396,7 @@ describe('encoding', function () {
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
           assert.deepStrictEqual((result.publisher), 'qq_logo');
-          assert.deepStrictEqual((result.favicon), '//mat1.gtimg.com/www/icon/favicon2.ico');
+          assert.deepStrictEqual((result.favicon), 'https://mat1.gtimg.com/www/icon/favicon2.ico');
           assert.deepStrictEqual((result.ogTitle), '烧警车、闯议会、要求总统辞职，塞尔维亚宵禁引发十年最大规模抗议_腾讯新闻');
           assert.deepStrictEqual((result.ogDescription), '东方网·纵相新闻记者单珊随着疫情反弹，塞尔维亚首都再次实施宵禁，但这一举措似乎并不被部分国民理解。据路透社7月8日报道，7日夜间，塞尔维亚首都贝尔格莱德市中心暴发大规模骚乱。抗议者向警察投掷照明弹……');
           assert.deepStrictEqual((result.ogLocale), 'zh-CN');
@@ -432,7 +432,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((error), false);
           assert.deepStrictEqual((result.publisher), '搜狐首页');
           assert.deepStrictEqual((result.ogTitle), '搜狐');
-          assert.deepStrictEqual((result.favicon), '//statics.itc.cn/web/static/images/pic/sohu-logo/favicon.ico');
+          assert.deepStrictEqual((result.favicon), 'https://statics.itc.cn/web/static/images/pic/sohu-logo/favicon.ico');
           assert.deepStrictEqual((result.ogImage?.length), 10);
           assert.deepStrictEqual((result.charset), 'UTF-8');
           assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/sohu');
@@ -464,7 +464,7 @@ describe('encoding', function () {
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
           assert.deepStrictEqual((result.publisher), '淘宝网logo');
-          assert.deepStrictEqual((result.favicon), '//img.alicdn.com/favicon.ico');
+          assert.deepStrictEqual((result.favicon), 'https://img.alicdn.com/favicon.ico');
           assert.deepStrictEqual((result.ogTitle), '乳白亚克力外壳 60%键盘外壳 poker外壳无加强筋底壳透光外壳-淘宝网');
           assert.deepStrictEqual((result.ogDescription), '欢迎前来淘宝网实力旺铺，选购乳白亚克力外壳 60%键盘外壳 poker外壳无加强筋底壳透光外壳,想了解更多乳白亚克力外壳 60%键盘外壳 poker外壳无加强筋底壳透光外壳，请进入paipailaji的怡科外设KBDfans实力旺铺，更多商品任你选购');
           assert.deepStrictEqual((result.ogImage), [
@@ -528,7 +528,7 @@ describe('encoding', function () {
           console.log('error:', error);
           console.log('result:', result);
           assert.deepStrictEqual((error), false);
-          assert.deepStrictEqual((result.favicon), '//img.alicdn.com/tfs/TB1XlF3RpXXXXc6XXXXXXXXXXXX-16-16.png');
+          assert.deepStrictEqual((result.favicon), 'https://img.alicdn.com/tfs/TB1XlF3RpXXXXc6XXXXXXXXXXXX-16-16.png');
           assert.deepStrictEqual((result.ogTitle), '【官网价直降】Apple/苹果 iPhone 11 4G全网通智能手机正品苏宁易购官方旗舰店苹果11-tmall.com天猫');
           assert.deepStrictEqual((result.ogDescription), '欢迎前来淘宝网实力旺铺，选购【官网价直降】Apple/苹果 iPhone 11 4G全网通智能手机正品苏宁易购官方旗舰店苹果11,想了解详情【官网价直降】Apple/苹果 iPhone 11 4G全网通智能手机正品苏宁易购官方旗舰店苹果11，请进入苏宁易购官方旗舰店的苏宁易购官方旗舰店实力旺铺，更多商品任你选购');
           assert.deepStrictEqual((result.ogImage), [
@@ -577,7 +577,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((error), false);
           assert.deepStrictEqual((result.publisher), '微博');
           assert.deepStrictEqual((result.ogTitle), '得州883家幼儿园染疫 华盛顿大学中招... 来自美国侨报网 - 微博');
-          assert.deepStrictEqual((result.favicon), '/favicon.ico');
+          assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
           assert.deepStrictEqual((result.ogDescription), '【得州883家幼儿园染疫 华盛顿大学“中招”】新冠肺炎疫情下，家长们担心把孩子送回校园是否安全。在得克萨斯州，托儿所的确诊病例增长速度明显变快了，据官方统计，该州有883家托儿所出现了新冠肺炎病例，441名儿...');
           assert.deepStrictEqual((result.ogImage?.length), 10);
           assert.deepStrictEqual((result.charset), 'utf-8');
@@ -651,6 +651,7 @@ describe('encoding', function () {
             [
               'ogType',
               'charset',
+              'favicon',
               'ogDescription',
               'ogImage',
               'ogTitle',
@@ -682,6 +683,7 @@ describe('encoding', function () {
             [
               'ogType',
               'charset',
+              'favicon',
               'ogImage',
               'ogVideo',
               'ogTitle',
@@ -712,6 +714,7 @@ describe('encoding', function () {
             [
               'ogType',
               'charset',
+              'favicon',
               'ogTitle',
               'ogUrl',
               'requestUrl',

@@ -28,6 +28,7 @@ describe('fetch', function () {
             'ogTitle',
             'ogDescription',
             'ogUrl',
+            'favicon',
             'requestUrl',
             'charset',
             'success',

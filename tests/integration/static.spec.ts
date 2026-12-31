@@ -155,7 +155,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Battlefield');
-        assert.deepStrictEqual((result.favicon), '/assets/dist/images/favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/assets/dist/images/favicon.ico');
         assert.deepStrictEqual((result.ogUrl), 'https://www.battlefield.com/buy/battlefield-1');
         assert.deepStrictEqual((result.ogSiteName), 'Battlefield');
         assert.deepStrictEqual((result.ogType), 'article');
@@ -265,7 +265,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Bjango');
-        assert.deepStrictEqual((result.favicon), '/favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
         assert.deepStrictEqual((result.ogTitle), 'iStat Menus');
         assert.deepStrictEqual((result.ogLocale), 'en-us');
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/bjango');
@@ -373,7 +373,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Business Today');
-        assert.deepStrictEqual((result.favicon), '/images/favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/images/favicon.ico');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
         assert.deepStrictEqual((result.twitterSite), '@BT_India');
         assert.deepStrictEqual((result.ogDate), '2020-06-10T10:13:00+05:30');
@@ -433,7 +433,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'https://www.cbronline.com');
-        assert.deepStrictEqual((result.favicon), 'https://www.cbronline.com/wp-content/uploads/2016/09/cbr-icon-150x150.png');
+        assert.deepStrictEqual((result.favicon), 'https://www.cbronline.com/wp-content/uploads/2016/09/cbr-icon.png');
         assert.deepStrictEqual((result.ogLocale), 'en_GB');
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.ogDate), 'June 04, 2020 1:32 pm');
@@ -629,7 +629,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'CNET');
-        assert.deepStrictEqual((result.favicon), 'https://cnet2.cbsistatic.com/fly/bundles/cnetcss/images/core/icon/favicon-16.png');
+        assert.deepStrictEqual((result.favicon), 'https://cnet2.cbsistatic.com/fly/bundles/cnetcss/images/core/icon/favicon-196.png');
         assert.deepStrictEqual((result.author), 'Roger Cheng');
         assert.deepStrictEqual((result.ogSiteName), 'CNET');
         assert.deepStrictEqual((result.ogTitle), '5G glossary: From spectrum to small cell to MIMO');
@@ -719,6 +719,7 @@ describe('static', function () {
           [
             'articlePublishedTime',
             'author',
+            'favicon',
             'ogDate',
             'ogDescription',
             'ogImage',
@@ -861,7 +862,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Coding Horror Discussion');
-        assert.deepStrictEqual((result.favicon), '/images/default-favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/images/default-favicon.ico');
         assert.deepStrictEqual((result.ogSiteName), 'Coding Horror Discussion');
         assert.deepStrictEqual((result.twitterCard), 'summary');
         assert.deepStrictEqual((result.ogUrl), 'https://discourse.codinghorror.com/t/the-raspberry-pi-has-revolutionized-emulation/4462/29');
@@ -984,6 +985,7 @@ describe('static', function () {
           [
             'ogDate',
             'fbAppId',
+            'favicon',
             'ogDescription',
             'ogImage',
             'ogSiteName',
@@ -1013,7 +1015,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Economic Times');
-        assert.deepStrictEqual((result.favicon), '/icons/etfavicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/icons/etfavicon.ico');
         assert.deepStrictEqual((result.alAndroidAppName), 'The Economic Times');
         assert.deepStrictEqual((result.alAndroidUrl), 'etandroidapp://articleshow/76152443');
         assert.deepStrictEqual((result.alIosAppName), ' The Economic Times App');
@@ -1177,7 +1179,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Etsy');
-        assert.deepStrictEqual((result.favicon), '/images/favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/images/favicon.ico');
         assert.deepStrictEqual((result.alAndroidAppName), 'Etsy');
         assert.deepStrictEqual((result.alAndroidPackage), 'com.etsy.android');
         assert.deepStrictEqual((result.alAndroidUrl), 'etsy://listing/230389421?ref=applinks_android');
@@ -1307,7 +1309,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Fast Company');
-        assert.deepStrictEqual((result.favicon), '/favicon.ico?v=5');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico?v=5');
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.ogTitle), 'The internet’s favorite psychiatrist has a game plan for your mental health');
         assert.deepStrictEqual((result.ogUrl), 'https://www.fastcompany.com/90514725/the-internets-favorite-psychiatrist-has-a-game-plan-for-your-mental-health');
@@ -1513,7 +1515,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Foursquare');
-        assert.deepStrictEqual((result.favicon), '/favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.ico');
         assert.deepStrictEqual((result.alAndroidAppName), 'Foursquare');
         assert.deepStrictEqual((result.alAndroidPackage), 'com.joelapenna.foursquared');
         assert.deepStrictEqual((result.alAndroidUrl), 'foursquare://venues/4ed4896c775b45f6ed7b0182');
@@ -1626,7 +1628,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'GeekTime');
-        assert.deepStrictEqual((result.favicon), '/favicon.png');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon.png');
         assert.deepStrictEqual((result.ogSiteName), 'GeekTime');
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.ogTitle), 'Duckface can saves lives: Binah.ai raises $13.5M to monitor health condition through selfies');
@@ -1762,7 +1764,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Instagram');
-        assert.deepStrictEqual((result.favicon), '//instagramstatic-a.akamaihd.net/h1/images/ico/favicon.ico/dfa85bb1fd63.ico');
+        assert.deepStrictEqual((result.favicon), 'https://instagramstatic-a.akamaihd.net/h1/images/ico/favicon.ico/dfa85bb1fd63.ico');
         assert.deepStrictEqual((result.alAndroidAppName), 'Instagram');
         assert.deepStrictEqual((result.alAndroidPackage), 'com.instagram.android');
         assert.deepStrictEqual((result.alAndroidUrl), 'https://www.instagram.com/p/BG0m4IDGaqk/');
@@ -1847,6 +1849,7 @@ describe('static', function () {
           [
             'ogType',
             'author',
+            'favicon',
             'fbAppId',
             'ogDate',
             'ogDescription',
@@ -1995,6 +1998,7 @@ describe('static', function () {
           [
             'ogDate',
             'fbAppId',
+            'favicon',
             'ogDescription',
             'ogImage',
             'ogLocale',
@@ -2031,7 +2035,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Los Angeles Times');
-        assert.deepStrictEqual((result.favicon), '/favicon-32x32.png');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon-32x32.png');
         assert.deepStrictEqual((result.ogTitle), 'Dow sinks 1,800 as virus cases rise, deflating optimism');
         assert.deepStrictEqual((result.ogUrl), 'https://www.latimes.com/business/story/2020-06-11/stocks-wall-street-coronavirus');
         assert.deepStrictEqual((result.ogDescription), "The Dow Jones industrial average sank more than 1,800 points and the Standard & Poor's 500 dropped 5.9% in its worst day since mid-March, when stocks had a number of harrowing falls as the virus lockdowns began.");
@@ -2100,7 +2104,7 @@ describe('static', function () {
         console.log('error:', error);
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
-        assert.deepStrictEqual((result.favicon), 'https://content.cdntwrk.com/files/aHViPTYzMTAyJmNtZD1mYXZpY29uJnZlcnNpb249MTU5MTgxMDAyOSZleHQ9cG5nJnNpemU9MTYmc2lnPWJkNzFjYjE1YWZlOTUzODUwNTBkNTE1ODc5Y2U1Y2M4/favicon.png');
+        assert.deepStrictEqual((result.favicon), 'https://content.cdntwrk.com/files/aHViPTYzMTAyJmNtZD1mYXZpY29uJnZlcnNpb249MTU5MTgxMDAyOSZleHQ9cG5nJnNpemU9MTk1JnNpZz1hNzhmNDZiOTg0ODk4YWUxMjZkYTljMWRjMTk0MTgyYw%253D%253D/favicon.png');
         assert.deepStrictEqual((result.ogType), 'article');
         assert.deepStrictEqual((result.author), 'Adam Regent');
         assert.deepStrictEqual((result.ogDate), '2020-06-10');
@@ -2168,6 +2172,7 @@ describe('static', function () {
           Object.keys((result)).sort(),
           [
             'ogType',
+            'favicon',
             'ogImage',
             'ogTitle',
             'ogUrl',
@@ -2460,7 +2465,7 @@ describe('static', function () {
       console.log('result:', result);
       assert.deepStrictEqual((error), false);
       assert.deepStrictEqual((result.publisher), 'Michael Kors');
-      assert.deepStrictEqual((result.favicon), '/web/20161126090544im_/http://www.michaelkors.com:80/img/favicon.ico');
+      assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/web/20161126090544im_/http://www.michaelkors.com:80/img/favicon.ico');
       assert.deepStrictEqual((result.author), 'Michael Kors');
       assert.deepStrictEqual((result.ogType), 'product');
       assert.deepStrictEqual((result.ogTitle), 'Mirabel Suede Sandal  | Michael Kors');
@@ -2628,7 +2633,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'npm');
-        assert.deepStrictEqual((result.favicon), '/static/images/touch-icons/favicon-32x32.png');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/static/images/touch-icons/favicon-230x230.png');
         assert.deepStrictEqual((result.ogDescription), 'Convert a string to a valid safe filename');
         assert.deepStrictEqual((result.ogTitle), 'filenamify');
         assert.deepStrictEqual((result.ogUrl), 'https://www.npmjs.com/package/filenamify');
@@ -2681,7 +2686,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'PR Newswire');
-        assert.deepStrictEqual((result.favicon), '/content/dam/prnewswire/icons/2019-Q4-PRN-Icon-32-32.png');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/content/dam/prnewswire/icons/2019-Q4-PRN-Icon-32-32.png');
         assert.deepStrictEqual((result.author), 'Ideanomics');
         assert.deepStrictEqual((result.ogDate), '2020-06-11T16:25:00-04:00');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
@@ -2739,7 +2744,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'reddit');
-        assert.deepStrictEqual((result.favicon), '//www.redditstatic.com/favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://www.redditstatic.com/favicon.ico');
         assert.deepStrictEqual((result.ogSiteName), 'reddit');
         assert.deepStrictEqual((result.ogUrl), 'https://www.reddit.com/r/news/comments/4p1enj/uk_man_tried_to_kill_trump_court_papers/');
         assert.deepStrictEqual((result.ogDescription), '4910 points and 7055 comments so far on reddit');
@@ -3003,6 +3008,7 @@ describe('static', function () {
           Object.keys((result)).sort(),
           [
             'ogType',
+            'favicon',
             'ogDescription',
             'ogImage',
             'ogTitle',
@@ -3023,7 +3029,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'TechCrunch');
-        assert.deepStrictEqual((result.favicon), 'https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32');
+        assert.deepStrictEqual((result.favicon), 'https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=192');
         assert.deepStrictEqual((result.ogSiteName), 'TechCrunch');
         assert.deepStrictEqual((result.articlePublisher), 'https://www.facebook.com/techcrunch');
         assert.deepStrictEqual((result.ogTitle), 'HackerRank Makes Technical Recruiting More Transparent – TechCrunch');
@@ -3176,7 +3182,7 @@ describe('static', function () {
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'ThinkGeek');
-        assert.deepStrictEqual((result.favicon), '/images/favicon.png');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/images/favicon.png');
         assert.deepStrictEqual((result.ogSiteName), 'ThinkGeek');
         assert.deepStrictEqual((result.ogType), 'product');
         assert.deepStrictEqual((result.ogTitle), 'Citizen Playing Cards');
@@ -3331,6 +3337,7 @@ describe('static', function () {
           Object.keys((result)).sort(),
           [
             'ogType',
+            'favicon',
             'ogDate',
             'ogImage',
             'ogTitle',
@@ -3351,7 +3358,7 @@ describe('static', function () {
         console.log('error:', error);
         console.log('result:', result);
         assert.deepStrictEqual((error), false);
-        assert.deepStrictEqual((result.favicon), '/s/919f27.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/s/919f27.ico');
         assert.deepStrictEqual((result.ogTitle), 'xkcd: Regular Expressions');
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/xkcd');
         assert.deepStrictEqual((result.charset), 'ASCII');

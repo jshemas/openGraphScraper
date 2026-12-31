@@ -45,6 +45,7 @@ describe('basic', function () {
           'ogUrl',
           'ogDescription',
           'ogImage',
+          'favicon',
           'requestUrl',
           'charset',
           'fbAppId',
@@ -84,6 +85,7 @@ describe('basic', function () {
         'fbAppId',
         'ogDescription',
         'ogImage',
+        'favicon',
         'requestUrl',
         'charset',
         'success',
@@ -123,6 +125,7 @@ describe('basic', function () {
           'ogUrl',
           'ogDescription',
           'ogImage',
+          'favicon',
           'requestUrl',
           'charset',
           'fbAppId',
@@ -162,6 +165,7 @@ describe('basic', function () {
           'ogUrl',
           'ogDescription',
           'ogImage',
+          'favicon',
           'requestUrl',
           'charset',
           'success',
@@ -226,7 +230,7 @@ describe('basic', function () {
       assert.deepStrictEqual((result.ogImage?.length), 1);
       assert.deepStrictEqual((result.twitterImage?.length), 1);
       assert.deepStrictEqual((result.ogLocale), 'en');
-      assert.deepStrictEqual((result.favicon), 'https://github.githubassets.com/favicons/favicon.svg');
+      assert.deepStrictEqual((result.favicon), 'https://github.githubassets.com/favicons/favicon.png');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.requestUrl), 'https://github.com/jshemas/openGraphScraper/blob/master/README.md');
       assert.deepStrictEqual((result.fbAppId), '1401488693436528');
@@ -366,7 +370,7 @@ describe('basic', function () {
       assert.deepStrictEqual((result.ogLocale), 'en-US');
       assert.deepStrictEqual((result.ogUrl), 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toLocaleString');
       assert.deepStrictEqual((result.ogDate), '2022-10-31T06:22:03.000Z');
-      assert.deepStrictEqual((result.favicon), '/favicon-48x48.cbbd161b.png');
+      assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/favicon-48x48.cbbd161b.png');
       assert.deepStrictEqual((result.charset), 'utf-8');
       assert.deepStrictEqual((result.ogImage), [{
         url: 'https://developer.mozilla.org/mdn-social-share.cd6c4a5a.png',

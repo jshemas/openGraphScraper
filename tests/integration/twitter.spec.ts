@@ -147,7 +147,7 @@ describe('twitter', function () {
         assert.deepStrictEqual((error), false);
         assert.deepStrictEqual((result.publisher), 'Atom');
         assert.deepStrictEqual((result.ogUrl), 'https://web.archive.org/web/20170913111314/https://atom.io/');
-        assert.deepStrictEqual((result.favicon), '/web/20170913111314im_/https://atom.io/favicon.ico');
+        assert.deepStrictEqual((result.favicon), 'https://jshemas.github.io/web/20170913111314im_/https://atom.io/favicon.ico');
         assert.deepStrictEqual((result.ogSiteName), 'Atom');
         assert.deepStrictEqual((result.ogTitle), 'A hackable text editor for the 21st Century');
         assert.deepStrictEqual((result.ogLocale), 'en');
