@@ -346,6 +346,47 @@ describe('fallback', function () {
     });
   });
 
+  describe('SoundCloud', function () {
+    it('sets the publisher and derives author and description fallbacks', function () {
+      const $ = load(`
+        <div class="soundTitle__username">  Forss  </div>
+        <div class="soundTitle__description"> A track description </div>
+      `);
+      const result = fallback({}, { url: 'https://soundcloud.com/forss/flickermood' }, $, '');
+
+      assert.strictEqual(result.ogSiteName, 'SoundCloud');
+      assert.strictEqual(result.author, 'Forss');
+      assert.strictEqual(result.ogDescription, 'A track description');
+    });
+
+    it('recognizes soundcloud subdomains without matching lookalike domains', function () {
+      const $ = load('<title>SoundCloud track</title>');
+
+      assert.strictEqual(
+        fallback({}, { url: 'https://www.soundcloud.com/forss/flickermood' }, $, '').ogSiteName,
+        'SoundCloud',
+      );
+      assert.strictEqual(
+        fallback({}, { url: 'https://soundcloud.com.example.com/forss/flickermood' }, $, '').ogSiteName,
+        undefined,
+      );
+    });
+
+    it('does not apply SoundCloud fallbacks when they are disabled', function () {
+      const $ = load(`
+        <div class="soundTitle__username">Forss</div>
+        <div class="soundTitle__description">A track description</div>
+      `);
+      const result = fallback({}, {
+        url: 'https://soundcloud.com/forss/flickermood',
+        onlyGetOpenGraphInfo: ['author', 'description'],
+      }, $, '');
+
+      assert.strictEqual(result.author, undefined);
+      assert.strictEqual(result.ogDescription, undefined);
+    });
+  });
+
   describe('ogDescription', function () {
     it('when there is a og description already found', function () {
       const data = { ogDescription: 'bar' };

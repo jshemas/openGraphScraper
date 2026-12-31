@@ -26,6 +26,7 @@ const doesElementExist = (selector:string, attribute:string, $: CheerioAPI) => (
 const X_DOMAINS = new Set(['twitter.com', 'x.com']);
 const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/;
 const SPOTIFY_DOMAINS = new Set(['spotify.com', 'spotify.link']);
+const SOUNDCLOUD_DOMAINS = new Set(['soundcloud.com']);
 
 /**
  * Determines whether a URL belongs to Spotify or Spotify's short-link service.
@@ -35,6 +36,19 @@ const isSpotifyUrl = (url: string | undefined): boolean => {
   try {
     const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
     return [...SPOTIFY_DOMAINS].some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Determines whether a URL belongs to SoundCloud.
+ */
+const isSoundCloudUrl = (url: string | undefined): boolean => {
+  if (!url) return false;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    return [...SOUNDCLOUD_DOMAINS].some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
   } catch {
     return false;
   }
@@ -523,6 +537,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   const isX = isXUrl(options.url);
   const isTikTok = isTikTokUrl(options.url);
   const isSpotify = isSpotifyUrl(options.url);
+  const isSoundCloud = isSoundCloudUrl(options.url);
   const jsonLdObjects = getJsonLdObjects($);
 
   const ogTitle = getTextTitle(ogObject.ogTitle);
@@ -542,6 +557,9 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
   if (isSpotify && !ogObject.ogSiteName) {
     ogObject.ogSiteName = 'Spotify';
+  }
+  if (isSoundCloud && !ogObject.ogSiteName) {
+    ogObject.ogSiteName = 'SoundCloud';
   }
 
   // title fallback
@@ -602,6 +620,12 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     if (author) ogObject.author = author;
   }
 
+  // SoundCloud-specific author fallback
+  if (isSoundCloud && !ogObject.author && shouldFallback('author')) {
+    const author = $('.soundTitle__username').first().text().trim();
+    if (author) ogObject.author = author.replace(/\s+/g, ' ');
+  }
+
   // author fallback
   if (!ogObject.author && shouldFallback('author')) {
     for (const selector of ['[class*="user-info" i]', '[itemprop="author"] [itemprop="name"]']) {
@@ -658,6 +682,12 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     } else if (/^Listen on Spotify:\s*/i.test(ogObject.ogDescription)) {
       ogObject.ogDescription = ogObject.ogDescription.replace(/^Listen on Spotify:\s*/i, '').trim();
     }
+  }
+
+  // SoundCloud-specific description fallback
+  if (isSoundCloud && !ogObject.ogDescription && shouldFallback('description')) {
+    const description = $('.soundTitle__description').first().text().trim();
+    if (description) ogObject.ogDescription = description.replace(/\s+/g, ' ');
   }
 
   // Get meta description tag if no higher-priority description was provided
