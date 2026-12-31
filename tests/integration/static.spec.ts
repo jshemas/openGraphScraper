@@ -652,6 +652,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterImage), [{
           url: 'https://cnet3.cbsistatic.com/img/0IjS4wIUDkC77PSDb-eyF0aZNw8=/756x567/2020/01/22/931a3fa2-4e0e-4def-bdc2-448926f8da02/5g-phone-2.jpg',
         }]);
+        assert.deepStrictEqual((result.ogLogo), 'https://cnet4.cbsistatic.com/fly/bundles/cnetcss/images/core/redball/logo_192.png');
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/cnet');
         assert.deepStrictEqual((result.charset), 'utf-8');
         assert.deepStrictEqual((result.fbAppId), '16995676698');
@@ -668,6 +669,7 @@ describe('static', function () {
             'articlePublisher',
             'ogDate',
             'ogImage',
+            'ogLogo',
             'ogSiteName',
             'ogTitle',
             'ogLocale',
@@ -2812,6 +2814,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.twitterImage), [{
           url: 'https://s2.reutersmedia.net/resources/r/?m=02&d=20200611&t=2&i=1521971063&w=1200&r=LYNXMPEG5A254',
         }]);
+        assert.deepStrictEqual((result.ogLogo), 'https://s3.reutersmedia.net/resources_v2/images/reuters_social_logo.png');
         assert.deepStrictEqual((result.requestUrl), 'https://jshemas.github.io/openGraphScraperPages/reuters');
         assert.deepStrictEqual((result.charset), 'UTF-8');
         assert.ok(Array.isArray((result.jsonLD)) && Object.keys((result.jsonLD)).length > 0);
@@ -2826,6 +2829,7 @@ describe('static', function () {
             'ogDescription',
             'ogImage',
             'ogLocale',
+            'ogLogo',
             'ogSiteName',
             'ogTitle',
             'ogType',

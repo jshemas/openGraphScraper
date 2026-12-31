@@ -988,6 +988,48 @@ describe('fallback', function () {
       );;
     });
 
+    it('falls back to an image nested inside an itemprop logo', function () {
+      const $ = load('<html><body><div itemprop="logo"><img src="/assets/logo.png"></div></body></html>');
+      const ogObject = fallback({}, { url: 'https://example.com/article' }, $, '');
+      assert.strictEqual((ogObject.ogLogo), 'https://example.com/assets/logo.png');
+    });
+
+    it('falls back to square JSON-LD organization logos', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"@type":"Organization","logo":{"url":"/images/logo.png","width":300,"height":300}}
+        </script>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/article' }, $, '');
+      assert.strictEqual((ogObject.ogLogo), 'https://example.com/images/logo.png');
+    });
+
+    it('falls back to square JSON-LD brand logos', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"@type":"Product","brand":{"logo":{"url":"https://cdn.example.com/brand.png","width":"128","height":"128"}}}
+        </script>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/article' }, $, '');
+      assert.strictEqual((ogObject.ogLogo), 'https://cdn.example.com/brand.png');
+    });
+
+    it('ignores non-square JSON-LD logos', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"@type":"Organization","logo":{"url":"https://cdn.example.com/logo.png","width":300,"height":150}}
+        </script>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/article' }, $, '');
+      assert.strictEqual((ogObject.ogLogo), undefined);
+    });
+
+    it('resolves relative itemprop logo URLs against the page URL', function () {
+      const $ = load('<html><head><meta itemprop="logo" content="../logo.png"></head></html>');
+      const ogObject = fallback({}, { url: 'https://example.com/news/article' }, $, '');
+      assert.strictEqual((ogObject.ogLogo), 'https://example.com/logo.png');
+    });
+
     it('when there is a meta logo tag', function () {
       const $ = load('<html><head><meta itemprop="logo" content="foo"></head></html>');
       const ogObject = fallback({}, {}, $, '');

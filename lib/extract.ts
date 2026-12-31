@@ -233,6 +233,20 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
   // formats the multiple media values
   ogObject = mediaSetup(ogObject);
 
+  if (ogObject.ogLogo) {
+    if (options.url) {
+      try {
+        const normalizedLogo = new URL(ogObject.ogLogo, options.url).toString();
+        if (/^https?:\/\//i.test(normalizedLogo)) ogObject.ogLogo = normalizedLogo;
+        else Reflect.deleteProperty(ogObject, 'ogLogo');
+      } catch {
+        if (!/^https?:\/\//i.test(ogObject.ogLogo)) {
+          Reflect.deleteProperty(ogObject, 'ogLogo');
+        }
+      }
+    }
+  }
+
   const normalizePageUrl = (value: string | undefined): string | undefined => {
     if (!value) return undefined;
     try {

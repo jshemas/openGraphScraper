@@ -613,6 +613,80 @@ const normalizeMediaUrl = (value: string | undefined, pageUrl: string | undefine
 };
 
 /**
+ * Extracts square-logo URLs from JSON-LD objects.
+ *
+ * JSON-LD logo values must describe a square image with both dimensions.
+ */
+const getJsonLdLogoUrl = (objects: unknown[], pageUrl: string | undefined): string | undefined => {
+  const normalizedDimension = (value: unknown): number | undefined => {
+    if (typeof value !== 'number' && typeof value !== 'string') return undefined;
+    const dimension = Number(value);
+    return Number.isInteger(dimension) && dimension > 0 ? dimension : undefined;
+  };
+
+  const getLogoUrl = (value: unknown): string | undefined => {
+    if (!value || typeof value !== 'object') return undefined;
+    const logo = value as Record<string, unknown>;
+    const width = normalizedDimension(logo.width);
+    const height = normalizedDimension(logo.height);
+    if (!width || !height || width !== height) return undefined;
+    if (typeof logo.url !== 'string') return undefined;
+
+    const normalized = normalizeMediaUrl(logo.url.trim(), pageUrl);
+    return normalized && /^https?:\/\//i.test(normalized) ? normalized : undefined;
+  };
+
+  const visit = (value: unknown): string | undefined => {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = visit(item);
+        if (found) return found;
+      }
+      return undefined;
+    }
+    if (!value || typeof value !== 'object') return undefined;
+
+    const object = value as Record<string, unknown>;
+    for (const parentName of ['brand', 'organization', 'place', 'product', 'service', 'publisher']) {
+      const parent = object[parentName];
+      if (parent && typeof parent === 'object') {
+        const logo = (parent as Record<string, unknown>).logo;
+        const found = getLogoUrl(logo);
+        if (found) return found;
+      }
+    }
+
+    const logo = getLogoUrl(object.logo);
+    if (logo) return logo;
+    if (object.logo && typeof object.logo === 'object') {
+      const nestedLogoUrl = (object.logo as Record<string, unknown>).url;
+      if (typeof nestedLogoUrl === 'string') {
+        const normalized = normalizeMediaUrl(nestedLogoUrl.trim(), pageUrl);
+        if (normalized && /^https?:\/\//i.test(normalized)) {
+          const logoObject = object.logo as Record<string, unknown>;
+          if (normalizedDimension(logoObject.width) === normalizedDimension(logoObject.height)
+            && normalizedDimension(logoObject.width)) {
+            return normalized;
+          }
+        }
+      }
+    }
+
+    for (const nested of Object.values(object)) {
+      const found = visit(nested);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  for (const object of objects) {
+    const found = visit(object);
+    if (found) return found;
+  }
+  return undefined;
+};
+
+/**
  * Resolves and validates a page URL.
  *
  * @param value - Absolute or relative URL.
@@ -1097,14 +1171,24 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
+  // logo normalization
+  if (ogObject.ogLogo) {
+    ogObject.ogLogo = normalizeMediaUrl(ogObject.ogLogo, options.url);
+  }
   // logo fallback
   if (!ogObject.ogLogo && shouldFallback('logo')) {
     if (doesElementExist('meta[itemprop="logo"]', 'content', $)) {
-      ogObject.ogLogo = $('meta[itemprop="logo"]').attr('content');
+      ogObject.ogLogo ??= normalizeMediaUrl($('meta[itemprop="logo"]').attr('content'), options.url);
     } else if (doesElementExist('img[itemprop="logo"]', 'src', $)) {
-      ogObject.ogLogo = $('img[itemprop="logo"]').attr('src');
+      ogObject.ogLogo ??= normalizeMediaUrl($('img[itemprop="logo"]').attr('src'), options.url);
+    } else {
+      const nestedLogo = $('[itemprop="logo"] img').first().attr('src');
+      ogObject.ogLogo ??= normalizeMediaUrl(nestedLogo, options.url);
     }
+    ogObject.ogLogo ??= getJsonLdLogoUrl(jsonLdObjects, options.url);
   }
+  // delete ogLogo if it's still not valid after fallback
+  if (!ogObject.ogLogo) Reflect.deleteProperty(ogObject, 'ogLogo');
 
   // url fallback
   if (ogObject.ogUrl) {
