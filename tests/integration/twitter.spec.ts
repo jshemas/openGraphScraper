@@ -23,6 +23,7 @@ describe('twitter', function () {
         assert.deepStrictEqual((result.ogLocale), 'en');
         assert.deepStrictEqual((result.twitterUrl), 'https://web.archive.org/web/20160303190414im_/https://dev.twitter.com/');
         assert.deepStrictEqual((result.twitterDescription), 'The Twitter platform connects your website or application with the worldwide conversation happening on Twitter.');
+        assert.deepStrictEqual((result.ogDescription), 'The Twitter platform connects your website or application with the worldwide conversation happening on Twitter.');
         assert.deepStrictEqual((result.ogImage), [{
           url: 'https://web.archive.org/web/20160303190414im_/https://pbs.twimg.com/profile_images/2284174872/7df3h38zabcvjylnyfe3.png',
           type: 'png',
@@ -40,6 +41,7 @@ describe('twitter', function () {
           [
             'favicon',
             'ogImage',
+            'ogDescription',
             'ogSiteName',
             'ogTitle',
             'ogLocale',

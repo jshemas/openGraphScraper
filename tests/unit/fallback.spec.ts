@@ -643,6 +643,65 @@ describe('fallback', function () {
       );;
     });
 
+    it('uses twitter description when no Open Graph description exists', function () {
+      const $ = load('<html><head><meta name="description" content="Meta description"></head></html>');
+      const ogObject = fallback({
+        twitterDescription: 'Twitter description',
+      }, {}, $, '');
+      assert.strictEqual(ogObject.ogDescription, 'Twitter description');
+    });
+
+    it('prefers Open Graph description over twitter, meta, and JSON-LD descriptions', function () {
+      const $ = load(`
+        <head>
+          <meta name="twitter:description" content="Twitter description">
+          <meta name="description" content="Meta description">
+          <script type="application/ld+json">
+            {"description":"JSON-LD description","articleBody":"JSON-LD article body"}
+          </script>
+        </head>
+      `);
+      const ogObject = fallback({
+        ogDescription: 'Open Graph description',
+        twitterDescription: 'Twitter description',
+      }, {}, $, '');
+      assert.strictEqual(ogObject.ogDescription, 'Open Graph description');
+    });
+
+    it('uses articleBody before description JSON-LD', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"@graph":[
+            {"description":"JSON-LD description"},
+            {"articleBody":"  JSON-LD article body  "}
+          ]}
+        </script>
+      `);
+      const ogObject = fallback({}, {}, $, '');
+      assert.strictEqual(ogObject.ogDescription, 'JSON-LD article body');
+    });
+
+    it('uses nested description JSON-LD', function () {
+      const $ = load(`
+        <script type="application/ld+json">
+          {"mainEntity":{"description":"  Nested   JSON-LD description  "}}
+        </script>
+      `);
+      const ogObject = fallback({}, {}, $, '');
+      assert.strictEqual(ogObject.ogDescription, 'Nested   JSON-LD description');
+    });
+
+    it('ignores empty description candidates', function () {
+      const $ = load(`
+        <meta name="twitter:description" content="  ">
+        <meta name="description" content="   ">
+        <meta itemprop="description" content=" ">
+        <script type="application/ld+json">{"description":"   "}</script>
+      `);
+      const ogObject = fallback({}, {}, $, '');
+      assert.strictEqual(ogObject.ogDescription, undefined);
+    });
+
     it('when there is a description meta tag using name', function () {
       const $ = load('<html><head><meta name="description" content="foo"></head></html>');
       const ogObject = fallback({}, {}, $, '');
@@ -1697,7 +1756,7 @@ describe('fallback', function () {
       assert.strictEqual(withTitle.author, 'Ada Lovelace');
     });
 
-    it('uses X JSON-LD descriptions before Open Graph and title text', function () {
+    it('prefers Open Graph descriptions over X JSON-LD and title text', function () {
       const $ = load(`
         <script type="application/ld+json">
           {"mainEntity":{"description":"JSON-LD description",
@@ -1711,7 +1770,7 @@ describe('fallback', function () {
         $,
         '',
       );
-      assert.strictEqual(result.ogDescription, 'JSON-LD description');
+      assert.strictEqual(result.ogDescription, 'Open Graph description');
       assert.deepStrictEqual(result.ogImage, [{
         url: 'https://x.com/profile_400x400.jpg',
         type: 'jpg',

@@ -2871,6 +2871,7 @@ describe('static', function () {
             'fbAppId',
             'jsonLD',
             'ogDate',
+            'ogDescription',
             'ogImage',
             'ogTitle',
             'ogLocale',

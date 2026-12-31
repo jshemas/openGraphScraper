@@ -519,6 +519,50 @@ const getTextTitle = (value: unknown): string | undefined => {
   return value.trim().length > 0 ? value : undefined;
 };
 
+/**
+ * Normalizes description text and ignores empty values.
+ */
+const getTextDescription = (value: unknown): string | undefined => {
+  if (typeof value !== 'string') return undefined;
+  const description = value.trim();
+  return description.length > 0 ? description : undefined;
+};
+
+/**
+ * Gets articleBody or description values from nested JSON-LD structures.
+ */
+const getJsonLdDescription = (
+  objects: unknown[],
+  key: 'articleBody' | 'description',
+): string | undefined => {
+  const visit = (value: unknown): string | undefined => {
+    if (!value || typeof value !== 'object') return undefined;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const description = visit(item);
+        if (description) return description;
+      }
+      return undefined;
+    }
+
+    const object = value as Record<string, unknown>;
+    const description = getTextDescription(object[key]);
+    if (description) return description;
+
+    for (const nested of Object.values(object)) {
+      const nestedDescription = visit(nested);
+      if (nestedDescription) return nestedDescription;
+    }
+    return undefined;
+  };
+
+  for (const object of objects) {
+    const description = visit(object);
+    if (description) return description;
+  }
+  return undefined;
+};
+
 const normalizePublisher = (value: unknown): string | undefined => {
   if (typeof value !== 'string') return undefined;
   const normalized = value.replace(/\s+/g, ' ').trim();
@@ -1259,20 +1303,25 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
-  // Description fallback for TikTok videos
-  if (isTikTok && !ogObject.ogDescription && shouldFallback('description')) {
-    const video = getTikTokVideo($);
-    if (typeof video?.desc === 'string' && video.desc.trim()) {
-      ogObject.ogDescription = video.desc.trim();
-    }
-  }
+  if (shouldFallback('description')) {
+    const description = typeof ogObject.ogDescription === 'string' && ogObject.ogDescription.trim().length > 0
+      ? ogObject.ogDescription
+      : getTextDescription(ogObject.twitterDescription)
+      ?? getTextDescription($('head > meta[name="description"]').first().attr('content'))
+      ?? getTextDescription($('head > meta[itemprop="description"]').first().attr('content'))
+      ?? getJsonLdDescription(jsonLdObjects, 'articleBody')
+      ?? getJsonLdDescription(jsonLdObjects, 'description');
+    if (description) ogObject.ogDescription = description;
+    else delete ogObject.ogDescription;
 
-  // description fallback for X posts
-  if (isX && shouldFallback('description')) {
-    const jsonLdDescription = getJsonLdValue(jsonLdObjects, 'description');
-    if (jsonLdDescription) {
-      ogObject.ogDescription = jsonLdDescription;
-    } else if (!ogObject.ogDescription) {
+    // Description fallbacks for supported platforms
+    if (!ogObject.ogDescription && isTikTok) {
+      const video = getTikTokVideo($);
+      const description = getTextDescription(video?.desc);
+      if (description) ogObject.ogDescription = description;
+    }
+
+    if (!ogObject.ogDescription && isX) {
       const ogTitle = ogObject.ogTitle;
       if (ogTitle?.includes(' on X: "')) {
         let description = ogTitle.split(' on X: "')[1].split('" / X')[0];
@@ -1280,39 +1329,42 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
         if (trailingUrl && description.endsWith(trailingUrl)) {
           description = description.replace(trailingUrl, '').trim();
         }
-        if (description) ogObject.ogDescription = description;
+        const normalizedDescription = getTextDescription(description);
+        if (normalizedDescription) ogObject.ogDescription = normalizedDescription;
       }
     }
-  }
 
-  // Spotify-specific description fallback
-  if (isSpotify && shouldFallback('description') && !ogObject.ogDescription) {
-    const description = getSpotifyJsonLdValue(jsonLdObjects, 'description');
-    if (description) ogObject.ogDescription = description;
-  }
-  if (isSpotify && shouldFallback('description') && ogObject.ogDescription) {
-    const prefix = 'on Spotify. ';
-    if (ogObject.ogDescription.includes(prefix)) {
-      ogObject.ogDescription = ogObject.ogDescription.split(prefix)[1]?.trim();
-    } else if (/^Listen on Spotify:\s*/i.test(ogObject.ogDescription)) {
-      ogObject.ogDescription = ogObject.ogDescription.replace(/^Listen on Spotify:\s*/i, '').trim();
+    if (!ogObject.ogDescription && isSpotify) {
+      const description = getTextDescription(
+        getSpotifyJsonLdValue(jsonLdObjects, 'description'),
+      );
+      if (description) ogObject.ogDescription = description;
     }
-  }
+    if (isSpotify && ogObject.ogDescription) {
+      const prefix = 'on Spotify. ';
+      if (ogObject.ogDescription.includes(prefix)) {
+        const description = getTextDescription(ogObject.ogDescription.split(prefix)[1]);
+        if (description) ogObject.ogDescription = description;
+        else delete ogObject.ogDescription;
+      } else if (/^Listen on Spotify:\s*/i.test(ogObject.ogDescription)) {
+        const description = getTextDescription(
+          ogObject.ogDescription.replace(/^Listen on Spotify:\s*/i, ''),
+        );
+        if (description) ogObject.ogDescription = description;
+        else delete ogObject.ogDescription;
+      }
+    }
 
-  // SoundCloud-specific description fallback
-  if (isSoundCloud && !ogObject.ogDescription && shouldFallback('description')) {
-    const description = $('.soundTitle__description').first().text().trim();
-    if (description) ogObject.ogDescription = description.replace(/\s+/g, ' ');
-  }
+    if (!ogObject.ogDescription && isSoundCloud) {
+      const description = getTextDescription(
+        $('.soundTitle__description').first().text(),
+      );
+      if (description) ogObject.ogDescription = description;
+    }
 
-  // Get meta description tag if no higher-priority description was provided
-  if (!ogObject.ogDescription && shouldFallback('description')) {
-    if (doesElementExist('head > meta[name="description"]', 'content', $)) {
-      ogObject.ogDescription = $('head > meta[name="description"]').attr('content');
-    } else if (doesElementExist('head > meta[itemprop="description"]', 'content', $)) {
-      ogObject.ogDescription = $('head > meta[itemprop="description"]').attr('content');
-    } else if ($('#description').text() && $('#description').text().length > 0) {
-      ogObject.ogDescription = $('#description').text();
+    if (!ogObject.ogDescription) {
+      const description = getTextDescription($('#description').first().text());
+      if (description) ogObject.ogDescription = description;
     }
   }
 
