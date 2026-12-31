@@ -11,6 +11,48 @@ import type {
   OpenGraphScraperOptions, ImageObject, OgObjectInternal, OnlyGetOpenGraphInfoItem, VideoObject,
 } from './types';
 
+interface ArticleFallback {
+  author?: string;
+  description?: string;
+  lang?: string;
+  publisher?: string;
+  title?: string;
+}
+
+const getArticleFallback = ($: CheerioAPI): ArticleFallback => {
+  const candidates = ['article', '[role="main"]', 'main', '.post-content', '.article-content', '.entry-content'];
+  const articleSelector = candidates.find((selector) => {
+    const text = $(selector).text().replace(/\s+/g, ' ').trim();
+    return text.length >= 100;
+  });
+  if (!articleSelector) return {};
+
+  const description = $(articleSelector).find('p')
+    .toArray()
+    .map((element) => $(element).text().replace(/\s+/g, ' ').trim())
+    .find((text) => text.length >= 40);
+
+  const author = [
+    $(articleSelector).find('.author, .byline, [rel="author"], [itemprop="author"] [itemprop="name"]').first().text(),
+    $('meta[name="author"]').attr('content'),
+    $('[itemprop="author"] [itemprop="name"]').attr('content'),
+  ]
+    .map((value) => value?.replace(/\s+/g, ' ').trim())
+    .find((value) => value);
+
+  const title = $(articleSelector).find('h1').first().text().replace(/\s+/g, ' ').trim();
+  const publisher = $('meta[property="og:site_name"]').attr('content')?.trim()
+    ?? $('meta[property="og:article:publisher"]').attr('content')?.trim();
+
+  return {
+    author,
+    description,
+    lang: $('html').attr('lang')?.trim(),
+    publisher,
+    title: title ? title : undefined,
+  };
+};
+
 /**
  * Checks whether an element has a non-empty attribute value.
  *
@@ -1024,6 +1066,30 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       ogObject.favicon = $('link[type="image/x-icon"]').attr('href');
     } else if (doesElementExist('head > meta[property*="appIcon"]', 'content', $)) {
       ogObject.favicon = $('head > meta[property*="appIcon"]').attr('content');
+    }
+  }
+
+  // Dependency-free article fallbacks
+  if (options.readability
+    && options.onlyGetOpenGraphInfo !== true
+    && (shouldFallback('title') || shouldFallback('author') || shouldFallback('description')
+      || shouldFallback('locale'))) {
+    const article = getArticleFallback($);
+
+    if (!ogObject.ogTitle && shouldFallback('title') && article.title) {
+      ogObject.ogTitle = article.title;
+    }
+    if (!ogObject.author && shouldFallback('author') && article.author) {
+      ogObject.author = article.author;
+    }
+    if (!ogObject.ogDescription && shouldFallback('description') && article.description) {
+      ogObject.ogDescription = article.description;
+    }
+    if (!ogObject.ogLocale && shouldFallback('locale') && article.lang) {
+      ogObject.ogLocale = article.lang;
+    }
+    if (!ogObject.ogSiteName && article.publisher) {
+      ogObject.ogSiteName = article.publisher;
     }
   }
 

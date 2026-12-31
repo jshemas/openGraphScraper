@@ -25,6 +25,7 @@ export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'descripti
  * @typeParam {ValidatorSettings} [urlValidatorSettings] - Sets the options used by validator.js for testing the URL
  * @typeParam {JSONLDOptions} [jsonLDOptions] - Controls JSON-LD parsing errors.
  * @typeParam {object} [openGraphValidation] - Opt into strict validation of supported Open Graph literals.
+ * @typeParam {boolean} [readability] - Opt into dependency-free article fallbacks.
  */
 export interface OpenGraphScraperOptions {
     blacklist?: string[];
@@ -32,6 +33,7 @@ export interface OpenGraphScraperOptions {
     fetchOptions?: RequestInit;
     html?: string;
     onlyGetOpenGraphInfo?: boolean | OnlyGetOpenGraphInfoItem[];
+    readability?: boolean;
     timeout?: number;
     url?: string;
     urlValidatorSettings?: ValidatorSettings;

@@ -17,6 +17,7 @@ import type { ErrorResult, OpenGraphScraperOptions, SuccessResult } from './lib/
  * @param {object} [options.jsonLDOptions] - Controls JSON-LD parsing with throwOnJSONParseError and
  * logOnJSONParseError.
  * @param {object} [options.openGraphValidation] - Set strict to omit invalid supported Open Graph literals.
+ * @param {boolean} [options.readability] - Use dependency-free article fallbacks.
  * @param {string} [options.url] - URL of the site. (Required unless options.html is provided)
  * @returns {Promise} Promise Object with the Open Graph results
  */

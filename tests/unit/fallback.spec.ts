@@ -8,6 +8,74 @@ import extractMetaTags from '../../lib/extract';
 import { fallback } from '../../lib/fallback';
 
 describe('fallback', function () {
+  describe('readability', function () {
+    const articleHtml = `
+      <html lang="en">
+        <head>
+          <title>Readable Article Title</title>
+          <meta name="author" content="Ada Lovelace">
+          <meta property="og:site_name" content="Example Publisher">
+        </head>
+        <body>
+          <article>
+            <h1>Readable Article Title</h1>
+            <p class="byline">Ada Lovelace</p>
+            <p>
+              This is a sufficiently detailed article paragraph with enough text for article fallback detection
+              to identify as the main body. It includes multiple sentences and useful context.
+            </p>
+            <p>
+              Additional article content continues here with a second substantial paragraph that should
+              help recognize this as a readable article instead of a navigation or listing page.
+            </p>
+            <p>
+              A final paragraph provides still more content, explaining the subject in detail and ensuring
+              that the document has a clear article-like text density.
+            </p>
+          </article>
+        </body>
+      </html>
+    `;
+
+    it('uses article metadata when enabled and other fallbacks are absent', function () {
+      const $ = load(articleHtml);
+      const result = fallback({}, { readability: true }, $, articleHtml);
+
+      assert.strictEqual(result.ogTitle, 'Readable Article Title');
+      assert.strictEqual(result.author, 'Ada Lovelace');
+      assert.strictEqual(result.ogLocale, 'en');
+      assert.strictEqual(result.ogSiteName, 'Example Publisher');
+      assert.ok(result.ogDescription);
+    });
+
+    it('preserves existing metadata ahead of article fallbacks', function () {
+      const $ = load(`
+        ${articleHtml}
+        <meta property="og:title" content="Open Graph Title">
+        <meta property="og:description" content="Open Graph Description">
+      `);
+      const result = fallback({
+        ogTitle: 'Open Graph Title',
+        ogDescription: 'Open Graph Description',
+        author: 'Existing Author',
+      }, { readability: true }, $, articleHtml);
+
+      assert.strictEqual(result.ogTitle, 'Open Graph Title');
+      assert.strictEqual(result.ogDescription, 'Open Graph Description');
+      assert.strictEqual(result.author, 'Existing Author');
+    });
+
+    it('does not run article fallbacks when all fallbacks or readability are disabled', function () {
+      const $ = load(articleHtml);
+      const disabled = fallback({}, { readability: false }, $, articleHtml);
+      const onlyMetadata = fallback({}, { readability: true, onlyGetOpenGraphInfo: true }, $, articleHtml);
+
+      assert.strictEqual(disabled.ogTitle, 'Readable Article Title');
+      assert.strictEqual(onlyMetadata.ogDescription, undefined);
+      assert.strictEqual(onlyMetadata.author, undefined);
+    });
+  });
+
   describe('ogType', function () {
     it('defaults to website without Open Graph metadata', function () {
       const result = extractMetaTags('<html><body></body></html>', {});

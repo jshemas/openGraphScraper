@@ -119,6 +119,7 @@ With fallback processing enabled (the default), `og:type` defaults to `website` 
 | urlValidatorSettings | URL validation settings including allowed protocols, host/TLD requirements, port requirements, fragments, query components, underscores, trailing dots, and length limits. Pass the complete `ValidatorSettings` object. | HTTP(S) protocols; host and TLD required; protocol not required; fragments and query components allowed |          |
 | jsonLDOptions        | Controls JSON-LD parse errors with `throwOnJSONParseError` and `logOnJSONParseError`.                                                     | `{ throwOnJSONParseError: false, logOnJSONParseError: false }`                        |          |
 | openGraphValidation  | Set `strict: true` to omit invalid supported Open Graph metadata literals.                                                                | `{ strict: false }`                                                                 |          |
+| readability          | Opt into dependency-free article fallbacks for title, description, author, language, and publisher metadata. | `false` |          |
 
 Note: `open-graph-scraper` uses [Undici's Fetch API](https://github.com/nodejs/undici#undicifetch) for requests. Most Undici `RequestInit` options accepted through `fetchOptions` should work.
 
