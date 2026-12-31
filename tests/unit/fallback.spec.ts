@@ -489,6 +489,68 @@ describe('fallback', function () {
   });
 
   describe('author', function () {
+    it('uses author and brand names from JSON-LD before other fallbacks', function () {
+      const authorResult = extractMetaTags(`
+        <script type="application/ld+json">{
+          "@graph": [{
+            "@type": "Article",
+            "author": {"@type": "Person", "name": "Ada Lovelace"}
+          }]
+        }</script>
+      `, {});
+      assert.strictEqual(authorResult.author, 'Ada Lovelace');
+
+      const brandResult = extractMetaTags(`
+        <script type="application/ld+json">{
+          "@type": "Organization",
+          "brand": {"name": "Example Press"}
+        }</script>
+      `, {});
+      assert.strictEqual(brandResult.author, 'Example Press');
+
+      const stringAuthorResult = extractMetaTags(`
+        <script type="application/ld+json">[
+          {"@type":"Person","name":"Nested Handle","author":{"@type":"Person","name":"@handle"}},
+          {"@type":"VideoObject","author":"Channel Name"}
+        ]</script>
+      `, {});
+      assert.strictEqual(stringAuthorResult.author, 'Channel Name');
+    });
+
+    it('promotes article and Twitter author metadata to author', function () {
+      const articleResult = extractMetaTags(
+        '<meta property="article:author" content="Ada Lovelace">',
+        {},
+      );
+      assert.strictEqual(articleResult.author, 'Ada Lovelace');
+
+      const twitterResult = extractMetaTags(
+        '<meta name="twitter:creator" content="@ada">',
+        {},
+      );
+      assert.strictEqual(twitterResult.author, '@ada');
+    });
+
+    it('supports rel author and strict author class fallbacks', function () {
+      const relResult = extractMetaTags(
+        '<a rel="author" href="/authors/ada"> Ada Lovelace </a>',
+        {},
+      );
+      assert.strictEqual(relResult.author, 'Ada Lovelace');
+
+      const classResult = extractMetaTags(
+        '<div class="author-card">Grace Hopper</div>',
+        {},
+      );
+      assert.strictEqual(classResult.author, 'Grace Hopper');
+
+      const rejectedResult = extractMetaTags(
+        '<div class="author-card">2024</div>',
+        {},
+      );
+      assert.strictEqual(rejectedResult.author, undefined);
+    });
+
     it('uses the first non-empty user-info text before nested author markup', function () {
       const result = extractMetaTags(`
         <div class="USER-INFO">  </div>

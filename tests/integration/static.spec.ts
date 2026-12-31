@@ -123,6 +123,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'favicon',
             'ogDate',
@@ -180,6 +181,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'ogDescription',
             'ogImage',
@@ -234,6 +236,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'jsonLD',
             'ogDate',
@@ -337,6 +340,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'iframe',
             'favicon',
             'jsonLD',
@@ -405,6 +409,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'ogType',
             'favicon',
             'fbAppId',
@@ -474,6 +479,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'favicon',
             'fbAppId',
@@ -602,6 +608,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'jsonLD',
             'ogDate',
@@ -838,6 +845,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'fbAppId',
             'ogDescription',
@@ -991,6 +999,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'ogDate',
             'fbAppId',
             'favicon',
@@ -1064,6 +1073,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'fbAppId',
             'jsonLD',
@@ -1495,6 +1505,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'jsonLD',
             'ogDate',
@@ -1586,6 +1597,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'fbAppId',
             'alAndroidAppName',
@@ -1674,6 +1686,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'favicon',
             'jsonLD',
@@ -1742,6 +1755,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'fbAppId',
             'jsonLD',
@@ -1937,6 +1951,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'iframe',
             'favicon',
@@ -2085,6 +2100,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'iframe',
             'favicon',
             'fbAppId',
@@ -2294,6 +2310,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'iframe',
             'favicon',
@@ -2876,6 +2893,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'favicon',
             'fbAppId',
             'jsonLD',
@@ -2918,6 +2936,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'ogType',
             'favicon',
             'ogDescription',
@@ -2969,6 +2988,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'favicon',
             'fbAppId',
@@ -3125,6 +3145,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'favicon',
             'fbAppId',
@@ -3250,6 +3271,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'ogType',
             'favicon',
             'ogDate',
@@ -3281,6 +3303,7 @@ describe('static', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'ogType',
             'favicon',

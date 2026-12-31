@@ -114,6 +114,7 @@ describe('twitter', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'ogType',
             'favicon',
             'fbAppId',
@@ -178,6 +179,7 @@ describe('twitter', function () {
         assert.deepStrictEqual(
           Object.keys((result)).sort(),
           [
+            'author',
             'feed',
             'favicon',
             'ogDescription',

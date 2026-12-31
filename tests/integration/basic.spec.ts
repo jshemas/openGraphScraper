@@ -194,6 +194,7 @@ describe('basic', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'author',
           'ogType',
           'jsonLD',
           'favicon',
@@ -319,6 +320,7 @@ describe('basic', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'author',
           'iframe',
           'favicon',
           'fbAppId',

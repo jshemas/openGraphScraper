@@ -713,6 +713,79 @@ const getPublisherFallback = (
 };
 
 /**
+ * Gets an author name from JSON-LD author or brand objects.
+ */
+const getJsonLdAuthor = (objects: unknown[]): string | undefined => {
+  const normalizeAuthor = (value: unknown): string | undefined => {
+    if (typeof value === 'string') {
+      const author = value.replace(/\s+/g, ' ').trim();
+      return author || undefined;
+    }
+    if (!value || typeof value !== 'object') return undefined;
+    const authorObject = value as Record<string, unknown>;
+    return normalizeAuthor(authorObject.name);
+  };
+
+  const visitDirectStrings = (value: unknown, key: 'author' | 'brand'): string | undefined => {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const author = visitDirectStrings(item, key);
+        if (author) return author;
+      }
+      return undefined;
+    }
+    if (!value || typeof value !== 'object') return undefined;
+
+    const object = value as Record<string, unknown>;
+    if (typeof object[key] === 'string') return normalizeAuthor(object[key]);
+    return undefined;
+  };
+
+  const visitAuthorObjects = (value: unknown, key: 'author' | 'brand'): string | undefined => {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const author = visitAuthorObjects(item, key);
+        if (author) return author;
+      }
+      return undefined;
+    }
+    if (!value || typeof value !== 'object') return undefined;
+
+    const object = value as Record<string, unknown>;
+    if (typeof object[key] === 'object' && !Array.isArray(object[key])) {
+      const author = normalizeAuthor(object[key]);
+      if (author) return author;
+    }
+    for (const nested of Object.values(object)) {
+      if (nested === object[key]) continue;
+      const author = visitAuthorObjects(nested, key);
+      if (author) return author;
+    }
+    return undefined;
+  };
+
+  for (const key of ['author', 'brand'] as const) {
+    for (const object of objects) {
+      if (!object || typeof object !== 'object') continue;
+      const root = object as Record<string, unknown>;
+      if (typeof root[key] === 'string') {
+        const author = normalizeAuthor(root[key]);
+        if (author) return author;
+      }
+    }
+    for (const object of objects) {
+      const author = visitDirectStrings(object, key);
+      if (author) return author;
+    }
+    for (const object of objects) {
+      const author = visitAuthorObjects(object, key);
+      if (author) return author;
+    }
+  }
+  return undefined;
+};
+
+/**
  * Gets the first non-empty headline from JSON-LD objects.
  */
 const getJsonLdHeadline = (objects: unknown[]): string | undefined => {
@@ -1333,13 +1406,20 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
 
   // author fallback
   if (!ogObject.author && shouldFallback('author')) {
+    const jsonLdAuthor = getJsonLdAuthor(jsonLdObjects);
+    if (jsonLdAuthor) ogObject.author = jsonLdAuthor;
+  }
+
+  if (!ogObject.author && shouldFallback('author')) {
     const citationAuthor = ogObject.citationAuthor?.[0]
+      ?? ogObject.articleAuthor?.[0]
       ?? ogObject.dctermsCreator?.[0]
       ?? ogObject.dcCreator
       ?? ogObject.dctermsContributor?.[0]
       ?? ogObject.dcContributor
       ?? getMetaContent($, [
         'citation_author',
+        'article:author',
         'dcterms.creator',
         'dc.creator',
         'dcterms.contributor',
@@ -1349,12 +1429,30 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   if (!ogObject.author && shouldFallback('author')) {
-    for (const selector of ['[class*="user-info" i]', '[itemprop="author"] [itemprop="name"]']) {
+    for (const [selector, strictSelector] of [
+      ['[class*="user-info" i]', false],
+      ['[rel="author"]', false],
+      ['[itemprop*="author" i] [itemprop="name"]', false],
+      ['[itemprop*="author" i]', false],
+      ['a[class*="author" i]', true],
+      ['[class*="author" i] a', true],
+      ['a[href*="/author/" i]', true],
+      ['[class*="screenname" i]', false],
+      ['[class*="author" i]', true],
+      ['[class*="byline" i]', true],
+    ] as const) {
       $(selector).each((index, element) => {
         const content = $(element).attr('content')?.trim();
         const text = $(element).text().trim();
-        if (content) ogObject.author = content;
-        else if (text) ogObject.author = text;
+        const candidate = (content && content.length > 0 ? content : text).replace(/\s+/g, ' ').trim();
+
+        if (strictSelector
+          && (!/^\S+\s+\S+/.test(candidate)
+            || /^\d{1,4}(?:[-/]\d{1,2}){0,2}(?:$|\s)/.test(candidate))) {
+          return undefined;
+        }
+
+        if (candidate) ogObject.author = candidate;
         if (ogObject.author) {
           ogObject.author = ogObject.author.replace(/\s+/g, ' ');
           return false;
@@ -1363,6 +1461,11 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       });
       if (ogObject.author) break;
     }
+  }
+
+  if (!ogObject.author && shouldFallback('author') && ogObject.twitterCreator) {
+    const twitterCreator = ogObject.twitterCreator.replace(/\s+/g, ' ').trim();
+    if (twitterCreator) ogObject.author = twitterCreator;
   }
 
   if (shouldFallback('description')) {

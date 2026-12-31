@@ -64,6 +64,7 @@ describe('image', function () {
       assert.deepStrictEqual(
         Object.keys((result)).sort(),
         [
+          'author',
           'favicon',
           'jsonLD',
           'fbAppId',
