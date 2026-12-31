@@ -101,6 +101,7 @@ describe('encoding', function () {
               'ogImage',
               'ogLocale',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),
@@ -123,7 +124,7 @@ describe('encoding', function () {
           assert.deepStrictEqual((result.alIphoneUrl), 'aliexpress://product/detail?productId=32993251330&fbsrc=fbapplink_www_detail_ios&sk=&aff_platform=&aff_trace_key=&af=&cv=&cn=&dp=');
           assert.deepStrictEqual((result.alIphoneAppStoreId), '436672029');
           assert.deepStrictEqual((result.alIphoneAppName), 'AliExpress');
-          assert.deepStrictEqual((result.ogUrl), '//he.aliexpress.com/item/32993251330.html?src=ibdm_d03p0558e02r02&sk=&aff_platform=&aff_trace_key=&af=&cv=&cn=&dp=');
+          assert.deepStrictEqual((result.ogUrl), 'https://he.aliexpress.com/item/32993251330.html?src=ibdm_d03p0558e02r02&sk=&aff_platform=&aff_trace_key=&af=&cv=&cn=&dp=');
           assert.deepStrictEqual((result.ogTitle), "€97.39 40% OFF|מקורי Apple iPhone SE סמארטפון נייד טלפון A9 Dual Core 2GB RAM 16/64GB ROM 4.0 ''12MP טביעות אצבע 4G LTE Smartphone|טלפונים ניידים|   - AliExpress");
           assert.deepStrictEqual((result.ogType), 'product');
           assert.deepStrictEqual((result.ogDescription), 'Smarter Shopping, Better Living!  Aliexpress.com');
@@ -213,6 +214,7 @@ describe('encoding', function () {
               'charset',
               'ogImage',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),
@@ -402,6 +404,7 @@ describe('encoding', function () {
               'ogDescription',
               'ogLocale',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),
@@ -432,6 +435,7 @@ describe('encoding', function () {
               'charset',
               'ogImage',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),
@@ -574,6 +578,7 @@ describe('encoding', function () {
               'ogDescription',
               'ogImage',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),
@@ -633,6 +638,7 @@ describe('encoding', function () {
               'ogDescription',
               'ogImage',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),
@@ -662,6 +668,7 @@ describe('encoding', function () {
               'ogImage',
               'ogVideo',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),
@@ -688,6 +695,7 @@ describe('encoding', function () {
               'ogType',
               'charset',
               'ogTitle',
+              'ogUrl',
               'requestUrl',
               'success',
             ].sort(),

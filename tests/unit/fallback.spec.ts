@@ -741,6 +741,33 @@ describe('fallback', function () {
       );;
     });
 
+    it('uses twitter:url before canonical and resolves relative URLs', function () {
+      const $ = load(`
+        <html><head>
+          <meta name="twitter:url" content="/twitter">
+          <link rel="canonical" href="/canonical">
+        </head></html>
+      `);
+      const ogObject = fallback({ twitterUrl: '/twitter' }, { url: 'https://example.com/articles/1' }, $, '');
+      assert.strictEqual(ogObject.ogUrl, 'https://example.com/twitter');
+    });
+
+    it('supports rel token lists and x-default case-insensitively', function () {
+      const $ = load(`
+        <html><head>
+          <link rel="alternate stylesheet" hreflang="X-DEFAULT" href="../default">
+        </head></html>
+      `);
+      const ogObject = fallback({}, { url: 'https://example.com/news/1' }, $, '');
+      assert.strictEqual(ogObject.ogUrl, 'https://example.com/default');
+    });
+
+    it('falls back to the requested URL', function () {
+      const $ = load('<html><body></body></html>');
+      const ogObject = fallback({}, { url: 'https://example.com/articles/1' }, $, '');
+      assert.strictEqual(ogObject.ogUrl, 'https://example.com/articles/1');
+    });
+
     it('when there is no ogUrl', function () {
       const $ = load('<html><body></body></html>');
       const ogObject = fallback({}, {}, $, '');

@@ -72,6 +72,8 @@ const enumValues: Record<string, readonly string[]> = {
 };
 
 const urlProperties = new Set([
+  'og:url',
+  'twitter:url',
   'og:image', 'og:image:url', 'og:image:secure_url',
   'og:video', 'og:video:url', 'og:video:secure_url',
   'og:audio', 'og:audio:url', 'og:audio:secure_url',

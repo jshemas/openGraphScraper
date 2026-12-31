@@ -181,6 +181,21 @@ describe('Open Graph literal validation', function () {
     }
   });
 
+  it('validates og:url and twitter:url in strict mode', async function () {
+    const html = `
+      <meta property="og:url" content="https://example.com/valid-og">
+      <meta name="twitter:url" content="javascript:alert(1)">
+      <meta name="twitter:url" content="https://example.com/valid-twitter">
+    `;
+    const strict = await ogs({
+      html,
+      onlyGetOpenGraphInfo: true,
+      openGraphValidation: { strict: true },
+    });
+    assert.equal(strict.result.ogUrl, 'https://example.com/valid-og');
+    assert.equal(strict.result.twitterUrl, 'https://example.com/valid-twitter');
+  });
+
   it('validates Unicode strings and bounded enums', function () {
     for (const value of ['', '你好 🌍', 'café\nnext']) assert.equal(isString(value), true, value);
     for (const value of ['\ud800', '\udc00', '\u001b']) assert.equal(isString(value), false);

@@ -189,6 +189,46 @@ const normalizeMediaUrl = (value: string | undefined, pageUrl: string | undefine
 };
 
 /**
+ * Resolves and validates a page URL.
+ *
+ * @param value - Absolute or relative URL.
+ * @param pageUrl - Optional URL of the page containing the value.
+ * @returns An absolute HTTP(S) URL, or undefined when it cannot be used safely.
+ */
+const normalizePageUrl = (value: string | undefined, pageUrl: string | undefined): string | undefined => {
+  if (!value) return undefined;
+  if (!pageUrl) return /^https?:\/\//i.test(value) ? value : value;
+  try {
+    const resolved = new URL(value, pageUrl).toString();
+    return /^https?:\/\//i.test(resolved) ? resolved : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Finds a link element by rel token and optional hreflang.
+ *
+ * @param $ - Loaded Cheerio document.
+ * @param rel - Required rel token.
+ * @param hreflang - Optional hreflang value.
+ * @returns The link href, when present.
+ */
+const getLinkHref = ($: CheerioAPI, rel: string, hreflang?: string): string | undefined => {
+  let result: string | undefined;
+  $('link[rel]').each((index, link) => {
+    if (result) return;
+    const relValues = ($(link).attr('rel') ?? '').toLowerCase().split(/\s+/);
+    if (!relValues.includes(rel.toLowerCase())) return;
+    if (hreflang) {
+      if (($(link).attr('hreflang') ?? '').toLowerCase() !== hreflang.toLowerCase()) return;
+    }
+    result = $(link).attr('href')?.trim();
+  });
+  return result;
+};
+
+/**
  * Converts a valid positive HTML dimension to a number.
  *
  * @param value - Dimension attribute value.
@@ -528,12 +568,22 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // url fallback
+  if (ogObject.ogUrl) {
+    const normalizedUrl = normalizePageUrl(ogObject.ogUrl, options.url);
+    if (normalizedUrl) ogObject.ogUrl = normalizedUrl;
+    else Reflect.deleteProperty(ogObject, 'ogUrl');
+  }
+  if (ogObject.twitterUrl) {
+    const normalizedUrl = normalizePageUrl(ogObject.twitterUrl, options.url);
+    if (normalizedUrl) ogObject.twitterUrl = normalizedUrl;
+    else Reflect.deleteProperty(ogObject, 'twitterUrl');
+  }
   if (!ogObject.ogUrl && shouldFallback('url')) {
-    if (doesElementExist('link[rel="canonical"]', 'href', $)) {
-      ogObject.ogUrl = $('link[rel="canonical"]').attr('href');
-    } else if (doesElementExist('link[rel="alternate"][hreflang="x-default"]', 'href', $)) {
-      ogObject.ogUrl = $('link[rel="alternate"][hreflang="x-default"]').attr('href');
-    }
+    const fallbackUrl = normalizePageUrl(ogObject.twitterUrl, options.url)
+      ?? normalizePageUrl(getLinkHref($, 'canonical'), options.url)
+      ?? normalizePageUrl(getLinkHref($, 'alternate', 'x-default'), options.url)
+      ?? normalizePageUrl(options.url, options.url);
+    if (fallbackUrl) ogObject.ogUrl = fallbackUrl;
   }
 
   // X-specific date fallback

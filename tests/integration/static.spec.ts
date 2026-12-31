@@ -204,7 +204,7 @@ describe('static', function () {
         assert.deepStrictEqual((result.favicon), 'http://www.bestbuy.com/favicon.ico');
         assert.deepStrictEqual((result.ogTitle), 'Apple - iPhone 6s 64GB - Space Gray (Verizon)');
         assert.deepStrictEqual((result.ogType), 'product');
-        assert.deepStrictEqual((result.ogUrl), '/site/apple-iphone-6s-64gb-space-gray-verizon/4447801.p?skuId=4447801');
+        assert.deepStrictEqual((result.ogUrl), 'https://jshemas.github.io/site/apple-iphone-6s-64gb-space-gray-verizon/4447801.p?skuId=4447801');
         assert.deepStrictEqual((result.ogSiteName), 'Best Buy');
         assert.deepStrictEqual((result.ogDescription), '4.7-inch (diagonal) Retina HD display with 1334-by-750 resolution; 3D Touch; A9 chip with M9 motion coprocessor');
         assert.deepStrictEqual((result.twitterCard), 'summary_large_image');
@@ -270,6 +270,7 @@ describe('static', function () {
             'favicon',
             'ogTitle',
             'ogLocale',
+            'ogUrl',
             'requestUrl',
             'success',
             'charset',
@@ -3233,6 +3234,7 @@ describe('static', function () {
             'ogImage',
             'ogTitle',
             'ogLocale',
+            'ogUrl',
             'requestUrl',
             'success',
             'charset',
@@ -3260,6 +3262,7 @@ describe('static', function () {
             'ogType',
             'favicon',
             'ogTitle',
+            'ogUrl',
             'requestUrl',
             'success',
             'charset',

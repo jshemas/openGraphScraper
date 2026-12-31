@@ -27,6 +27,7 @@ describe('fetch', function () {
             'ogType',
             'ogTitle',
             'ogDescription',
+            'ogUrl',
             'requestUrl',
             'charset',
             'success',

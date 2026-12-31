@@ -49,7 +49,15 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
     metaFields.forEach((item) => {
       if (property.toLowerCase() === item.property.toLowerCase()) {
         const normalizedProperty = property.toLowerCase();
-        if (options.openGraphValidation?.strict && !isValidOpenGraphProperty(normalizedProperty, content)) {
+        let validationValue = content;
+        if (normalizedProperty === 'og:url' || normalizedProperty === 'twitter:url') {
+          try {
+            if (options.url) validationValue = new URL(content, options.url).toString();
+          } catch {
+            validationValue = content;
+          }
+        }
+        if (options.openGraphValidation?.strict && !isValidOpenGraphProperty(normalizedProperty, validationValue)) {
           if (normalizedProperty === 'og:image' || normalizedProperty === 'og:image:url') {
             mediaRoots.image.invalid = true;
             mediaRoots.image.lastProperty = undefined;
@@ -224,6 +232,27 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
 
   // formats the multiple media values
   ogObject = mediaSetup(ogObject);
+
+  const normalizePageUrl = (value: string | undefined): string | undefined => {
+    if (!value) return undefined;
+    try {
+      const resolved = new URL(value, options.url).toString();
+      return /^https?:\/\//i.test(resolved) ? resolved : undefined;
+    } catch {
+      return /^https?:\/\//i.test(value) ? value : options.url ? undefined : value;
+    }
+  };
+
+  if (ogObject.ogUrl) {
+    const normalizedUrl = normalizePageUrl(ogObject.ogUrl);
+    if (normalizedUrl) ogObject.ogUrl = normalizedUrl;
+    else Reflect.deleteProperty(ogObject, 'ogUrl');
+  }
+  if (ogObject.twitterUrl) {
+    const normalizedUrl = normalizePageUrl(ogObject.twitterUrl);
+    if (normalizedUrl) ogObject.twitterUrl = normalizedUrl;
+    else Reflect.deleteProperty(ogObject, 'twitterUrl');
+  }
 
   // if onlyGetOpenGraphInfo isn't set, run the open graph fallbacks
   if (!options.onlyGetOpenGraphInfo || Array.isArray(options.onlyGetOpenGraphInfo)) {
