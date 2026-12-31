@@ -69,6 +69,119 @@ const getAuthorName = (title: string | undefined): string | undefined => {
 };
 
 /**
+ * Determines whether a URL belongs to TikTok.
+ */
+const isTikTokUrl = (url: string | undefined): boolean => {
+  if (!url) return false;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    return hostname === 'tiktok.com' || hostname.endsWith('.tiktok.com');
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Extracts a TikTok username from a profile or video URL.
+ */
+const getTikTokUsername = (url: string | undefined): string | undefined => {
+  if (!url) return undefined;
+  try {
+    const match = /^\/@([^/]+)/.exec(new URL(url).pathname);
+    return match?.[1];
+  } catch {
+    return undefined;
+  }
+};
+
+interface TikTokUser {
+  nickname?: unknown;
+  uniqueId?: unknown;
+  avatarLarger?: unknown;
+  createTime?: unknown;
+}
+
+interface TikTokVideo {
+  desc?: unknown;
+  createTime?: unknown;
+  author?: TikTokUser;
+  video?: {
+    originCover?: unknown;
+    cover?: unknown;
+  };
+}
+
+/**
+ * Gets TikTok's universal rehydration state.
+ */
+const getTikTokScope = ($: CheerioAPI): Record<string, unknown> | undefined => {
+  const content = $('script[id="__UNIVERSAL_DATA_FOR_REHYDRATION__"]').text();
+  if (!content) return undefined;
+  try {
+    const parsed = JSON.parse(content) as Record<string, unknown>;
+    return parsed.__DEFAULT_SCOPE__ as Record<string, unknown> | undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const getTikTokVideo = ($: CheerioAPI): TikTokVideo | undefined => {
+  const scope = getTikTokScope($);
+  const videoDetail = scope?.['webapp.video-detail'] as Record<string, unknown> | undefined;
+  const itemInfo = videoDetail?.itemInfo as Record<string, unknown> | undefined;
+  return itemInfo?.itemStruct as TikTokVideo | undefined;
+};
+
+const getTikTokUser = ($: CheerioAPI): TikTokUser | undefined => {
+  const scope = getTikTokScope($);
+  const userDetail = scope?.['webapp.user-detail'] as Record<string, unknown> | undefined;
+  const userInfo = userDetail?.userInfo as Record<string, unknown> | undefined;
+  return userInfo?.user as TikTokUser | undefined;
+};
+
+const getTikTokAuthorDetails = (url: string | undefined, $: CheerioAPI, title: string | undefined) => {
+  const video = getTikTokVideo($);
+  const user = video?.author ?? getTikTokUser($);
+  const authorName = typeof user?.nickname === 'string' && user.nickname.trim()
+    ? user.nickname.trim()
+    : getTextTitle(title)
+      ?.split(' on TikTok')[0]
+      ?.split(' (@')[0]
+      ?.split(' | TikTok')[0]
+      ?.trim();
+  const username = typeof user?.uniqueId === 'string' && user.uniqueId
+    ? user.uniqueId
+    : getTikTokUsername(url);
+  return { authorName, username };
+};
+
+const getTikTokTimestampFromId = (url: string | undefined): string | undefined => {
+  if (!url) return undefined;
+  try {
+    const match = /\/video\/(\d+)/.exec(new URL(url).pathname);
+    if (!match) return undefined;
+    const timestamp = Number(BigInt(match[1]) >> 32n);
+    if (!Number.isSafeInteger(timestamp) || timestamp < 0) return undefined;
+    const milliseconds = timestamp * 1000;
+    const date = new Date(milliseconds);
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+  } catch {
+    return undefined;
+  }
+};
+
+const getTikTokCreateTime = ($: CheerioAPI): string | undefined => {
+  const video = getTikTokVideo($);
+  const user = getTikTokUser($);
+  const createTime = video?.createTime ?? user?.createTime;
+  if (typeof createTime !== 'string' && typeof createTime !== 'number') return undefined;
+  const timestamp = Number(createTime);
+  if (!Number.isFinite(timestamp) || timestamp < 0) return undefined;
+  const date = new Date(timestamp * 1000);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+};
+
+/**
  * Parses JSON-LD script contents into an array of objects.
  *
  * @param $ - Loaded Cheerio document.
@@ -332,6 +445,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     return !options.onlyGetOpenGraphInfo.includes(key);
   };
   const isX = isXUrl(options.url);
+  const isTikTok = isTikTokUrl(options.url);
   const jsonLdObjects = getJsonLdObjects($);
 
   const ogTitle = getTextTitle(ogObject.ogTitle);
@@ -345,6 +459,9 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   if (ogObject.ogType === undefined && options.onlyGetOpenGraphInfo !== true
     && !$('meta').toArray().some((meta) => (meta.attribs.property || meta.attribs.name || '').toLowerCase() === 'og:type')) {
     ogObject.ogType = 'website';
+  }
+  if (isTikTok && !ogObject.ogSiteName) {
+    ogObject.ogSiteName = 'TikTok';
   }
 
   // title fallback
@@ -383,6 +500,21 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
+  // TikTok-specific fallback for author and title
+  if (isTikTok) {
+    const { authorName, username } = getTikTokAuthorDetails(options.url, $, ogObject.ogTitle);
+    if (!ogObject.author && shouldFallback('author') && authorName) {
+      ogObject.author = authorName;
+    }
+    if (shouldFallback('title')) {
+      if (authorName && username) {
+        ogObject.ogTitle = `${authorName} (@${username}) on TikTok`;
+      } else if (!ogObject.ogTitle && authorName) {
+        ogObject.ogTitle = authorName;
+      }
+    }
+  }
+
   // author fallback
   if (!ogObject.author && shouldFallback('author')) {
     for (const selector of ['[class*="user-info" i]', '[itemprop="author"] [itemprop="name"]']) {
@@ -398,6 +530,14 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
         return undefined;
       });
       if (ogObject.author) break;
+    }
+  }
+
+  // Description fallback for TikTok videos
+  if (isTikTok && !ogObject.ogDescription && shouldFallback('description')) {
+    const video = getTikTokVideo($);
+    if (typeof video?.desc === 'string' && video.desc.trim()) {
+      ogObject.ogDescription = video.desc.trim();
     }
   }
 
@@ -431,7 +571,34 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
 
   // Get all of images if there is no og:image info
-  if (isX && shouldFallback('image')) {
+  if (isTikTok && shouldFallback('image')) {
+    const video = getTikTokVideo($);
+    const user = getTikTokUser($);
+    const candidates = [
+      typeof video?.video?.originCover === 'string' ? video.video.originCover : undefined,
+      typeof video?.video?.cover === 'string' ? video.video.cover : undefined,
+      typeof user?.avatarLarger === 'string' ? user.avatarLarger : undefined,
+    ];
+    const imageUrl = candidates
+      .map((candidate) => normalizeMediaUrl(candidate, options.url))
+      .find((candidate) => candidate && /^https?:\/\//i.test(candidate));
+    if (!ogObject.ogImage && imageUrl) {
+      const type = findImageTypeFromUrl(imageUrl);
+      ogObject.ogImage = [{ url: imageUrl, ...(isImageTypeValid(type) ? { type } : {}) }];
+    } else if (!ogObject.ogImage) {
+      ogObject.ogImage = [];
+      $('video[poster]').each((index, videoElement) => {
+        const poster = normalizeMediaUrl($(videoElement).attr('poster'), options.url);
+        if (!poster) return;
+        const type = findImageTypeFromUrl(poster);
+        ogObject.ogImage?.push({
+          url: poster,
+          ...(isImageTypeValid(type) ? { type } : {}),
+        });
+      });
+      if (ogObject.ogImage.length === 0) delete ogObject.ogImage;
+    }
+  } else if (isX && shouldFallback('image')) {
     const jsonLdImage = getJsonLdValue(jsonLdObjects, 'contentUrl');
     const imageUrl = jsonLdImage
       ?? $('video').attr('poster')
@@ -636,6 +803,11 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
       ?? normalizePageUrl(getLinkHref($, 'alternate', 'x-default'), options.url)
       ?? normalizePageUrl(options.url, options.url);
     if (fallbackUrl) ogObject.ogUrl = fallbackUrl;
+  }
+
+  // TikTok-specific date fallback
+  if (isTikTok && !ogObject.ogDate && shouldFallback('date')) {
+    ogObject.ogDate = getTikTokTimestampFromId(options.url) ?? getTikTokCreateTime($);
   }
 
   // X-specific date fallback

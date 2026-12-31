@@ -1064,6 +1064,110 @@ describe('fallback', function () {
     });
   });
 
+  describe('TikTok fallbacks', function () {
+    it('extracts video author, title, description, image, site name, and date', function () {
+      const $ = load(`
+        <script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">
+          ${JSON.stringify({
+            __DEFAULT_SCOPE__: {
+              'webapp.video-detail': {
+                itemInfo: {
+                  itemStruct: {
+                    desc: 'A TikTok description',
+                    createTime: '1704164645',
+                    author: {
+                      nickname: 'Ada Lovelace',
+                      uniqueId: 'ada',
+                    },
+                    video: {
+                      originCover: 'https://p16.tiktokcdn.com/origin.jpg',
+                      cover: 'https://p16.tiktokcdn.com/cover.jpg',
+                    },
+                  },
+                },
+              },
+            },
+          })}
+        </script>
+      `);
+      const result = fallback({}, { url: 'https://www.tiktok.com/@ada' }, $, '');
+
+      assert.strictEqual(result.author, 'Ada Lovelace');
+      assert.strictEqual(result.ogTitle, 'Ada Lovelace (@ada) on TikTok');
+      assert.strictEqual(result.ogDescription, 'A TikTok description');
+      assert.strictEqual(result.ogSiteName, 'TikTok');
+      assert.deepStrictEqual(result.ogImage, [{
+        url: 'https://p16.tiktokcdn.com/origin.jpg',
+        type: 'jpg',
+      }]);
+      assert.strictEqual(result.ogDate, '2024-01-02T03:04:05.000Z');
+    });
+
+    it('falls back to profile data and URL-derived TikTok dates', function () {
+      const $ = load(`
+        <script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">
+          ${JSON.stringify({
+            __DEFAULT_SCOPE__: {
+              'webapp.user-detail': {
+                userInfo: {
+                  user: {
+                    nickname: 'Ada Lovelace',
+                    uniqueId: 'ada',
+                    avatarLarger: 'https://p16.tiktokcdn.com/avatar.png',
+                    createTime: '1704164645',
+                  },
+                },
+              },
+            },
+          })}
+        </script>
+      `);
+      const videoId = '7100000000000000000';
+      const url = `https://www.tiktok.com/@ada/video/${videoId}`;
+      const result = fallback({}, { url }, $, '');
+      const expectedDate = new Date(Number(BigInt(videoId) >> 32n) * 1000).toISOString();
+
+      assert.strictEqual(result.author, 'Ada Lovelace');
+      assert.strictEqual(result.ogTitle, 'Ada Lovelace (@ada) on TikTok');
+      assert.deepStrictEqual(result.ogImage, [{
+        url: 'https://p16.tiktokcdn.com/avatar.png',
+        type: 'png',
+      }]);
+      assert.strictEqual(result.ogDate, expectedDate);
+    });
+
+    it('honors selective fallback options for TikTok metadata', function () {
+      const $ = load(`
+        <script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">
+          ${JSON.stringify({
+            __DEFAULT_SCOPE__: {
+              'webapp.video-detail': {
+                itemInfo: {
+                  itemStruct: {
+                    desc: 'Description',
+                    createTime: '1704164645',
+                    author: { nickname: 'Ada', uniqueId: 'ada' },
+                    video: { originCover: 'https://p16.tiktokcdn.com/origin.jpg' },
+                  },
+                },
+              },
+            },
+          })}
+        </script>
+      `);
+      const result = fallback({}, {
+        url: 'https://www.tiktok.com/@ada/video/7100000000000000000',
+        onlyGetOpenGraphInfo: ['title', 'author', 'description', 'image', 'date'],
+      }, $, '');
+
+      assert.strictEqual(result.ogTitle, undefined);
+      assert.strictEqual(result.author, undefined);
+      assert.strictEqual(result.ogDescription, undefined);
+      assert.strictEqual(result.ogImage, undefined);
+      assert.strictEqual(result.ogDate, undefined);
+    });
+  });
+
   describe('X/Twitter fallbacks', function () {
     it('derives profile titles and authors from X URLs', function () {
       const $ = load('<html><body></body></html>');
