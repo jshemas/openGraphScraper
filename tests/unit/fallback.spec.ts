@@ -304,6 +304,49 @@ describe('fallback', function () {
     });
   });
 
+  describe('Reddit', function () {
+    it('recognizes Reddit domains and short links', function () {
+      const $ = load('<title>Reddit post</title>');
+
+      assert.strictEqual(
+        fallback({}, { url: 'https://www.reddit.com/r/news/comments/example' }, $, '').ogSiteName,
+        'Reddit',
+      );
+      assert.strictEqual(
+        fallback({}, { url: 'https://redd.it/example' }, $, '').ogSiteName,
+        'Reddit',
+      );
+    });
+
+    it('does not match lookalike domains or override explicit metadata', function () {
+      const $ = load('<meta property="og:site_name" content="Custom Reddit">');
+
+      assert.strictEqual(
+        fallback({}, { url: 'https://reddit.com.example.com/r/news' }, $, '').ogSiteName,
+        undefined,
+      );
+      assert.strictEqual(
+        fallback(
+          { ogSiteName: 'Custom Reddit' },
+          { url: 'https://reddit.com/r/news/example' },
+          $,
+          '',
+        ).ogSiteName,
+        'Custom Reddit',
+      );
+    });
+
+    it('does not apply the fallback when Open Graph fallbacks are disabled', function () {
+      const $ = load('<title>Reddit post</title>');
+      const result = fallback({}, {
+        url: 'https://reddit.com/r/news/example',
+        onlyGetOpenGraphInfo: true,
+      }, $, '');
+
+      assert.strictEqual(result.ogSiteName, undefined);
+    });
+  });
+
   describe('Spotify', function () {
     it('sets the publisher and derives author, description, and date fallbacks', function () {
       const $ = load(`

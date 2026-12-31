@@ -27,6 +27,7 @@ const X_DOMAINS = new Set(['twitter.com', 'x.com']);
 const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/;
 const SPOTIFY_DOMAINS = new Set(['spotify.com', 'spotify.link']);
 const SOUNDCLOUD_DOMAINS = new Set(['soundcloud.com']);
+const REDDIT_DOMAINS = new Set(['reddit.com', 'redd.it']);
 
 /**
  * Determines whether a URL belongs to Spotify or Spotify's short-link service.
@@ -49,6 +50,19 @@ const isSoundCloudUrl = (url: string | undefined): boolean => {
   try {
     const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
     return [...SOUNDCLOUD_DOMAINS].some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Determines whether a URL belongs to Reddit or Reddit's short-link service.
+ */
+const isRedditUrl = (url: string | undefined): boolean => {
+  if (!url) return false;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase();
+    return [...REDDIT_DOMAINS].some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
   } catch {
     return false;
   }
@@ -538,6 +552,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   const isTikTok = isTikTokUrl(options.url);
   const isSpotify = isSpotifyUrl(options.url);
   const isSoundCloud = isSoundCloudUrl(options.url);
+  const isReddit = isRedditUrl(options.url);
   const jsonLdObjects = getJsonLdObjects($);
 
   const ogTitle = getTextTitle(ogObject.ogTitle);
@@ -560,6 +575,9 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
   if (isSoundCloud && !ogObject.ogSiteName) {
     ogObject.ogSiteName = 'SoundCloud';
+  }
+  if (isReddit && !ogObject.ogSiteName && options.onlyGetOpenGraphInfo !== true) {
+    ogObject.ogSiteName = 'Reddit';
   }
 
   // title fallback
