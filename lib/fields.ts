@@ -480,6 +480,11 @@ const fields: Fields = [
   },
   {
     multiple: false,
+    property: 'music:musician_description',
+    fieldName: 'musicMusicianDescription',
+  },
+  {
+    multiple: false,
     property: 'music:release_date',
     fieldName: 'musicReleaseDate',
   },

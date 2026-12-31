@@ -268,6 +268,14 @@ describe('extract meta tags', function () {
     assert.deepStrictEqual(result.musicMusician, ['Page artist 1', 'Page artist 2']);
   });
 
+  it('extracts Spotify musician descriptions', function () {
+    const result = extractMetaTags(
+      '<meta name="music:musician_description" content="Kanye West">',
+      { onlyGetOpenGraphInfo: true },
+    );
+    assert.strictEqual(result.musicMusicianDescription, 'Kanye West');
+  });
+
   it('associates disc and track values with each song root', function () {
     const result = extractMetaTags(`
       <meta property="music:song" content="first">

@@ -25,6 +25,20 @@ const doesElementExist = (selector:string, attribute:string, $: CheerioAPI) => (
 
 const X_DOMAINS = new Set(['twitter.com', 'x.com']);
 const USERNAME_REGEX = /^[A-Za-z0-9_]{1,15}$/;
+const SPOTIFY_DOMAINS = new Set(['spotify.com', 'spotify.link']);
+
+/**
+ * Determines whether a URL belongs to Spotify or Spotify's short-link service.
+ */
+const isSpotifyUrl = (url: string | undefined): boolean => {
+  if (!url) return false;
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    return [...SPOTIFY_DOMAINS].some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
+};
 
 /**
  * Determines whether a URL belongs to Twitter or X.
@@ -279,6 +293,68 @@ const getJsonLdValue = (objects: unknown[], key: 'description' | 'contentUrl'): 
 };
 
 /**
+ * Gets Spotify metadata from JSON-LD MusicRecording and CreativeWork objects.
+ */
+const getSpotifyJsonLdValue = (
+  objects: unknown[],
+  key: 'author' | 'date' | 'description',
+): string | undefined => {
+  const visit = (value: unknown): string | undefined => {
+    if (!value || typeof value !== 'object') return undefined;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const result = visit(item);
+        if (result) return result;
+      }
+      return undefined;
+    }
+
+    const object = value as Record<string, unknown>;
+    if (key === 'date' && typeof object.datePublished === 'string') {
+      return object.datePublished;
+    }
+    if (key === 'description' && typeof object.description === 'string') {
+      const description = object.description;
+      const separator = 'on Spotify. ';
+      if (description.includes(separator)) return description.split(separator)[1]?.trim();
+      if (/^Listen on Spotify:\s*/i.test(description)) {
+        return description.replace(/^Listen on Spotify:\s*/i, '').trim();
+      }
+      return description.trim();
+    }
+    if (key === 'author') {
+      const types = Array.isArray(object['@type']) ? object['@type'] : [object['@type']];
+      if (types.includes('MusicGroup') && typeof object.name === 'string' && object.name.trim()) {
+        return object.name.trim();
+      }
+      for (const artistKey of ['byArtist', 'artist', 'creator']) {
+        const artist = object[artistKey];
+        const artists = Array.isArray(artist) ? artist : [artist];
+        for (const item of artists) {
+          if (typeof item === 'string' && item.trim()) return item.trim();
+          if (item && typeof item === 'object') {
+            const name = (item as Record<string, unknown>).name;
+            if (typeof name === 'string' && name.trim()) return name.trim();
+          }
+        }
+      }
+    }
+
+    for (const nested of Object.values(object)) {
+      const result = visit(nested);
+      if (result) return result;
+    }
+    return undefined;
+  };
+
+  for (const object of objects) {
+    const result = visit(object);
+    if (result) return result;
+  }
+  return undefined;
+};
+
+/**
  * Finds video content URLs and embed URLs in nested JSON-LD data.
  *
  * @param objects - Parsed JSON-LD objects.
@@ -446,6 +522,7 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   };
   const isX = isXUrl(options.url);
   const isTikTok = isTikTokUrl(options.url);
+  const isSpotify = isSpotifyUrl(options.url);
   const jsonLdObjects = getJsonLdObjects($);
 
   const ogTitle = getTextTitle(ogObject.ogTitle);
@@ -462,6 +539,9 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
   }
   if (isTikTok && !ogObject.ogSiteName) {
     ogObject.ogSiteName = 'TikTok';
+  }
+  if (isSpotify && !ogObject.ogSiteName) {
+    ogObject.ogSiteName = 'Spotify';
   }
 
   // title fallback
@@ -515,6 +595,13 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
+  // Spotify-specific author fallback
+  if (isSpotify && !ogObject.author && shouldFallback('author')) {
+    const author = ogObject.musicMusicianDescription
+      ?? getSpotifyJsonLdValue(jsonLdObjects, 'author');
+    if (author) ogObject.author = author;
+  }
+
   // author fallback
   if (!ogObject.author && shouldFallback('author')) {
     for (const selector of ['[class*="user-info" i]', '[itemprop="author"] [itemprop="name"]']) {
@@ -556,6 +643,20 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
         }
         if (description) ogObject.ogDescription = description;
       }
+    }
+  }
+
+  // Spotify-specific description fallback
+  if (isSpotify && shouldFallback('description') && !ogObject.ogDescription) {
+    const description = getSpotifyJsonLdValue(jsonLdObjects, 'description');
+    if (description) ogObject.ogDescription = description;
+  }
+  if (isSpotify && shouldFallback('description') && ogObject.ogDescription) {
+    const prefix = 'on Spotify. ';
+    if (ogObject.ogDescription.includes(prefix)) {
+      ogObject.ogDescription = ogObject.ogDescription.split(prefix)[1]?.trim();
+    } else if (/^Listen on Spotify:\s*/i.test(ogObject.ogDescription)) {
+      ogObject.ogDescription = ogObject.ogDescription.replace(/^Listen on Spotify:\s*/i, '').trim();
     }
   }
 
@@ -831,8 +932,15 @@ export function fallback(ogObject: OgObjectInternal, options: OpenGraphScraperOp
     }
   }
 
+  // Spotify-specific date fallback
+  if (isSpotify && !ogObject.ogDate && shouldFallback('date')) {
+    const date = ogObject.musicReleaseDate
+      ?? getSpotifyJsonLdValue(jsonLdObjects, 'date');
+    if (date) ogObject.ogDate = date;
+  }
+
   // generic date fallback for non-X pages or when X-specific fallback fails
-  if (!ogObject.ogDate && shouldFallback('date')) {
+  if (!ogObject.ogDate && !isSpotify && shouldFallback('date')) {
     if (doesElementExist('head > meta[name="date"]', 'content', $)) {
       ogObject.ogDate = $('head > meta[name="date"]').attr('content');
     } else if (doesElementExist('[itemprop*="datemodified" i]', 'content', $)) {

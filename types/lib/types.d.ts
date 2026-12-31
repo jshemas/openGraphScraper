@@ -225,6 +225,7 @@ export interface OgObjectInternal {
     musicCreator?: string;
     musicDuration?: string;
     musicMusician?: string[];
+    musicMusicianDescription?: string;
     musicPlaylist?: string;
     musicRadioStation?: string;
     musicReleaseDate?: string;

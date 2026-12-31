@@ -304,6 +304,48 @@ describe('fallback', function () {
     });
   });
 
+  describe('Spotify', function () {
+    it('sets the publisher and derives author, description, and date fallbacks', function () {
+      const $ = load(`
+        <meta name="music:musician_description" content="Kanye West">
+        <meta name="music:release_date" content="2016-06-10">
+        <script type="application/ld+json">{
+          "@type": "MusicRecording",
+          "description": "Listen to Famous on Spotify. Kanye West · Song · 2016.",
+          "datePublished": "2016-06-10",
+          "byArtist": {"name": "Kanye West"}
+        }</script>
+      `);
+      const result = fallback({}, { url: 'https://open.spotify.com/track/example' }, $, '');
+
+      assert.strictEqual(result.ogSiteName, 'Spotify');
+      assert.strictEqual(result.author, 'Kanye West');
+      assert.strictEqual(result.ogDescription, 'Kanye West · Song · 2016.');
+      assert.strictEqual(result.ogDate, '2016-06-10');
+    });
+
+    it('recognizes spotify.link short links', function () {
+      const $ = load('<title>Spotify short link</title>');
+      const result = fallback({}, { url: 'https://spotify.link/example' }, $, '');
+      assert.strictEqual(result.ogSiteName, 'Spotify');
+    });
+
+    it('does not apply Spotify fallbacks when they are disabled', function () {
+      const $ = load(`
+        <meta name="music:musician_description" content="Kanye West">
+        <meta name="music:release_date" content="2016-06-10">
+      `);
+      const result = fallback({}, {
+        url: 'https://open.spotify.com/track/example',
+        onlyGetOpenGraphInfo: ['author', 'description', 'date'],
+      }, $, '');
+
+      assert.strictEqual(result.author, undefined);
+      assert.strictEqual(result.ogDescription, undefined);
+      assert.strictEqual(result.ogDate, undefined);
+    });
+  });
+
   describe('ogDescription', function () {
     it('when there is a og description already found', function () {
       const data = { ogDescription: 'bar' };
