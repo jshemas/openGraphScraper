@@ -9,7 +9,14 @@ import type { CheerioAPI } from 'cheerio';
  */
 export const normalizePageUrl = (value: string | undefined, pageUrl: string | undefined): string | undefined => {
   if (!value) return undefined;
-  if (!pageUrl) return /^https?:\/\//i.test(value) ? value : value;
+  if (!pageUrl) {
+    try {
+      const resolved = new URL(value).toString();
+      return /^https?:\/\//i.test(resolved) ? resolved : undefined;
+    } catch {
+      return /^[a-z][a-z\d+.-]*:/i.test(value.trim()) ? undefined : value;
+    }
+  }
   try {
     const resolved = new URL(value, pageUrl).toString();
     return /^https?:\/\//i.test(resolved) ? resolved : undefined;
