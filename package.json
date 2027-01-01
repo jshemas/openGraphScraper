@@ -76,6 +76,7 @@
   },
   "keywords": [
     "app-links",
+    "bePress",
     "dublin-core",
     "embed",
     "feed",
@@ -87,8 +88,6 @@
     "link preview",
     "meta tags",
     "metadata",
-    "node",
-    "nodejs",
     "oembed",
     "og",
     "ogp",

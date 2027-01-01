@@ -13,6 +13,39 @@ describe('extract meta tags', function () {
     sandbox.restore();
   });
 
+  it('extracts arbitrary BE Press metadata with repeated values in document order', async function () {
+    const html = `
+      <meta name="BEPRESS_CITATION_TITLE" content="A paper">
+      <meta name="bepress_citation_author" content="Ada">
+      <meta name="BePress_Citation_Author" content="Grace">
+      <meta name="bepress_citation_journal_title" content="A journal">
+      <meta name="bepress_citation_custom_field" content="Custom">
+      <meta property="og:description" name="bepress_citation_abstract" content="Description">
+      <meta name="bepress_citation___proto__" content="safe">
+      <meta name="bepress_citation___proto__" content="also safe">
+      <meta name="bepress_citation_constructor" content="constructor value">
+      <meta name="bepress_citation_" content="no key">
+      <meta name="bepress_citation_missing">
+      <meta name="bepress_citation_empty" content="">
+      <meta name="bepress_citation_value_only" value="ignored">
+      <meta property="bepress_citation_property_only" content="ignored">
+    `;
+    for (const onlyGetOpenGraphInfo of [true, false]) {
+      const { result } = await ogs({ html, onlyGetOpenGraphInfo });
+      assert.deepStrictEqual(result.bePress, {
+        title: 'A paper',
+        author: ['Ada', 'Grace'],
+        journal_title: 'A journal',
+        custom_field: 'Custom',
+        abstract: 'Description',
+        ['__proto__']: ['safe', 'also safe'],
+        constructor: 'constructor value',
+      });
+      assert.strictEqual(result.ogDescription, 'Description');
+    }
+    assert.strictEqual(extractMetaTags('<meta name="bepress_citation_" content="x">', {}).bePress, undefined);
+  });
+
   it('extracts citation and Dublin Core metadata case-insensitively', async function () {
     const { result } = await ogs({
       html: `

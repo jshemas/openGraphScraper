@@ -189,6 +189,7 @@ export interface OgObjectInternal {
   articleSection?: string;
   articleTag?: string[];
   author?: string;
+  bePress?: Record<string, string | string[]>;
   bookAuthor?: string[];
   bookCanonicalName?: string;
   bookIsbn?: string;

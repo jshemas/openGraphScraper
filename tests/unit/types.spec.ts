@@ -27,6 +27,7 @@ OnlyGetOpenGraphInfoItem,
 export type _OgImageIsArray = Expect<Equal<OgObject['ogImage'], ImageObject[] | undefined>>;
 export type _OgVideoIsArray = Expect<Equal<OgObject['ogVideo'], VideoObject[] | undefined>>;
 export type _OgAudioIsArray = Expect<Equal<OgObject['ogAudio'], AudioObject[] | undefined>>;
+export type _BePressMetadata = Expect<Equal<OgObject['bePress'], Record<string, string | string[]> | undefined>>;
 export type _TwitterPlayerIsArray = Expect<
 Equal<OgObject['twitterPlayer'], TwitterPlayerObject[] | undefined>
 >;

@@ -54,6 +54,11 @@ Each successful result has `success: true` in the `result` object. Failed reques
 
 For built-in scalar metadata, the first non-empty value wins when tags are repeated. Custom scalar metadata uses the last non-empty value.
 
+BE Press `<meta name="bepress_citation_*" content="...">` tags are returned in `result.bePress`.
+Keys are the lowercased suffix after `bepress_citation_` (for example, `title` or `journal_title`);
+single values are strings and repeated values are arrays in document order. These tags are extracted
+even when `onlyGetOpenGraphInfo` disables fallbacks, but do not themselves populate fallback fields.
+
 For Open Graph images and videos, `url` contains the primary URL and `secureUrl` contains the optional secure alternative. Images with only a secure URL return it in both fields; videos require an `og:video` or `og:video:url` root. Video structured properties, including `alt`, apply to the preceding video root.
 
 When a page exposes oEmbed metadata or a supported provider, the result also includes `iframe` with provider-supplied embed HTML. A `twitter:player` metadata tag is used as a local fallback. oEmbed requests are subject to the same public-host and timeout protections as normal page requests.

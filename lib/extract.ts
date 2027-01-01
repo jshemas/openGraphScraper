@@ -35,6 +35,24 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
 
   // find all of the open graph info in the meta tags
   $('meta').each((index, meta) => {
+    const bePressName = meta.attribs.name;
+    const bePressContent = meta.attribs.content;
+    if (bePressName && bePressName.toLowerCase().startsWith('bepress_citation_') && bePressContent) {
+      const key = bePressName.slice('bepress_citation_'.length).toLowerCase();
+      if (key) {
+        const bePress = ogObject.bePress ??= {};
+        if (Object.prototype.hasOwnProperty.call(bePress, key)) {
+          const previous = bePress[key];
+          if (Array.isArray(previous)) previous.push(bePressContent);
+          else bePress[key] = [previous, bePressContent];
+        } else {
+          Object.defineProperty(bePress, key, {
+            value: bePressContent, enumerable: true, configurable: true, writable: true,
+          });
+        }
+      }
+    }
+
     if (!meta.attribs.property && !meta.attribs.name) return;
     const property = meta.attribs.property || meta.attribs.name;
     const contentAttribute = Object.prototype.hasOwnProperty.call(meta.attribs, 'content')
