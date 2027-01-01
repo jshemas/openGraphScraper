@@ -11,6 +11,18 @@ import type { COinSObject, OgObjectInternal, OpenGraphScraperOptions } from './t
 type OgMediaStructuredField = 'ogImageAlt' | 'ogImageHeight' | 'ogImageType' | 'ogImageWidth'
   | 'ogImageSecureURL' | 'ogVideoAlt' | 'ogVideoHeight' | 'ogVideoType' | 'ogVideoWidth' | 'ogVideoSecureURL';
 
+function addMetadataValue(metadata: Record<string, string | string[]>, key: string, value: string) {
+  if (Object.prototype.hasOwnProperty.call(metadata, key)) {
+    const previous = metadata[key];
+    if (Array.isArray(previous)) previous.push(value);
+    else metadata[key] = [previous, value];
+  } else {
+    Object.defineProperty(metadata, key, {
+      value, enumerable: true, configurable: true, writable: true,
+    });
+  }
+}
+
 /**
  * extract all of the meta tags needed for ogs
  *
@@ -77,16 +89,16 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
     if (bePressName && bePressName.toLowerCase().startsWith('bepress_citation_') && bePressContent) {
       const key = bePressName.slice('bepress_citation_'.length).toLowerCase();
       if (key) {
-        const bePress = ogObject.bePress ??= {};
-        if (Object.prototype.hasOwnProperty.call(bePress, key)) {
-          const previous = bePress[key];
-          if (Array.isArray(previous)) previous.push(bePressContent);
-          else bePress[key] = [previous, bePressContent];
-        } else {
-          Object.defineProperty(bePress, key, {
-            value: bePressContent, enumerable: true, configurable: true, writable: true,
-          });
-        }
+        addMetadataValue(ogObject.bePress ??= {}, key, bePressContent);
+      }
+    }
+
+    const eprintsName = meta.attribs.name;
+    const eprintsContent = meta.attribs.content;
+    if (eprintsName && eprintsName.toLowerCase().startsWith('eprints.') && eprintsContent) {
+      const key = eprintsName.slice(eprintsName.lastIndexOf('.') + 1).toLowerCase();
+      if (key) {
+        addMetadataValue(ogObject.eprints ??= {}, key, key === 'type' ? eprintsContent.toLowerCase() : eprintsContent);
       }
     }
 

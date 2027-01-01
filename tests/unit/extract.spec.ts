@@ -93,6 +93,41 @@ describe('extract meta tags', function () {
     assert.strictEqual(extractMetaTags('<meta name="bepress_citation_" content="x">', {}).bePress, undefined);
   });
 
+  it('extracts EPrints metadata with case-insensitive names and repeated values', async function () {
+    const html = `
+      <meta name="EPRINTS.Title" content="A paper">
+      <meta name="eprints.creator" content="Ada">
+      <meta name="Eprints.Creator" content="Grace">
+      <meta name="eprints.type" content="Article">
+      <meta name="eprints.type" content="THESIS">
+      <meta name="eprints.qualified.identifier" content="123">
+      <meta property="og:description" name="eprints.abstract" content="Description">
+      <meta name="eprints.__proto__" content="safe">
+      <meta name="eprints.__proto__" content="also safe">
+      <meta name="eprints.constructor" content="value">
+      <meta name="eprints." content="ignored">
+      <meta name="eprints.missing">
+      <meta name="eprints.empty" content="">
+      <meta name="eprints.value_only" value="ignored">
+      <meta property="eprints.property_only" content="ignored">
+    `;
+    for (const onlyGetOpenGraphInfo of [true, false]) {
+      const { result } = await ogs({ html, onlyGetOpenGraphInfo });
+      assert.deepStrictEqual(result.eprints, {
+        title: 'A paper',
+        creator: ['Ada', 'Grace'],
+        type: ['article', 'thesis'],
+        identifier: '123',
+        abstract: 'Description',
+        ['__proto__']: ['safe', 'also safe'],
+        constructor: 'value',
+      });
+      assert.strictEqual(result.ogDescription, 'Description');
+      assert.strictEqual(result.ogTitle, undefined);
+    }
+    assert.strictEqual(extractMetaTags('<meta name="eprints." content="x">', {}).eprints, undefined);
+  });
+
   it('extracts citation and Dublin Core metadata case-insensitively', async function () {
     const { result } = await ogs({
       html: `

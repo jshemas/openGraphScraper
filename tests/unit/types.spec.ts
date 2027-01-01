@@ -28,6 +28,7 @@ export type _OgImageIsArray = Expect<Equal<OgObject['ogImage'], ImageObject[] | 
 export type _OgVideoIsArray = Expect<Equal<OgObject['ogVideo'], VideoObject[] | undefined>>;
 export type _OgAudioIsArray = Expect<Equal<OgObject['ogAudio'], AudioObject[] | undefined>>;
 export type _BePressMetadata = Expect<Equal<OgObject['bePress'], Record<string, string | string[]> | undefined>>;
+export type _EprintsMetadata = Expect<Equal<OgObject['eprints'], Record<string, string | string[]> | undefined>>;
 export type _COinSMetadata = Expect<Equal<NonNullable<OgObject['coins']>[number]['rft'],
 Record<string, string | string[]> | undefined>>;
 export type _TwitterPlayerIsArray = Expect<

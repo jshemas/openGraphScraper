@@ -234,6 +234,7 @@ export interface OgObjectInternal {
     dctermsTitle?: string;
     dcTitle?: string;
     dcType?: string;
+    eprints?: Record<string, string | string[]>;
     error?: string;
     errorDetails?: Error;
     favicon?: string;

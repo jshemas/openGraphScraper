@@ -59,6 +59,11 @@ Keys are the lowercased suffix after `bepress_citation_` (for example, `title` o
 single values are strings and repeated values are arrays in document order. These tags are extracted
 even when `onlyGetOpenGraphInfo` disables fallbacks, but do not themselves populate fallback fields.
 
+EPrints `<meta name="eprints.*" content="...">` tags are returned in `result.eprints`.
+Keys are the lowercased final name segment; single values are strings and repeated values are arrays
+in document order. The `type` value is lowercased. EPrints is extracted regardless of
+`onlyGetOpenGraphInfo` and does not populate fallback fields.
+
 COinS metadata in `<span class="Z3988" title="...">` is returned as `result.coins`, an array
 in document order. Each entry contains decoded OpenURL parameters, with `rft.*` parameters
 nested under `rft`; `au`, `aucorp`, `isbn`, `issn`, and `eissn` are arrays. Other repeated
