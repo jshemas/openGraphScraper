@@ -23,6 +23,7 @@ export const applyMediaFallbacks = (
     const audioExtension = /\.(?:aac|aiff|alac|flac|m4a|mp3|mpga|oga|ogg|opus|wav|weba|wma)(?:$|[?#])/i;
     /** Adds a normalized audio URL once, including its secure URL when applicable. */
     const addAudio = (value: string | undefined, type?: string): void => {
+      if (audios.length >= 10) return;
       const url = normalizeMediaUrl(value?.trim(), options.url);
       if (!url || /^(?:javascript|data|ftp):/i.test(url) || audios.some((item) => item.url === url)) return;
       audios.push({
