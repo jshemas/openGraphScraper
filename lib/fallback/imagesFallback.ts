@@ -54,6 +54,7 @@ export const applyImageFallbacks = (
     } else if (!ogObject.ogImage) {
       ogObject.ogImage = [];
       $('video[poster]').each((index, videoElement) => {
+        if ((ogObject.ogImage?.length ?? 0) >= 10) return;
         const poster = normalizeMediaUrl($(videoElement).attr('poster'), options.url);
         if (!poster) return;
         if (ogObject.ogImage?.some((image) => image.url === poster)) return;
