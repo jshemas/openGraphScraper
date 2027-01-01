@@ -15,7 +15,7 @@ export interface ErrorResult extends Error {
   result: OgObject;
 }
 
-export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'date';
+export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'author' | 'description' | 'locale' | 'logo' | 'url' | 'favicon' | 'audioUrl' | 'videoUrl' | 'date' | 'publisher' | 'feed';
 
 /**
  * The options used by Open Graph Scraper
@@ -29,17 +29,21 @@ export type OnlyGetOpenGraphInfoItem = 'image' | 'title' | 'description' | 'loca
  * @typeParam {number} [timeout] - Number of seconds before the fetch request ends. (default is 10 seconds)
  * @typeParam {ValidatorSettings} [urlValidatorSettings] - Sets the options used by validator.js for testing the URL
  * @typeParam {JSONLDOptions} [jsonLDOptions] - Controls JSON-LD parsing errors.
+ * @typeParam {object} [openGraphValidation] - Opt into strict validation of supported Open Graph literals.
+ * @typeParam {boolean} [readability] - Opt into dependency-free article fallbacks.
  */
 export interface OpenGraphScraperOptions {
   blacklist?: string[];
   customMetaTags?: CustomMetaTags[];
   fetchOptions?: RequestInit;
   html?: string;
+  jsonLDOptions?: JSONLDOptions;
   onlyGetOpenGraphInfo?: boolean | OnlyGetOpenGraphInfoItem[];
+  openGraphValidation?: { strict?: boolean };
+  readability?: boolean;
   timeout?: number;
   url?: string;
   urlValidatorSettings?: ValidatorSettings;
-  jsonLDOptions?: JSONLDOptions;
 }
 
 /**
@@ -73,8 +77,8 @@ export interface ValidatorSettings {
  * Options for the JSON-LD parser
  */
 export interface JSONLDOptions {
-  throwOnJSONParseError?: boolean;
   logOnJSONParseError?: boolean;
+  throwOnJSONParseError?: boolean;
 }
 
 /**
@@ -105,24 +109,54 @@ export interface TwitterPlayerObject {
 }
 
 export interface ImageObject {
+  alt?: string
   height?: number | string;
+  secureUrl?: string;
   type?: string;
   url: string;
   width?: number | string;
-  alt?: string
 }
 
 export interface VideoObject {
+  alt?: string;
   height?: number | string;
+  secureUrl?: string;
   type?: string;
   url: string;
   width?: number | string;
+}
+
+export interface AudioObject {
+  url: string;
+  secureUrl?: string;
+  type?: string;
 }
 
 export interface MusicSongObject {
   disc?: string;
+  musician?: string[];
   track?: number | string;
   url: string;
+}
+
+export interface MusicAlbumObject {
+  disc?: string;
+  musician?: string[];
+  releaseDate?: string;
+  songs?: MusicSongObject[];
+  track?: string;
+  url?: string;
+}
+
+export interface VideoActorObject {
+  id?: string;
+  role?: string;
+  url: string;
+}
+
+export interface COinSObject {
+  [key: string]: string | Record<string, string | string[]> | undefined;
+  rft?: Record<string, string | string[]>;
 }
 
 export interface OgObjectInternal {
@@ -150,7 +184,7 @@ export interface OgObjectInternal {
   alWindowsUniversalAppName?: string;
   alWindowsUniversalUrl?: string;
   alWindowsUrl?: string;
-  articleAuthor?: string;
+  articleAuthor?: string[];
   articleExpirationTime?: string;
   articleModifiedDate?: string;
   articleModifiedTime?: string;
@@ -160,14 +194,15 @@ export interface OgObjectInternal {
   articleSection?: string;
   articleTag?: string[];
   author?: string;
-  bookAuthor?: string;
+  bePress?: Record<string, string | string[]>;
+  bookAuthor?: string[];
   bookCanonicalName?: string;
   bookIsbn?: string;
   bookReleaseDate?: string;
   booksBook?: string;
   booksRatingScale?: string;
   booksRatingValue?: string;
-  bookTag?: string;
+  bookTag?: string[];
   businessContactDataCountryName?: string;
   businessContactDataEmail?: string;
   businessContactDataFaxNumber?: string;
@@ -181,6 +216,14 @@ export interface OgObjectInternal {
   businessHoursEnd?: string;
   businessHoursStart?: string;
   charset?: string;
+  citationAuthor?: string[];
+  citationDate?: string;
+  citationJournalTitle?: string;
+  citationOnlineDate?: string;
+  citationPublicationDate?: string;
+  citationPublisher?: string;
+  citationTitle?: string;
+  coins?: COinSObject[];
   customMetaTags?: Record<string, string | string[]>
   dcContributor?: string;
   dcCoverage?: string;
@@ -198,21 +241,32 @@ export interface OgObjectInternal {
   dcRights?: string;
   dcSource?: string;
   dcSubject?: string;
+  dctermsContributor?: string[];
+  dctermsCreated?: string;
+  dctermsCreator?: string[];
+  dctermsDate?: string;
+  dctermsIssued?: string;
+  dctermsPublisher?: string;
+  dctermsTitle?: string;
   dcTitle?: string;
   dcType?: string;
+  eprints?: Record<string, string | string[]>;
   error?: string;
   errorDetails?: Error;
   favicon?: string;
   fbAppId?: string;
+  feed?: string;
+  iframe?: string;
   jsonLD?: object[];
   modifiedTime?: string;
-  musicAlbum?: string;
+  musicAlbum?: MusicAlbumObject[];
   musicAlbumDisc?: string;
   musicAlbumTrack?: string;
   musicAlbumUrl?: string;
   musicCreator?: string;
   musicDuration?: string;
   musicMusician?: string[];
+  musicMusicianDescription?: string;
   musicPlaylist?: string;
   musicRadioStation?: string;
   musicReleaseDate?: string;
@@ -228,7 +282,7 @@ export interface OgObjectInternal {
   ogArticlePublisher?: string;
   ogArticleSection?: string;
   ogArticleTag?: string;
-  ogAudio?: string;
+  ogAudio?: AudioObject[];
   ogAudioSecureURL?: string;
   ogAudioType?: string;
   ogAudioURL?: string;
@@ -273,10 +327,12 @@ export interface OgObjectInternal {
   ogUpc?: string;
   ogUrl?: string;
   ogVideo?: VideoObject[];
-  ogVideoActor?: string;
+  ogVideoActor?: string[];
+  ogVideoActorDetails?: VideoActorObject[];
   ogVideoActorId?: string;
   ogVideoActorRole?: string;
-  ogVideoDirector?: string;
+  ogVideoAlt?: string[];
+  ogVideoDirector?: string[];
   ogVideoDuration?: string;
   ogVideoHeight?: string[];
   ogVideoOther?: string;
@@ -284,19 +340,28 @@ export interface OgObjectInternal {
   ogVideoReleaseDate?: string;
   ogVideoSecureURL?: string[];
   ogVideoSeries?: string;
-  ogVideoTag?: string;
+  ogVideoTag?: string[];
   ogVideoTvShow?: string;
   ogVideoType?: string[];
   ogVideoWidth?: string[];
-  ogVideoWriter?: string;
+  ogVideoWriter?: string[];
   ogWebsite?: string;
+  paymentAmount?: string;
+  paymentCurrency?: string;
+  paymentDescription?: string;
+  paymentExpiresAt?: string;
+  paymentId?: string;
+  paymentStatus?: string;
+  paymentSuccessUrl?: string;
   placeLocationLatitude?: string;
   placeLocationLongitude?: string;
+  prism?: Record<string, string | string[]>;
   profileFirstName?: string;
   profileGender?: string;
   profileLastName?: string;
   profileUsername?: string;
   publishedTime?: string;
+  publisher?: string;
   releaseDate?: string;
   requestUrl?: string;
   restaurantContactInfoCountryName?: string;
@@ -344,15 +409,22 @@ export interface OgObjectInternal {
   twitterTitle?: string;
   twitterUrl?: string;
   updatedTime?: string;
+  videoSeries?: string;
 }
 
 // Omit values from mediaMapperProperties
 export type OgObject = Omit<
 OgObjectInternal,
+'musicAlbumDisc' |
+'musicAlbumTrack' |
+'musicAlbumUrl' |
 'musicSongDisc' |
 'musicSongProperty' |
 'musicSongTrack' |
 'musicSongUrl' |
+'ogAudioSecureURL' |
+'ogAudioType' |
+'ogAudioURL' |
 'ogImageAlt' |
 'ogImageHeight' |
 'ogImageProperty' |
@@ -360,6 +432,7 @@ OgObjectInternal,
 'ogImageType' |
 'ogImageURL' |
 'ogImageWidth' |
+'ogVideoAlt' |
 'ogVideoHeight' |
 'ogVideoProperty' |
 'ogVideoSecureURL' |
@@ -374,4 +447,11 @@ OgObjectInternal,
 'twitterPlayerProperty' |
 'twitterPlayerStream' |
 'twitterPlayerWidth'
->;
+> & {
+  /** @deprecated Use ogAudio[].secureUrl instead. */
+  ogAudioSecureURL?: string;
+  /** @deprecated Use ogAudio[].type instead. */
+  ogAudioType?: string;
+  /** @deprecated Use ogAudio[].url instead. */
+  ogAudioURL?: string;
+};

@@ -1,7 +1,11 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 import undici = require('undici');
-import requestAndResultsFormatter from '../../lib/request';
+import requestAndResultsFormatter, {
+  fetchPublicUrlJson,
+  fetchPublicUrlText,
+} from '../../lib/request';
 import { MAX_HTML_LENGTH } from '../../lib/utils';
 
 const sandbox = sinon.createSandbox();
@@ -9,6 +13,20 @@ const sandbox = sinon.createSandbox();
 describe('request and results formatter', function () {
   afterEach(function () {
     sandbox.restore();
+  });
+
+  it('returns undefined for malformed JSON oEmbed responses', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('<not-json>', {
+      status: 200,
+    }));
+
+    const parsed = await fetchPublicUrlJson(
+      'http://1.1.1.1/oembed',
+      {},
+      1024 * 1024,
+    );
+
+    assert.strictEqual(parsed, undefined);
   });
 
   it('sets default headers and timeout while preserving fetch options', async function () {
@@ -25,14 +43,14 @@ describe('request and results formatter', function () {
       },
     });
 
-    expect(fetchStub.calledOnce).to.equal(true);
+    assert.strictEqual((fetchStub.calledOnce), true);
     const [, options] = fetchStub.firstCall.args;
     const headers = new Headers(options?.headers);
-    expect(options?.method).to.equal('POST');
-    expect(headers.get('Origin')).to.equal('http://1.1.1.1');
-    expect(headers.get('Accept')).to.equal('text/html');
-    expect(headers.get('x-custom-header')).to.equal('retained');
-    expect(options?.signal).to.be.an.instanceOf(AbortSignal);
+    assert.strictEqual((options?.method), 'POST');
+    assert.strictEqual((headers.get('Origin')), 'http://1.1.1.1');
+    assert.strictEqual((headers.get('Accept')), 'text/html');
+    assert.strictEqual((headers.get('x-custom-header')), 'retained');
+    assert.ok((options?.signal) instanceof AbortSignal);
   });
 
   it('supports tuple-array fetch headers', async function () {
@@ -49,9 +67,9 @@ describe('request and results formatter', function () {
 
     const [, options] = fetchStub.firstCall.args;
     const headers = new Headers(options?.headers);
-    expect(headers.get('Origin')).to.equal('http://1.1.1.1');
-    expect(headers.get('Accept')).to.equal('text/html');
-    expect(headers.get('x-custom-header')).to.equal('retained');
+    assert.strictEqual((headers.get('Origin')), 'http://1.1.1.1');
+    assert.strictEqual((headers.get('Accept')), 'text/html');
+    assert.strictEqual((headers.get('x-custom-header')), 'retained');
   });
 
   it('encodes non-Latin URLs before fetching', async function () {
@@ -61,7 +79,7 @@ describe('request and results formatter', function () {
 
     await requestAndResultsFormatter({ url: 'http://example.com/тест' });
 
-    expect(fetchStub.firstCall.args[0]).to.equal('http://example.com/%D1%82%D0%B5%D1%81%D1%82');
+    assert.strictEqual((fetchStub.firstCall.args[0]), 'http://example.com/%D1%82%D0%B5%D1%81%D1%82');
   });
 
   it('rejects responses without a text content type', async function () {
@@ -86,8 +104,8 @@ describe('request and results formatter', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Page must return a header content-type with text/');
-    expect(bodyCancelled).to.equal(true);
+    assert.strictEqual((error?.message), 'Page must return a header content-type with text/');
+    assert.strictEqual((bodyCancelled), true);
   });
 
   it('rejects response bodies larger than the configured maximum', async function () {
@@ -103,7 +121,7 @@ describe('request and results formatter', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal(`Page response exceeds the ${String(MAX_HTML_LENGTH)}-byte limit.`);
+    assert.strictEqual((error?.message), `Page response exceeds the ${String(MAX_HTML_LENGTH)}-byte limit.`);
   });
 
   it('rejects empty response bodies as Page not found', async function () {
@@ -119,7 +137,7 @@ describe('request and results formatter', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Page not found');
+    assert.strictEqual((error?.message), 'Page not found');
   });
 
   it('maps generic HTTP 4xx and 5xx responses to server errors', async function () {
@@ -135,7 +153,7 @@ describe('request and results formatter', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Server has returned a 400/500 error code');
+    assert.strictEqual((error?.message), 'Server has returned a 400/500 error code');
   });
 
   it('unwraps fetch failures with a cause', async function () {
@@ -149,7 +167,79 @@ describe('request and results formatter', function () {
       error = caught as Error;
     }
 
-    expect(error).to.equal(cause);
+    assert.strictEqual((error), cause);
+  });
+
+  it('returns text and merges custom oEmbed headers', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch').resolves(new Response('{"title":"Example"}', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+
+    const text = await fetchPublicUrlText(
+      'http://1.1.1.1/oembed',
+      {
+        timeout: 2,
+        fetchOptions: { headers: { 'x-api-key': 'test-key' } },
+      },
+      1024,
+    );
+
+    assert.strictEqual(text, '{"title":"Example"}');
+    const [, options] = fetchStub.firstCall.args;
+    const headers = new Headers(options?.headers);
+    assert.strictEqual(headers.get('accept'), 'application/json, application/xml, text/xml');
+    assert.strictEqual(headers.get('x-api-key'), 'test-key');
+  });
+
+  it('rejects non-successful oEmbed responses', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('missing', {
+      status: 404,
+    }));
+
+    await assert.rejects(
+      fetchPublicUrlText('http://1.1.1.1/oembed', {}, 1024),
+      /oEmbed request returned 404/,
+    );
+  });
+
+  it('rejects oEmbed bodies declared larger than the configured maximum', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('too large', {
+      status: 200,
+      headers: { 'content-length': '1025' },
+    }));
+
+    await assert.rejects(
+      fetchPublicUrlText('http://1.1.1.1/oembed', {}, 1024),
+      /Page response exceeds the 1024-byte limit/,
+    );
+  });
+
+  it('parses valid JSON oEmbed responses', async function () {
+    sandbox.stub(undici, 'fetch').resolves(new Response('{"title":"Example"}', {
+      status: 200,
+    }));
+
+    const parsed = await fetchPublicUrlJson(
+      'http://1.1.1.1/oembed',
+      {},
+      1024,
+    );
+
+    assert.deepStrictEqual(parsed, { title: 'Example' });
+  });
+
+  it('rejects blacklisted hostnames before fetching', async function () {
+    const fetchStub = sandbox.stub(undici, 'fetch');
+
+    await assert.rejects(
+      requestAndResultsFormatter({
+        url: 'http://blocked.example/page',
+        blacklist: ['blocked.example'],
+      }),
+      /Host name has been black listed/,
+    );
+    assert.strictEqual(fetchStub.called, false);
   });
 
   it('returns a redirect response when redirect mode is manual', async function () {
@@ -163,8 +253,8 @@ describe('request and results formatter', function () {
       fetchOptions: { redirect: 'manual' },
     });
 
-    expect(response.status).to.equal(302);
-    expect(fetchStub.calledOnce).to.equal(true);
+    assert.strictEqual((response.status), 302);
+    assert.strictEqual((fetchStub.calledOnce), true);
   });
 
   it('rejects redirects when redirect mode is error', async function () {
@@ -183,7 +273,7 @@ describe('request and results formatter', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Request was redirected');
+    assert.strictEqual((error?.message), 'Request was redirected');
   });
 
   it('follows cross-origin POST redirects without forwarding sensitive headers or the body', async function () {
@@ -211,13 +301,13 @@ describe('request and results formatter', function () {
       },
     });
 
-    expect(fetchStub.calledTwice).to.equal(true);
+    assert.strictEqual((fetchStub.calledTwice), true);
     const firstOptions = fetchStub.firstCall.args[1];
     const secondOptions = fetchStub.secondCall.args[1];
-    expect(new Headers(firstOptions?.headers).get('origin')).to.equal('http://1.1.1.1');
+    assert.strictEqual((new Headers(firstOptions?.headers).get('origin')), 'http://1.1.1.1');
     const headers = new Headers(secondOptions?.headers);
-    expect(secondOptions?.method).to.equal('GET');
-    expect(secondOptions?.body).to.equal(undefined);
+    assert.strictEqual((secondOptions?.method), 'GET');
+    assert.strictEqual((secondOptions?.body), undefined);
     [
       'authorization',
       'cookie',
@@ -226,8 +316,8 @@ describe('request and results formatter', function () {
       'proxy-authorization',
       'content-type',
       'origin',
-    ].forEach((header) => expect(headers.has(header), header).to.equal(false));
-    expect(headers.get('x-custom-header')).to.equal('retained');
+    ].forEach((header) => assert.strictEqual((headers.has(header)), false));
+    assert.strictEqual((headers.get('x-custom-header')), 'retained');
   });
 
   it('changes non-GET and non-HEAD methods to GET for 303 redirects', async function () {
@@ -244,8 +334,8 @@ describe('request and results formatter', function () {
     });
 
     const secondOptions = fetchStub.secondCall.args[1];
-    expect(secondOptions?.method).to.equal('GET');
-    expect(secondOptions?.body).to.equal(undefined);
+    assert.strictEqual((secondOptions?.method), 'GET');
+    assert.strictEqual((secondOptions?.body), undefined);
   });
 
   it('stops after the maximum number of redirects', async function () {
@@ -261,8 +351,8 @@ describe('request and results formatter', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Maximum redirect count exceeded');
-    expect(fetchStub.callCount).to.equal(21);
+    assert.strictEqual((error?.message), 'Maximum redirect count exceeded');
+    assert.strictEqual((fetchStub.callCount), 21);
   });
 
   it('uses the charset from a named charset meta tag', async function () {
@@ -274,6 +364,6 @@ describe('request and results formatter', function () {
 
     const { body: decodedBody } = await requestAndResultsFormatter({ url: 'http://1.1.1.1' });
 
-    expect(decodedBody).to.contain('café');
+    assert.ok((decodedBody).includes('café'));
   });
 });

@@ -5,8 +5,8 @@ import type { ErrorResult, OpenGraphScraperOptions, SuccessResult } from './lib/
  *
  * @param {object} [options] - The options used by Open Graph Scraper
  * @param {boolean|string[]} [options.onlyGetOpenGraphInfo] - Only fetch Open Graph info and don't use fallbacks.
- * Use true to disable all fallbacks, or an array containing image, title, description, locale, logo, url,
- * favicon, audioUrl, or date to disable fallbacks for specific properties.
+ * Use true to disable all fallbacks, or an array containing image, title, author, description, locale, logo, url,
+ * favicon, audioUrl, videoUrl, date, or publisher to disable fallbacks for specific properties.
  * @param {object[]} [options.customMetaTags] - Custom meta tags to scrape. Each tag requires fieldName,
  * multiple, and property properties.
  * @param {object} [options.fetchOptions] - Options used by fetch for the HTTP requests.
@@ -16,6 +16,8 @@ import type { ErrorResult, OpenGraphScraperOptions, SuccessResult } from './lib/
  * @param {number} [options.timeout] - Number of seconds before the fetch request ends. (default is 10 seconds)
  * @param {object} [options.jsonLDOptions] - Controls JSON-LD parsing with throwOnJSONParseError and
  * logOnJSONParseError.
+ * @param {object} [options.openGraphValidation] - Set strict to omit invalid supported Open Graph literals.
+ * @param {boolean} [options.readability] - Use dependency-free article fallbacks.
  * @param {string} [options.url] - URL of the site. (Required unless options.html is provided)
  * @returns {Promise} Promise Object with the Open Graph results
  */

@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
 
 import ogs from '../../index';
 
@@ -10,17 +11,21 @@ describe('onlyGetOpenGraphInfo', function () {
     }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogTitle).to.eql(undefined);
-      expect(result.ogDescription).to.eql(undefined);
-      expect(result.ogImage).to.eql(undefined);
-      expect(result.requestUrl).to.be.eql('https://justinjackson.ca/words.html');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'requestUrl',
-        'success',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.ogTitle), undefined);
+      assert.deepStrictEqual((result.ogType), undefined);
+      assert.deepStrictEqual((result.ogDescription), undefined);
+      assert.deepStrictEqual((result.ogImage), undefined);
+      assert.deepStrictEqual((result.requestUrl), 'https://justinjackson.ca/words.html');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'requestUrl',
+          'success',
+          ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 
@@ -31,20 +36,29 @@ describe('onlyGetOpenGraphInfo', function () {
     }).then(function ({ error, result, response }) {
       console.log('error:', error);
       console.log('result:', result);
-      expect(error).to.be.eql(false);
-      expect(result.ogTitle).to.be.eql('Words');
-      expect(result.ogLocale).to.be.eql('en');
-      expect(result.requestUrl).to.be.eql('https://justinjackson.ca/words.html');
-      expect(result.charset).to.be.eql('UTF-8');
-      expect(result.success).to.be.eql(true);
-      expect(result).to.have.all.keys(
-        'charset',
-        'ogLocale',
-        'ogTitle',
-        'requestUrl',
-        'success',
-      );
-      expect(response).to.be.an('Response');
+      assert.deepStrictEqual((error), false);
+      assert.deepStrictEqual((result.ogTitle), 'Words');
+      assert.deepStrictEqual((result.ogLocale), 'en');
+      assert.deepStrictEqual((result.requestUrl), 'https://justinjackson.ca/words.html');
+      assert.deepStrictEqual((result.charset), 'UTF-8');
+      assert.deepStrictEqual((result.success), true);
+      assert.deepStrictEqual((result.favicon), 'https://justinjackson.ca/favicon.ico');
+      assert.deepStrictEqual((result.ogUrl), 'https://justinjackson.ca/words.html');
+      assert.deepStrictEqual((result.ogType), 'website');
+      assert.deepStrictEqual(
+        Object.keys((result)).sort(),
+        [
+          'ogType',
+          'charset',
+          'ogLocale',
+          'favicon',
+          'ogUrl',
+          'ogTitle',
+          'requestUrl',
+          'success',
+          ].sort(),
+      );;
+      assert.ok(((response)) instanceof Response);
     });
   });
 });

@@ -184,8 +184,13 @@ const fields: Fields = [
     fieldName: 'ogEpisode',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'og:video:actor',
+    fieldName: 'ogVideoActor',
+  },
+  {
+    multiple: true,
+    property: 'video:actor',
     fieldName: 'ogVideoActor',
   },
   {
@@ -195,17 +200,37 @@ const fields: Fields = [
   },
   {
     multiple: false,
+    property: 'video:actor:id',
+    fieldName: 'ogVideoActorId',
+  },
+  {
+    multiple: false,
     property: 'og:video:actor:role',
     fieldName: 'ogVideoActorRole',
   },
   {
     multiple: false,
+    property: 'video:actor:role',
+    fieldName: 'ogVideoActorRole',
+  },
+  {
+    multiple: true,
     property: 'og:video:director',
     fieldName: 'ogVideoDirector',
   },
   {
-    multiple: false,
+    multiple: true,
+    property: 'video:director',
+    fieldName: 'ogVideoDirector',
+  },
+  {
+    multiple: true,
     property: 'og:video:writer',
+    fieldName: 'ogVideoWriter',
+  },
+  {
+    multiple: true,
+    property: 'video:writer',
     fieldName: 'ogVideoWriter',
   },
   {
@@ -215,18 +240,38 @@ const fields: Fields = [
   },
   {
     multiple: false,
+    property: 'video:duration',
+    fieldName: 'ogVideoDuration',
+  },
+  {
+    multiple: false,
     property: 'og:video:release_date',
     fieldName: 'ogVideoReleaseDate',
   },
   {
     multiple: false,
+    property: 'video:release_date',
+    fieldName: 'ogVideoReleaseDate',
+  },
+  {
+    multiple: true,
     property: 'og:video:Tag',
+    fieldName: 'ogVideoTag',
+  },
+  {
+    multiple: true,
+    property: 'video:tag',
     fieldName: 'ogVideoTag',
   },
   {
     multiple: false,
     property: 'og:video:series',
     fieldName: 'ogVideoSeries',
+  },
+  {
+    multiple: false,
+    property: 'video:series',
+    fieldName: 'videoSeries',
   },
   {
     multiple: true,
@@ -242,6 +287,11 @@ const fields: Fields = [
     multiple: true,
     property: 'og:video:type',
     fieldName: 'ogVideoType',
+  },
+  {
+    multiple: true,
+    property: 'og:video:alt',
+    fieldName: 'ogVideoAlt',
   },
   {
     multiple: false,
@@ -420,8 +470,18 @@ const fields: Fields = [
   },
   {
     multiple: true,
+    property: 'music:song:musician',
+    fieldName: 'musicMusician',
+  },
+  {
+    multiple: true,
     property: 'music:musician',
     fieldName: 'musicMusician',
+  },
+  {
+    multiple: false,
+    property: 'music:musician_description',
+    fieldName: 'musicMusicianDescription',
   },
   {
     multiple: false,
@@ -444,7 +504,7 @@ const fields: Fields = [
     fieldName: 'musicCreator',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'music:album',
     fieldName: 'musicAlbum',
   },
@@ -462,6 +522,41 @@ const fields: Fields = [
     multiple: false,
     property: 'music:album:url',
     fieldName: 'musicAlbumUrl',
+  },
+  {
+    multiple: true,
+    property: 'music:album:musician',
+    fieldName: 'musicMusician',
+  },
+  {
+    multiple: false,
+    property: 'music:album:release_date',
+    fieldName: 'musicReleaseDate',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song',
+    fieldName: 'musicSongProperty',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:url',
+    fieldName: 'musicSongUrl',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:disc',
+    fieldName: 'musicSongDisc',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:track',
+    fieldName: 'musicSongTrack',
+  },
+  {
+    multiple: true,
+    property: 'music:album:song:musician',
+    fieldName: 'musicMusician',
   },
   {
     multiple: false,
@@ -489,7 +584,7 @@ const fields: Fields = [
     fieldName: 'articleExpirationTime',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'article:author',
     fieldName: 'articleAuthor',
   },
@@ -549,7 +644,7 @@ const fields: Fields = [
     fieldName: 'booksBook',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'book:author',
     fieldName: 'bookAuthor',
   },
@@ -569,7 +664,7 @@ const fields: Fields = [
     fieldName: 'bookCanonicalName',
   },
   {
-    multiple: false,
+    multiple: true,
     property: 'book:tag',
     fieldName: 'bookTag',
   },
@@ -582,6 +677,41 @@ const fields: Fields = [
     multiple: false,
     property: 'books:rating:scale',
     fieldName: 'booksRatingScale',
+  },
+  {
+    multiple: false,
+    property: 'payment:description',
+    fieldName: 'paymentDescription',
+  },
+  {
+    multiple: false,
+    property: 'payment:currency',
+    fieldName: 'paymentCurrency',
+  },
+  {
+    multiple: false,
+    property: 'payment:amount',
+    fieldName: 'paymentAmount',
+  },
+  {
+    multiple: false,
+    property: 'payment:expires_at',
+    fieldName: 'paymentExpiresAt',
+  },
+  {
+    multiple: false,
+    property: 'payment:status',
+    fieldName: 'paymentStatus',
+  },
+  {
+    multiple: false,
+    property: 'payment:id',
+    fieldName: 'paymentId',
+  },
+  {
+    multiple: false,
+    property: 'payment:success_url',
+    fieldName: 'paymentSuccessUrl',
   },
   {
     multiple: false,
@@ -857,6 +987,76 @@ const fields: Fields = [
     multiple: false,
     property: 'dc.format.size',
     fieldName: 'dcFormatSize',
+  },
+  {
+    multiple: false,
+    property: 'citation_title',
+    fieldName: 'citationTitle',
+  },
+  {
+    multiple: true,
+    property: 'citation_author',
+    fieldName: 'citationAuthor',
+  },
+  {
+    multiple: false,
+    property: 'citation_publication_date',
+    fieldName: 'citationPublicationDate',
+  },
+  {
+    multiple: false,
+    property: 'citation_date',
+    fieldName: 'citationDate',
+  },
+  {
+    multiple: false,
+    property: 'citation_online_date',
+    fieldName: 'citationOnlineDate',
+  },
+  {
+    multiple: false,
+    property: 'citation_publisher',
+    fieldName: 'citationPublisher',
+  },
+  {
+    multiple: false,
+    property: 'citation_journal_title',
+    fieldName: 'citationJournalTitle',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.title',
+    fieldName: 'dctermsTitle',
+  },
+  {
+    multiple: true,
+    property: 'dcterms.creator',
+    fieldName: 'dctermsCreator',
+  },
+  {
+    multiple: true,
+    property: 'dcterms.contributor',
+    fieldName: 'dctermsContributor',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.issued',
+    fieldName: 'dctermsIssued',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.created',
+    fieldName: 'dctermsCreated',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.date',
+    fieldName: 'dctermsDate',
+  },
+  {
+    multiple: false,
+    property: 'dcterms.publisher',
+    fieldName: 'dctermsPublisher',
   },
   {
     multiple: false,

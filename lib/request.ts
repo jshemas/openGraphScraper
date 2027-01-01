@@ -11,7 +11,10 @@ import { isBlacklistedUrl, MAX_HTML_LENGTH } from './utils';
 
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 
-async function readResponseBody(response: UndiciResponse, maxSize: number): Promise<ArrayBuffer> {
+async function readResponseBody(
+  response: UndiciResponse | globalThis.Response,
+  maxSize: number,
+): Promise<ArrayBuffer> {
   const contentLength = Number(response.headers.get('content-length'));
   if (contentLength > maxSize) {
     await response.body?.cancel();
@@ -204,6 +207,7 @@ function getCharset(body: string, buffer: ArrayBuffer, $: CheerioAPI) {
 export default async function requestAndResultsFormatter(options: OpenGraphScraperOptions) {
   let body;
   let response: UndiciResponse;
+  let publicResponse: globalThis.Response;
   const requestDispatcher = createRequestDispatcher();
   try {
 
@@ -224,13 +228,23 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
       headers,
     }, options.blacklist);
 
-    const contentType = response.headers.get('content-type')?.toLowerCase();
+    publicResponse = new globalThis.Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: new globalThis.Headers(Array.from(response.headers.entries())),
+    });
+    Object.defineProperty(publicResponse, 'url', {
+      configurable: true,
+      value: response.url || url,
+    });
+
+    const contentType = publicResponse.headers.get('content-type')?.toLowerCase();
     if (contentType && !contentType.includes('text/')) {
-      await response.body?.cancel();
+      await publicResponse.body?.cancel();
       throw new Error('Page must return a header content-type with text/');
     }
 
-    const bodyArrayBuffer = await readResponseBody(response, MAX_HTML_LENGTH);
+    const bodyArrayBuffer = await readResponseBody(publicResponse, MAX_HTML_LENGTH);
     const bodyText = Buffer.from(bodyArrayBuffer).toString('utf-8');
     const charset = getCharset(bodyText, bodyArrayBuffer, load(bodyText)) ?? 'utf-8';
     if (charset.toLowerCase() === 'utf-8') {
@@ -278,5 +292,50 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
     await requestDispatcher.close();
   }
 
-  return { body, response };
+  return { body, response: publicResponse };
+}
+
+export async function fetchPublicUrlText(
+  url: string,
+  options: OpenGraphScraperOptions,
+  maxSize: number,
+): Promise<string> {
+  const requestDispatcher = createRequestDispatcher();
+  try {
+    const headers = new Headers({ Accept: 'application/json, application/xml, text/xml' });
+    if (!options.url || new URL(url).origin === new URL(options.url).origin) {
+      new Headers(options.fetchOptions?.headers).forEach((value, name) => {
+        headers.set(name, value);
+      });
+    }
+    const response = await fetchWithPublicDestinationGuard(url, {
+      signal: AbortSignal.timeout((options.timeout ?? 10) * 1000),
+      ...options.fetchOptions,
+      method: 'GET',
+      body: undefined,
+      dispatcher: requestDispatcher.dispatcher,
+      headers,
+    }, options.blacklist);
+    if (response.status < 200 || response.status >= 300) {
+      await response.body?.cancel();
+      throw new Error(`oEmbed request returned ${String(response.status)}`);
+    }
+    const body = await readResponseBody(response, maxSize);
+    return Buffer.from(body).toString('utf-8');
+  } finally {
+    await requestDispatcher.close();
+  }
+}
+
+export async function fetchPublicUrlJson(
+  url: string,
+  options: OpenGraphScraperOptions,
+  maxSize: number,
+): Promise<unknown> {
+  try {
+    const text = await fetchPublicUrlText(url, options, maxSize);
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
 }

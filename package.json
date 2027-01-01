@@ -12,20 +12,25 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js"
     },
-    "./types": "./types/lib/types.d.ts"
+    "./types": "./types/lib/types.d.ts",
+    "./validation": {
+      "types": "./types/lib/openGraphValidation.d.ts",
+      "import": "./dist/esm/lib/openGraphValidation.js",
+      "require": "./dist/cjs/lib/openGraphValidation.js"
+    }
   },
   "scripts": {
     "build:cjs": "tsc --project tsconfig.build.json --module commonjs --outDir dist/cjs/",
-    "build:declaration": "tsc --project tsconfig.declaration.json --module node16 --moduleResolution node16",
-    "build:esm": "tsc --project tsconfig.build.json --module node16 --moduleResolution node16 --outDir dist/esm/",
+    "build:declaration": "tsc --project tsconfig.declaration.json --module node20 --moduleResolution node16",
+    "build:esm": "tsc --project tsconfig.build.json --module node20 --moduleResolution node16 --outDir dist/esm/",
     "build": "rm -rf dist/ && npm run build:cjs && npm run build:esm",
     "ci": "npm run eslint && npm run build && npm run build:declaration && npm run test",
     "eslint:fix": "eslint . --ext .js,.ts --fix",
     "eslint": "eslint . --ext .js,.ts",
-    "mocha:int": "mocha --require ts-node/register/transpile-only --recursive \"./tests/integration/**/*.spec.ts\" --timeout 10000",
-    "mocha:unit": "nyc --reporter=html --reporter=text --exclude=tests/ mocha --require ts-node/register/transpile-only --recursive \"./tests/unit/**/*.spec.ts\"",
-    "prepare": "npm run build",
-    "test": "npm run mocha:unit && npm run mocha:int"
+    "test:int": "node --require ts-node/register/transpile-only --test --test-concurrency=1 ./tests/integration/*.spec.ts",
+    "test:unit": "nyc --reporter=html --reporter=text --exclude=tests/ node --require ts-node/register/transpile-only --test --test-concurrency=1 ./tests/unit/*.spec.ts ./tests/unit/fallback/*.spec.ts",
+    "prepare": "npm run build && npm run build:declaration",
+    "test": "npm run test:unit && npm run test:int"
   },
   "engines": {
     "node": ">=22.19.0"
@@ -36,9 +41,9 @@
     "url": "https://github.com/jshemas"
   },
   "dependencies": {
-    "chardet": "^2.2.1",
+    "chardet": "^2.2.3",
     "cheerio": "^1.2.0",
-    "iconv-lite": "^0.7.3",
+    "iconv-lite": "^1.1.0",
     "undici": "^8.14.1"
   },
   "files": [
@@ -49,16 +54,12 @@
   ],
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
-    "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.8",
-    "@typescript-eslint/eslint-plugin": "^8.77.0",
-    "@typescript-eslint/parser": "^8.77.0",
-    "chai": "^6.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
+    "@typescript-eslint/parser": "^8.79.0",
     "eslint": "^9.39.5",
-    "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-mocha": "^11.3.0",
-    "eslint-plugin-promise": "^7.2.1",
-    "mocha": "^12.0.3",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-promise": "^7.3.0",
     "nyc": "^18.0.0",
     "sinon": "^22.1.0",
     "ts-node": "^10.9.2",
@@ -75,15 +76,21 @@
   },
   "keywords": [
     "app-links",
+    "bePress",
+    "COinS",
     "dublin-core",
-    "html",
+    "embed",
+    "EPrints",
+    "feed",
     "html metadata",
+    "html",
+    "iframe",
+    "json feed",
     "json ld",
     "link preview",
     "meta tags",
     "metadata",
-    "node",
-    "nodejs",
+    "oembed",
     "og",
     "ogp",
     "ogs",
@@ -91,7 +98,9 @@
     "open graph",
     "opengraph",
     "openGraphScraper",
+    "prism",
     "rich previews",
+    "rss",
     "scraper",
     "social media",
     "social metadata",

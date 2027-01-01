@@ -1,8 +1,10 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
+import { describe, afterEach, it } from 'node:test';
 import sinon from 'sinon';
 
 import setOptionsAndReturnOpenGraphResults from '../../lib/openGraphScraper';
 import * as extractModule from '../../lib/extract';
+import * as iframeModule from '../../lib/iframe';
 import * as requestModule from '../../lib/request';
 import * as utils from '../../lib/utils';
 
@@ -19,11 +21,29 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
     const html = '<html><head><meta property="og:title" content="Test"></head></html>';
     const result = await setOptionsAndReturnOpenGraphResults({ html });
 
-    expect(result.ogObject.success).to.equal(true);
-    expect(result.ogObject.ogTitle).to.equal('Test');
-    expect(result.response).to.deep.equal({ body: html });
-    expect(result.html).to.equal(html);
-    expect(requestStub.called).to.equal(false);
+    assert.strictEqual((result.ogObject.success), true);
+    assert.strictEqual((result.ogObject.ogTitle), 'Test');
+    assert.deepStrictEqual((result.response), { body: html });
+    assert.strictEqual((result.html), html);
+    assert.strictEqual((requestStub.called), false);
+  });
+
+  it('passes HTML, extracted metadata, and options to iframe enrichment', async function () {
+    const html = '<html><head><meta property="og:title" content="Test"></head></html>';
+    const ogObject = { success: true, ogTitle: 'Test' };
+    sandbox.stub(extractModule, 'default').returns(ogObject as never);
+    const iframeStub = sandbox.stub(iframeModule, 'addIframe').resolves(ogObject as never);
+
+    const result = await setOptionsAndReturnOpenGraphResults({
+      html,
+      customMetaTags: [{ fieldName: 'foo', multiple: false, property: 'og:foo' }],
+    });
+
+    assert.strictEqual((iframeStub.calledOnce), true);
+    assert.strictEqual((iframeStub.firstCall.args[0]), html);
+    assert.strictEqual((iframeStub.firstCall.args[1]), ogObject);
+    assert.strictEqual((iframeStub.firstCall.args[2].customMetaTags?.[0].fieldName), 'foo');
+    assert.strictEqual((result.ogObject), ogObject);
   });
 
   it('rejects when URL and HTML are both specified', async function () {
@@ -37,7 +57,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Must specify either `url` or `html`, not both');
+    assert.strictEqual((error?.message), 'Must specify either `url` or `html`, not both');
   });
 
   it('rejects invalid custom meta tags', async function () {
@@ -51,7 +71,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Invalid Custom Meta Tags');
+    assert.strictEqual((error?.message), 'Invalid Custom Meta Tags');
   });
 
   it('rejects an invalid URL', async function () {
@@ -62,7 +82,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Invalid URL');
+    assert.strictEqual((error?.message), 'Invalid URL');
   });
 
   it('rejects non-HTML URLs', async function () {
@@ -73,7 +93,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Must scrape an HTML page');
+    assert.strictEqual((error?.message), 'Must scrape an HTML page');
   });
 
   it('rejects blacklisted URLs', async function () {
@@ -87,7 +107,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('Host name has been black listed');
+    assert.strictEqual((error?.message), 'Host name has been black listed');
   });
 
   it('forwards formatted URL, request response, and HTML on success', async function () {
@@ -105,11 +125,11 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       url: 'example.com/formatted',
     });
 
-    expect(utils.validateAndFormatURL.calledOnce).to.equal(true);
-    expect(result.ogObject.requestUrl).to.equal('https://example.com/formatted');
-    expect(result.ogObject.ogTitle).to.equal('Formatted');
-    expect(result.response).to.deep.equal({ status: 200 });
-    expect(result.html).to.equal('<html><head><title>Formatted</title></head></html>');
+    assert.strictEqual((utils.validateAndFormatURL.calledOnce), true);
+    assert.strictEqual((result.ogObject.requestUrl), 'https://example.com/formatted');
+    assert.strictEqual((result.ogObject.ogTitle), 'Formatted');
+    assert.deepStrictEqual((result.response), { status: 200 });
+    assert.strictEqual((result.html), '<html><head><title>Formatted</title></head></html>');
   });
 
   for (const code of ['ENOTFOUND', 'EHOSTUNREACH', 'ENETUNREACH']) {
@@ -123,7 +143,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
         error = caught as Error;
       }
 
-      expect(error?.message).to.equal('Page not found');
+      assert.strictEqual((error?.message), 'Page not found');
     });
   }
 
@@ -137,7 +157,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = caught as Error;
     }
 
-    expect(error?.message).to.equal('The operation was aborted due to timeout');
+    assert.strictEqual((error?.message), 'The operation was aborted due to timeout');
   });
 
   it('rethrows existing Error instances unchanged', async function () {
@@ -151,7 +171,25 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = caught as Error;
     }
 
-    expect(error).to.equal(originalError);
+    assert.strictEqual((error), originalError);
+  });
+
+  it('rethrows errors raised while extracting successful response HTML', async function () {
+    const originalError = new Error('extract rejected');
+    sandbox.stub(requestModule, 'default').resolves({
+      body: '<html></html>',
+      response: { status: 200 },
+    });
+    sandbox.stub(extractModule, 'default').throws(originalError);
+
+    let error: Error | undefined;
+    try {
+      await setOptionsAndReturnOpenGraphResults({ url: 'https://example.com' });
+    } catch (caught) {
+      error = caught as Error;
+    }
+
+    assert.strictEqual((error), originalError);
   });
 
   for (const rejection of ['network failure', null, 42]) {
@@ -165,7 +203,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
         error = caught as Error;
       }
 
-      expect(error?.message).to.equal('Page not found');
+      assert.strictEqual((error?.message), 'Page not found');
     });
   }
 
@@ -183,7 +221,7 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = data as Error;
     }
 
-    expect(error?.message).to.equal('HTML input appears to be binary data.');
+    assert.strictEqual((error?.message), 'HTML input appears to be binary data.');
   });
 
   it('rejects HTML input larger than the size limit', async function () {
@@ -196,6 +234,6 @@ describe('setOptionsAndReturnOpenGraphResults', function () {
       error = data as Error;
     }
 
-    expect(error?.message).to.equal('HTML input exceeds the 10485760-character limit.');
+    assert.strictEqual((error?.message), 'HTML input exceeds the 10485760-character limit.');
   });
 });

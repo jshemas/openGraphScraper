@@ -89,7 +89,7 @@ export function isBlacklistedUrl(url: string, blacklist: string[] = []): boolean
  *
  */
 export function findImageTypeFromUrl(url: string): string {
-  let type: string = url.split('.').pop() ?? '';
+  let type = url.split('.').pop() ?? '';
   [type] = type.split(/[?#]/);
   return type.toLowerCase();
 }
@@ -115,8 +115,8 @@ export function isImageTypeValid(type: string): boolean {
  */
 export function isThisANonHTMLUrl(url: string): boolean {
   const invalidImageTypes: string[] = ['.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.3gp', '.avi', '.mov', '.mp4', '.m4v', '.m4a', '.mp3', '.mkv', '.ogv', '.ogm', '.ogg', '.oga', '.webm', '.wav', '.bmp', '.gif', '.jpg', '.jpeg', '.png', '.webp', '.zip', '.rar', '.tar', '.tar.gz', '.tgz', '.tar.bz2', '.tbz2', '.txt', '.pdf'];
-  const extension: string = findImageTypeFromUrl(url);
-  return invalidImageTypes.some((type: string): boolean => `.${extension}`.includes(type));
+  const extension = findImageTypeFromUrl(url);
+  return invalidImageTypes.some((type): boolean => `.${extension}`.includes(type));
 }
 
 /**

@@ -1,4 +1,5 @@
 import extractMetaTags from './extract';
+import { addIframe } from './iframe';
 import requestAndResultsFormatter from './request';
 import {
   defaultUrlValidatorSettings,
@@ -30,6 +31,7 @@ export default async function setOptionsAndReturnOpenGraphResults(ogsOptions: Op
     if (htmlValidation) throw new Error(htmlValidation);
 
     const ogObject = extractMetaTags(options.html, options);
+    await addIframe(options.html, ogObject, options);
     ogObject.success = true;
     return { ogObject, response: { body: options.html }, html: options.html };
   }
@@ -50,6 +52,7 @@ export default async function setOptionsAndReturnOpenGraphResults(ogsOptions: Op
   try {
     const { body, response } = await requestAndResultsFormatter(options);
     const ogObject = extractMetaTags(body, options);
+    await addIframe(body, ogObject, options);
 
     ogObject.requestUrl = options.url;
 

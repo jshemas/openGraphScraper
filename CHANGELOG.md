@@ -1,5 +1,13 @@
 # Change Log
 
+## 6.15.0
+- Add structured audio, video, music, payment, and `video:series` metadata extraction.
+- Improve metadata consistency with repeated fields returned as arrays, preferred scalar values, primary media URLs, declared media order, alt text, and a default `og:type` of `website`.
+- Expand fallback coverage across articles, authors, publishers, social platforms, feeds, oEmbed, JSON-LD, microdata, favicons, and image, audio, and video metadata.
+- Add opt-in strict Open Graph validation for literals and protocol fields, including locales, dimensions, track numbers, and media MIME types.
+- Improve extraction precedence and performance, including normalized audio data, description and date fallbacks, and an image fallback fix that avoids quadratic CPU use.
+- Adding support for BE Press citation, COinS, EPrints and PRISM metadata extraction.
+
 ## 6.14.2
 - Normalize hostnames before blacklist checks.
 - Reject non-text responses before reading and limit streamed responses to 10 MiB to prevent excessive memory use.
