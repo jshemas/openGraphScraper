@@ -59,6 +59,12 @@ Keys are the lowercased suffix after `bepress_citation_` (for example, `title` o
 single values are strings and repeated values are arrays in document order. These tags are extracted
 even when `onlyGetOpenGraphInfo` disables fallbacks, but do not themselves populate fallback fields.
 
+COinS metadata in `<span class="Z3988" title="...">` is returned as `result.coins`, an array
+in document order. Each entry contains decoded OpenURL parameters, with `rft.*` parameters
+nested under `rft`; `au`, `aucorp`, `isbn`, `issn`, and `eissn` are arrays. Other repeated
+parameters use the last value, and `rft.genre` is lowercased. COinS is extracted regardless of
+`onlyGetOpenGraphInfo` and does not populate fallback fields.
+
 For Open Graph images and videos, `url` contains the primary URL and `secureUrl` contains the optional secure alternative. Images with only a secure URL return it in both fields; videos require an `og:video` or `og:video:url` root. Video structured properties, including `alt`, apply to the preceding video root.
 
 When a page exposes oEmbed metadata or a supported provider, the result also includes `iframe` with provider-supplied embed HTML. A `twitter:player` metadata tag is used as a local fallback. oEmbed requests are subject to the same public-host and timeout protections as normal page requests.

@@ -6,11 +6,58 @@ import ogs from '../../index';
 import extractMetaTags from '../../lib/extract';
 import validatePayment from '../../lib/validatePayment';
 
+import type { COinSObject } from '../../lib/types';
+
 const sandbox = sinon.createSandbox();
 
 describe('extract meta tags', function () {
   afterEach(function () {
     sandbox.restore();
+  });
+
+  it('extracts COinS spans independently with decoded and repeated parameters', async function () {
+    const firstTitle = [
+      'CTX_VER=Z39.88-2004', 'rft.genre=Journal', 'rft.atitle=Tea+%26+coffee%3Dgood',
+      'rft.au=Ada+Lovelace', 'RFT.AU=Grace%20Hopper', 'rft.isbn=123', 'rft.issn=456',
+      'rft.eissn=789', 'rft.aucorp=Example', 'rft.date=old', 'rft.date=2024',
+      'rft_id=info%3Adoi%2F10.1%2Ftest',
+    ].join('&amp;');
+    const secondTitle = 'rft.title=Second&amp;__proto__=safe&amp;rft.__proto__=nested&amp;rft.constructor=value';
+    const html = `
+      <span class="citation Z3988 other" title="${firstTitle}"></span>
+      <span class="Z3988" title="${secondTitle}"></span>
+      <span class="Z3988" title=""></span>
+      <span class="Z3988"></span>
+      <span class="Z3988" title="bad&amp;other.field=ignored"></span>
+      <div class="Z3988" title="rft.title=ignored"></div>
+      <span class="Z39880" title="rft.title=ignored"></span>
+    `;
+    const expected: COinSObject[] = [
+      {
+        ctx_ver: 'Z39.88-2004',
+        rft_id: 'info:doi/10.1/test',
+        rft: {
+          genre: 'journal',
+          atitle: 'Tea & coffee=good',
+          au: ['Ada Lovelace', 'Grace Hopper'],
+          isbn: ['123'],
+          issn: ['456'],
+          eissn: ['789'],
+          aucorp: ['Example'],
+          date: '2024',
+        },
+      },
+      {
+        ['__proto__']: 'safe',
+        rft: { title: 'Second', ['__proto__']: 'nested', constructor: 'value' },
+      },
+    ];
+    for (const onlyGetOpenGraphInfo of [true, false]) {
+      const { result } = await ogs({ html, onlyGetOpenGraphInfo });
+      assert.deepStrictEqual(result.coins, expected);
+      assert.strictEqual(result.ogTitle, undefined);
+    }
+    assert.strictEqual(extractMetaTags('<span class="Z3988" title="invalid"></span>', {}).coins, undefined);
   });
 
   it('extracts arbitrary BE Press metadata with repeated values in document order', async function () {

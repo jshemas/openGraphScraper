@@ -154,6 +154,11 @@ export interface VideoActorObject {
   url: string;
 }
 
+export interface COinSObject {
+  [key: string]: string | Record<string, string | string[]> | undefined;
+  rft?: Record<string, string | string[]>;
+}
+
 export interface OgObjectInternal {
   alAndroidAppName?: string;
   alAndroidClass?: string;
@@ -218,6 +223,7 @@ export interface OgObjectInternal {
   citationPublicationDate?: string;
   citationPublisher?: string;
   citationTitle?: string;
+  coins?: COinSObject[];
   customMetaTags?: Record<string, string | string[]>
   dcContributor?: string;
   dcCoverage?: string;
