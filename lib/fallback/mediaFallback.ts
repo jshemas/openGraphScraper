@@ -38,6 +38,11 @@ export const applyMediaFallbacks = (
       addAudio(source, ogObject.twitterPlayerStreamContentType);
     });
 
+    // Twitter player streams
+    ogObject.twitterPlayer?.forEach((player) => {
+      addAudio(player.stream, ogObject.twitterPlayerStreamContentType);
+    });
+
     // JSON-LD AudioObject and podcast audio
     getJsonLdAudioUrls(jsonLdObjects).forEach((source) => {
       addAudio(source);
