@@ -50,7 +50,7 @@ export const applyContentFallbacks = (
   if (twitterTitle) ogObject.twitterTitle = twitterTitle;
   else Reflect.deleteProperty(ogObject, 'twitterTitle');
 
-  if (!ogObject.ogTitle && twitterTitle) ogObject.ogTitle = twitterTitle;
+  if (!ogObject.ogTitle && twitterTitle && shouldFallback('title')) ogObject.ogTitle = twitterTitle;
 
   // Instagram-specific title and author fallbacks
   if (isInstagram) {
