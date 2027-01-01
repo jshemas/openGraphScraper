@@ -85,6 +85,7 @@ export async function addIframe(
   ogObject: OgObjectInternal,
   options: OpenGraphScraperOptions,
 ): Promise<OgObjectInternal> {
+  if (options.onlyGetOpenGraphInfo === true) return ogObject;
   const twitterIframe = getTwitterPlayerIframe(ogObject);
   if (twitterIframe) {
     ogObject.iframe = twitterIframe;
