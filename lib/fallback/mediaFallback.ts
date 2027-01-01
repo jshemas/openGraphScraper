@@ -54,7 +54,7 @@ export const applyMediaFallbacks = (
       const elementSrc = $(audioElement).attr('src');
       if (elementSrc) {
         const url = normalizeMediaUrl(elementSrc, options.url);
-        if (url && (audioExtension.test(url) || /^audio\//i.test(elementType ?? ''))) {
+        if (url) {
           addAudio(url, elementType);
         }
       }
@@ -63,7 +63,7 @@ export const applyMediaFallbacks = (
         const sourceType = $(sourceElement).attr('type');
         if (source) {
           const url = normalizeMediaUrl(source, options.url);
-          if (url && (audioExtension.test(url) || /^audio\//i.test(sourceType ?? ''))) {
+          if (url) {
             addAudio(url, sourceType);
           }
         }
