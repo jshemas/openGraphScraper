@@ -32,15 +32,15 @@ export interface OpenGraphScraperOptions {
     customMetaTags?: CustomMetaTags[];
     fetchOptions?: RequestInit;
     html?: string;
+    jsonLDOptions?: JSONLDOptions;
     onlyGetOpenGraphInfo?: boolean | OnlyGetOpenGraphInfoItem[];
+    openGraphValidation?: {
+        strict?: boolean;
+    };
     readability?: boolean;
     timeout?: number;
     url?: string;
     urlValidatorSettings?: ValidatorSettings;
-    jsonLDOptions?: JSONLDOptions;
-    openGraphValidation?: {
-        strict?: boolean;
-    };
 }
 /**
  * Options for isURL method in Validator.js
@@ -72,8 +72,8 @@ export interface ValidatorSettings {
  * Options for the JSON-LD parser
  */
 export interface JSONLDOptions {
-    throwOnJSONParseError?: boolean;
     logOnJSONParseError?: boolean;
+    throwOnJSONParseError?: boolean;
 }
 /**
  * The type for user defined custom meta tags you want to scrape.
@@ -100,12 +100,12 @@ export interface TwitterPlayerObject {
     width?: number | string;
 }
 export interface ImageObject {
+    alt?: string;
     height?: number | string;
     secureUrl?: string;
     type?: string;
     url: string;
     width?: number | string;
-    alt?: string;
 }
 export interface VideoObject {
     alt?: string;
@@ -127,21 +127,19 @@ export interface MusicSongObject {
     url: string;
 }
 export interface MusicAlbumObject {
-    url?: string;
     disc?: string;
-    track?: string;
-    releaseDate?: string;
     musician?: string[];
+    releaseDate?: string;
     songs?: MusicSongObject[];
+    track?: string;
+    url?: string;
 }
 export interface VideoActorObject {
-    url: string;
     id?: string;
     role?: string;
+    url: string;
 }
 export interface OgObjectInternal {
-    iframe?: string;
-    feed?: string;
     alAndroidAppName?: string;
     alAndroidClass?: string;
     alAndroidPackage?: string;
@@ -197,6 +195,13 @@ export interface OgObjectInternal {
     businessHoursEnd?: string;
     businessHoursStart?: string;
     charset?: string;
+    citationAuthor?: string[];
+    citationDate?: string;
+    citationJournalTitle?: string;
+    citationOnlineDate?: string;
+    citationPublicationDate?: string;
+    citationPublisher?: string;
+    citationTitle?: string;
     customMetaTags?: Record<string, string | string[]>;
     dcContributor?: string;
     dcCoverage?: string;
@@ -214,15 +219,6 @@ export interface OgObjectInternal {
     dcRights?: string;
     dcSource?: string;
     dcSubject?: string;
-    dcTitle?: string;
-    dcType?: string;
-    citationAuthor?: string[];
-    citationDate?: string;
-    citationJournalTitle?: string;
-    citationOnlineDate?: string;
-    citationPublicationDate?: string;
-    citationPublisher?: string;
-    citationTitle?: string;
     dctermsContributor?: string[];
     dctermsCreated?: string;
     dctermsCreator?: string[];
@@ -230,10 +226,14 @@ export interface OgObjectInternal {
     dctermsIssued?: string;
     dctermsPublisher?: string;
     dctermsTitle?: string;
+    dcTitle?: string;
+    dcType?: string;
     error?: string;
     errorDetails?: Error;
     favicon?: string;
     fbAppId?: string;
+    feed?: string;
+    iframe?: string;
     jsonLD?: object[];
     modifiedTime?: string;
     musicAlbum?: MusicAlbumObject[];
@@ -298,7 +298,6 @@ export interface OgObjectInternal {
     ogProductRetailerItemId?: string;
     ogRegion?: string;
     ogSiteName?: string;
-    publisher?: string;
     ogStreetAddress?: string;
     ogTitle?: string;
     ogType?: string;
@@ -338,6 +337,7 @@ export interface OgObjectInternal {
     profileLastName?: string;
     profileUsername?: string;
     publishedTime?: string;
+    publisher?: string;
     releaseDate?: string;
     requestUrl?: string;
     restaurantContactInfoCountryName?: string;
