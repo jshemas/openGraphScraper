@@ -43,7 +43,7 @@
   "dependencies": {
     "chardet": "^2.2.3",
     "cheerio": "^1.2.0",
-    "iconv-lite": "^0.7.4",
+    "iconv-lite": "^1.1.0",
     "undici": "^8.14.1"
   },
   "files": [
