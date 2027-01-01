@@ -235,7 +235,7 @@ export default async function requestAndResultsFormatter(options: OpenGraphScrap
     });
     Object.defineProperty(publicResponse, 'url', {
       configurable: true,
-      value: url,
+      value: response.url || url,
     });
 
     const contentType = publicResponse.headers.get('content-type')?.toLowerCase();
