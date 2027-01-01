@@ -68,6 +68,13 @@ const getTwitterPlayerIframe = (
 ): string | undefined => {
   const player = ogObject.twitterPlayer?.[0];
   if (!player?.url) return undefined;
+  let source: URL;
+  try {
+    source = new URL(player.url);
+  } catch {
+    return undefined;
+  }
+  if (source.protocol !== 'http:' && source.protocol !== 'https:') return undefined;
   const width = player.width ? ` width="${escapeAttribute(String(player.width))}"` : '';
   const height = player.height ? ` height="${escapeAttribute(String(player.height))}"` : '';
   return `<iframe src="${escapeAttribute(player.url)}" frameborder="0" scrolling="no"${width}${height}></iframe>`;
