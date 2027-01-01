@@ -183,11 +183,6 @@ export const applyContentFallbacks = (
 
   // author fallback
   if (!ogObject.author && shouldFallback('author')) {
-    const jsonLdAuthor = getJsonLdAuthor(jsonLdObjects);
-    if (jsonLdAuthor) ogObject.author = jsonLdAuthor;
-  }
-
-  if (!ogObject.author && shouldFallback('author')) {
     const citationAuthor = ogObject.citationAuthor?.[0]
       ?? ogObject.articleAuthor?.[0]
       ?? ogObject.dctermsCreator?.[0]
@@ -244,6 +239,11 @@ export const applyContentFallbacks = (
       });
       if (ogObject.author) break;
     }
+  }
+
+  if (!ogObject.author && shouldFallback('author')) {
+    const jsonLdAuthor = getJsonLdAuthor(jsonLdObjects);
+    if (jsonLdAuthor) ogObject.author = jsonLdAuthor;
   }
 
   if (!ogObject.author && shouldFallback('author') && ogObject.twitterCreator) {

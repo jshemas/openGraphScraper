@@ -278,6 +278,39 @@ export const getJsonLdAuthor = (objects: unknown[]): string | undefined => {
     return normalizeAuthor(authorObject.name);
   };
 
+  /** Review authors are preferable to subjects or creators on review pages. */
+  const visitReviewAuthors = (value: unknown): string | undefined => {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const author = visitReviewAuthors(item);
+        if (author) return author;
+      }
+      return undefined;
+    }
+    if (!value || typeof value !== 'object') return undefined;
+
+    const object = value as Record<string, unknown>;
+    if (object.review !== undefined) {
+      const reviews = Array.isArray(object.review) ? object.review : [object.review];
+      for (const review of reviews) {
+        if (!review || typeof review !== 'object') continue;
+        const reviewAuthor = normalizeAuthor((review as Record<string, unknown>).author);
+        if (reviewAuthor) return reviewAuthor;
+      }
+    }
+
+    for (const nested of Object.values(object)) {
+      const author = visitReviewAuthors(nested);
+      if (author) return author;
+    }
+    return undefined;
+  };
+
+  for (const object of objects) {
+    const reviewAuthor = visitReviewAuthors(object);
+    if (reviewAuthor) return reviewAuthor;
+  }
+
   /** Searches nodes for direct string values under the requested property. */
   const visitDirectStrings = (value: unknown, key: 'author' | 'brand'): string | undefined => {
     if (Array.isArray(value)) {
@@ -311,8 +344,10 @@ export const getJsonLdAuthor = (objects: unknown[]): string | undefined => {
     if (!value || typeof value !== 'object') return undefined;
 
     const object = value as Record<string, unknown>;
-    if (typeof object[key] === 'object' && !Array.isArray(object[key])) {
-      const author = normalizeAuthor(object[key]);
+    const propertyValue = object[key];
+    const candidates: unknown[] = Array.isArray(propertyValue) ? propertyValue : [propertyValue];
+    for (const candidate of candidates) {
+      const author = normalizeAuthor(candidate);
       if (author) return author;
     }
     for (const nested of Object.values(object)) {

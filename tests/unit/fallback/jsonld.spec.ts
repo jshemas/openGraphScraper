@@ -144,6 +144,13 @@ describe('fallback/jsonld', function () {
         getJsonLdAuthor([{ nested: { brand: { name: ' Example   Brand ' } } }]),
         'Example Brand',
       );
+      assert.strictEqual(
+        getJsonLdAuthor([{
+          author: [{ name: 'Christopher Nolan' }],
+          review: [{ author: { name: 'Tom Charity' } }],
+        }]),
+        'Tom Charity',
+      );
       assert.strictEqual(getJsonLdAuthor([null, 'text', {}]), undefined);
     });
 
