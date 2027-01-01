@@ -10,7 +10,7 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "lib": ["es2023"],
-    "module": "node16",
+    "module": "node20",
     "moduleResolution": "node16",
     "rootDir": ".",
     "skipLibCheck": true,
