@@ -303,9 +303,11 @@ export async function fetchPublicUrlText(
   const requestDispatcher = createRequestDispatcher();
   try {
     const headers = new Headers({ Accept: 'application/json, application/xml, text/xml' });
-    new Headers(options.fetchOptions?.headers).forEach((value, name) => {
-      headers.set(name, value);
-    });
+    if (!options.url || new URL(url).origin === new URL(options.url).origin) {
+      new Headers(options.fetchOptions?.headers).forEach((value, name) => {
+        headers.set(name, value);
+      });
+    }
     const response = await fetchWithPublicDestinationGuard(url, {
       signal: AbortSignal.timeout((options.timeout ?? 10) * 1000),
       ...options.fetchOptions,
