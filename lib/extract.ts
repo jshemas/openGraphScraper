@@ -210,7 +210,8 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
           if (item.fieldName === 'ogVideoActor') {
             (ogObject.ogVideoActorDetails ??= []).push({ url: content });
           }
-        } else if (!Object.prototype.hasOwnProperty.call(ogObject, item.fieldName)) {
+         } else if ((content.trim() !== '' || (normalizedProperty === 'og:determiner' && content === ''))
+           && !Object.prototype.hasOwnProperty.call(ogObject, item.fieldName)) {
           Object.assign(ogObject, { [item.fieldName]: content });
         }
       }
