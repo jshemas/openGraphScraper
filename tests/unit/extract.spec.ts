@@ -128,6 +128,31 @@ describe('extract meta tags', function () {
     assert.strictEqual(extractMetaTags('<meta name="eprints." content="x">', {}).eprints, undefined);
   });
 
+  it('extracts PRISM metadata with case-insensitive prefixes and repeated values', async function () {
+    const html = `
+      <meta name="PRISM.Title" content="A paper">
+      <meta name="prism.publicationName" content="A journal">
+      <meta name="Prism.publicationName" content="Another journal">
+      <meta name="prism.__proto__" content="safe">
+      <meta name="prism.constructor" content="constructor value">
+      <meta name="prism." content="no key">
+      <meta name="prism.missing">
+      <meta name="prism.empty" content="">
+      <meta name="prism.valueOnly" value="ignored">
+      <meta property="prism.propertyOnly" content="ignored">
+    `;
+    for (const onlyGetOpenGraphInfo of [true, false]) {
+      const { result } = await ogs({ html, onlyGetOpenGraphInfo });
+      assert.deepStrictEqual(result.prism, {
+        title: 'A paper',
+        publicationName: ['A journal', 'Another journal'],
+        ['__proto__']: 'safe',
+        constructor: 'constructor value',
+      });
+    }
+    assert.strictEqual(extractMetaTags('<meta name="prism." content="x">', {}).prism, undefined);
+  });
+
   it('extracts citation and Dublin Core metadata case-insensitively', async function () {
     const { result } = await ogs({
       html: `

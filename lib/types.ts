@@ -355,6 +355,7 @@ export interface OgObjectInternal {
   paymentSuccessUrl?: string;
   placeLocationLatitude?: string;
   placeLocationLongitude?: string;
+  prism?: Record<string, string | string[]>;
   profileFirstName?: string;
   profileGender?: string;
   profileLastName?: string;

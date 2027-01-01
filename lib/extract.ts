@@ -102,6 +102,16 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
       }
     }
 
+    const prismName = meta.attribs.name;
+    const prismContent = meta.attribs.content;
+    if (prismName && prismContent) {
+      const [prefix, key] = prismName.split('.');
+      if (prefix.toLowerCase() === 'prism' && key) {
+        const normalizedKey = key.charAt(0).toLowerCase() + key.slice(1);
+        addMetadataValue(ogObject.prism ??= {}, normalizedKey, prismContent);
+      }
+    }
+
     if (!meta.attribs.property && !meta.attribs.name) return;
     const property = meta.attribs.property || meta.attribs.name;
     const contentAttribute = Object.prototype.hasOwnProperty.call(meta.attribs, 'content')

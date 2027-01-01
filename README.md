@@ -59,6 +59,12 @@ Keys are the lowercased suffix after `bepress_citation_` (for example, `title` o
 single values are strings and repeated values are arrays in document order. These tags are extracted
 even when `onlyGetOpenGraphInfo` disables fallbacks, but do not themselves populate fallback fields.
 
+PRISM `<meta name="prism.*" content="...">` tags are returned in `result.prism`.
+Keys preserve their original casing except that the first character is lowercased
+(for example, `publicationName`); single values are strings and repeated values are arrays
+in document order. PRISM is extracted regardless of `onlyGetOpenGraphInfo` and does not
+populate fallback fields.
+
 EPrints `<meta name="eprints.*" content="...">` tags are returned in `result.eprints`.
 Keys are the lowercased final name segment; single values are strings and repeated values are arrays
 in document order. The `type` value is lowercased. EPrints is extracted regardless of
