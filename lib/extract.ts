@@ -45,70 +45,74 @@ export default function extractMetaTags(body: string, options: OpenGraphScraperO
   let lastAudioRoot: string | undefined;
   let invalidAudioRoot = false;
 
-  $('span.Z3988[title]').each((index, span) => {
-    const coins: COinSObject = {};
-    const referent: Record<string, string | string[]> = {};
-    const title = $(span).attr('title') ?? '';
-    for (const part of title.split('&')) {
-      if (!part.includes('=')) continue;
-      const [[rawKey, value]] = new URLSearchParams(part);
-      const key = rawKey.toLowerCase();
-      if (!key) continue;
-      const segments = key.split('.');
-      if (segments.length === 1 && key !== 'rft') {
-        Object.defineProperty(coins, key, {
-          value, enumerable: true, configurable: true, writable: true,
-        });
-      } else if (segments.length === 2 && segments[0] === 'rft' && segments[1]) {
-        const field = segments[1];
-        const normalizedValue = field === 'genre' ? value.toLowerCase() : value;
-        if (['au', 'isbn', 'issn', 'eissn', 'aucorp'].includes(field)) {
-          const previous = Object.hasOwn(referent, field) ? referent[field] : undefined;
-          if (Array.isArray(previous)) {
-            previous.push(normalizedValue);
+  if (options.onlyGetOpenGraphInfo !== true) {
+    $('span.Z3988[title]').each((index, span) => {
+      const coins: COinSObject = {};
+      const referent: Record<string, string | string[]> = {};
+      const title = $(span).attr('title') ?? '';
+      for (const part of title.split('&')) {
+        if (!part.includes('=')) continue;
+        const [[rawKey, value]] = new URLSearchParams(part);
+        const key = rawKey.toLowerCase();
+        if (!key) continue;
+        const segments = key.split('.');
+        if (segments.length === 1 && key !== 'rft') {
+          Object.defineProperty(coins, key, {
+            value, enumerable: true, configurable: true, writable: true,
+          });
+        } else if (segments.length === 2 && segments[0] === 'rft' && segments[1]) {
+          const field = segments[1];
+          const normalizedValue = field === 'genre' ? value.toLowerCase() : value;
+          if (['au', 'isbn', 'issn', 'eissn', 'aucorp'].includes(field)) {
+            const previous = Object.hasOwn(referent, field) ? referent[field] : undefined;
+            if (Array.isArray(previous)) {
+              previous.push(normalizedValue);
+            } else {
+              Object.defineProperty(referent, field, {
+                value: [normalizedValue], enumerable: true, configurable: true, writable: true,
+              });
+            }
           } else {
             Object.defineProperty(referent, field, {
-              value: [normalizedValue], enumerable: true, configurable: true, writable: true,
+              value: normalizedValue, enumerable: true, configurable: true, writable: true,
             });
           }
-        } else {
-          Object.defineProperty(referent, field, {
-            value: normalizedValue, enumerable: true, configurable: true, writable: true,
-          });
         }
       }
-    }
-    if (Object.keys(referent).length) coins.rft = referent;
-    if (Object.keys(coins).length) (ogObject.coins ??= []).push(coins);
-  });
+      if (Object.keys(referent).length) coins.rft = referent;
+      if (Object.keys(coins).length) (ogObject.coins ??= []).push(coins);
+    });
+  }
 
   // find all of the open graph info in the meta tags
   $('meta').each((index, meta) => {
-    const bePressName = meta.attribs.name;
-    const bePressContent = meta.attribs.content;
-    if (bePressName && bePressName.toLowerCase().startsWith('bepress_citation_') && bePressContent) {
-      const key = bePressName.slice('bepress_citation_'.length).toLowerCase();
-      if (key) {
-        addMetadataValue(ogObject.bePress ??= {}, key, bePressContent);
+    if (options.onlyGetOpenGraphInfo !== true) {
+      const bePressName = meta.attribs.name;
+      const bePressContent = meta.attribs.content;
+      if (bePressName && bePressName.toLowerCase().startsWith('bepress_citation_') && bePressContent) {
+        const key = bePressName.slice('bepress_citation_'.length).toLowerCase();
+        if (key) {
+          addMetadataValue(ogObject.bePress ??= {}, key, bePressContent);
+        }
       }
-    }
 
-    const eprintsName = meta.attribs.name;
-    const eprintsContent = meta.attribs.content;
-    if (eprintsName && eprintsName.toLowerCase().startsWith('eprints.') && eprintsContent) {
-      const key = eprintsName.slice(eprintsName.lastIndexOf('.') + 1).toLowerCase();
-      if (key) {
-        addMetadataValue(ogObject.eprints ??= {}, key, key === 'type' ? eprintsContent.toLowerCase() : eprintsContent);
+      const eprintsName = meta.attribs.name;
+      const eprintsContent = meta.attribs.content;
+      if (eprintsName && eprintsName.toLowerCase().startsWith('eprints.') && eprintsContent) {
+        const key = eprintsName.slice(eprintsName.lastIndexOf('.') + 1).toLowerCase();
+        if (key) {
+          addMetadataValue(ogObject.eprints ??= {}, key, key === 'type' ? eprintsContent.toLowerCase() : eprintsContent);
+        }
       }
-    }
 
-    const prismName = meta.attribs.name;
-    const prismContent = meta.attribs.content;
-    if (prismName && prismContent) {
-      const [prefix, key] = prismName.split('.');
-      if (prefix.toLowerCase() === 'prism' && key) {
-        const normalizedKey = key.charAt(0).toLowerCase() + key.slice(1);
-        addMetadataValue(ogObject.prism ??= {}, normalizedKey, prismContent);
+      const prismName = meta.attribs.name;
+      const prismContent = meta.attribs.content;
+      if (prismName && prismContent) {
+        const [prefix, key] = prismName.split('.');
+        if (prefix.toLowerCase() === 'prism' && key) {
+          const normalizedKey = key.charAt(0).toLowerCase() + key.slice(1);
+          addMetadataValue(ogObject.prism ??= {}, normalizedKey, prismContent);
+        }
       }
     }
 

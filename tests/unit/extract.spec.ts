@@ -52,7 +52,7 @@ describe('extract meta tags', function () {
         rft: { title: 'Second', ['__proto__']: 'nested', constructor: 'value' },
       },
     ];
-    for (const onlyGetOpenGraphInfo of [true, false]) {
+    for (const onlyGetOpenGraphInfo of [undefined, false]) {
       const { result } = await ogs({ html, onlyGetOpenGraphInfo });
       assert.deepStrictEqual(result.coins, expected);
       assert.strictEqual(result.ogTitle, undefined);
@@ -77,7 +77,7 @@ describe('extract meta tags', function () {
       <meta name="bepress_citation_value_only" value="ignored">
       <meta property="bepress_citation_property_only" content="ignored">
     `;
-    for (const onlyGetOpenGraphInfo of [true, false]) {
+    for (const onlyGetOpenGraphInfo of [undefined, false]) {
       const { result } = await ogs({ html, onlyGetOpenGraphInfo });
       assert.deepStrictEqual(result.bePress, {
         title: 'A paper',
@@ -111,7 +111,7 @@ describe('extract meta tags', function () {
       <meta name="eprints.value_only" value="ignored">
       <meta property="eprints.property_only" content="ignored">
     `;
-    for (const onlyGetOpenGraphInfo of [true, false]) {
+    for (const onlyGetOpenGraphInfo of [undefined, false]) {
       const { result } = await ogs({ html, onlyGetOpenGraphInfo });
       assert.deepStrictEqual(result.eprints, {
         title: 'A paper',
@@ -141,7 +141,7 @@ describe('extract meta tags', function () {
       <meta name="prism.valueOnly" value="ignored">
       <meta property="prism.propertyOnly" content="ignored">
     `;
-    for (const onlyGetOpenGraphInfo of [true, false]) {
+    for (const onlyGetOpenGraphInfo of [undefined, false]) {
       const { result } = await ogs({ html, onlyGetOpenGraphInfo });
       assert.deepStrictEqual(result.prism, {
         title: 'A paper',
@@ -151,6 +151,42 @@ describe('extract meta tags', function () {
       });
     }
     assert.strictEqual(extractMetaTags('<meta name="prism." content="x">', {}).prism, undefined);
+  });
+
+  it('omits extra metadata only when onlyGetOpenGraphInfo is true', async function () {
+    const html = `
+      <meta name="bepress_citation_title" content="Paper">
+      <meta name="eprints.title" content="EPrints">
+      <meta name="prism.title" content="PRISM">
+      <meta property="og:description" name="eprints.abstract" content="Description">
+      <span class="Z3988" title="rft.title=COinS"></span>
+    `;
+    const expected = {
+      bePress: { title: 'Paper' },
+      coins: [{ rft: { title: 'COinS' } }],
+      eprints: { title: 'EPrints', abstract: 'Description' },
+      prism: { title: 'PRISM' },
+    };
+    for (const onlyGetOpenGraphInfo of [undefined, false, [], ['title']] as const) {
+      const { result } = await ogs({
+        html,
+        onlyGetOpenGraphInfo: onlyGetOpenGraphInfo ? [...onlyGetOpenGraphInfo] : onlyGetOpenGraphInfo,
+      });
+      assert.deepStrictEqual({
+        bePress: result.bePress, coins: result.coins, eprints: result.eprints, prism: result.prism,
+      }, expected);
+    }
+    const { result } = await ogs({
+      html,
+      onlyGetOpenGraphInfo: true,
+      customMetaTags: [{ property: 'bepress_citation_title', fieldName: 'title', multiple: false }],
+    });
+    assert.strictEqual(result.bePress, undefined);
+    assert.strictEqual(result.coins, undefined);
+    assert.strictEqual(result.eprints, undefined);
+    assert.strictEqual(result.prism, undefined);
+    assert.strictEqual(result.ogDescription, 'Description');
+    assert.deepStrictEqual(result.customMetaTags, { title: 'Paper' });
   });
 
   it('extracts citation and Dublin Core metadata case-insensitively', async function () {

@@ -56,25 +56,25 @@ For built-in scalar metadata, the first non-empty value wins when tags are repea
 
 BE Press `<meta name="bepress_citation_*" content="...">` tags are returned in `result.bePress`.
 Keys are the lowercased suffix after `bepress_citation_` (for example, `title` or `journal_title`);
-single values are strings and repeated values are arrays in document order. These tags are extracted
-even when `onlyGetOpenGraphInfo` disables fallbacks, but do not themselves populate fallback fields.
+single values are strings and repeated values are arrays in document order. These tags do not
+themselves populate fallback fields.
 
 PRISM `<meta name="prism.*" content="...">` tags are returned in `result.prism`.
 Keys preserve their original casing except that the first character is lowercased
 (for example, `publicationName`); single values are strings and repeated values are arrays
-in document order. PRISM is extracted regardless of `onlyGetOpenGraphInfo` and does not
-populate fallback fields.
+in document order. PRISM does not populate fallback fields.
 
 EPrints `<meta name="eprints.*" content="...">` tags are returned in `result.eprints`.
 Keys are the lowercased final name segment; single values are strings and repeated values are arrays
-in document order. The `type` value is lowercased. EPrints is extracted regardless of
-`onlyGetOpenGraphInfo` and does not populate fallback fields.
+in document order. The `type` value is lowercased. EPrints does not populate fallback fields.
 
 COinS metadata in `<span class="Z3988" title="...">` is returned as `result.coins`, an array
 in document order. Each entry contains decoded OpenURL parameters, with `rft.*` parameters
 nested under `rft`; `au`, `aucorp`, `isbn`, `issn`, and `eissn` are arrays. Other repeated
-parameters use the last value, and `rft.genre` is lowercased. COinS is extracted regardless of
-`onlyGetOpenGraphInfo` and does not populate fallback fields.
+parameters use the last value, and `rft.genre` is lowercased. COinS does not populate fallback fields.
+
+BE Press, PRISM, EPrints, and COinS are omitted when `onlyGetOpenGraphInfo` is `true`.
+An array value only disables the specified fallbacks and does not suppress these metadata formats.
 
 For Open Graph images and videos, `url` contains the primary URL and `secureUrl` contains the optional secure alternative. Images with only a secure URL return it in both fields; videos require an `og:video` or `og:video:url` root. Video structured properties, including `alt`, apply to the preceding video root.
 
