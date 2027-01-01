@@ -106,7 +106,8 @@ export const applyImageFallbacks = (
       const type = findImageTypeFromUrl(normalizedImageUrl);
       ogObject.ogImage = [{ url: normalizedImageUrl, ...(isImageTypeValid(type) ? { type } : {}) }];
     }
-  } else if (!ogObject.ogImage && shouldFallback('image')) {
+   }
+   if (!ogObject.ogImage && shouldFallback('image')) {
     ogObject.ogImage = [];
 
     const itempropMetaImage = normalizeMediaUrl(
